@@ -1,0 +1,1 @@
+"""Pacote `precificador_builder`: modelo + seed compartilhados pelos builds."""
