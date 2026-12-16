@@ -190,19 +190,21 @@
   },
   "active": "f4a0061ceea003b7",
   "lastOpenFiles": [
-    "src/__pycache__/emit_officecli_ops.cpython-314.pyc",
-    "src/__pycache__/build_workbook.cpython-314.pyc",
-    "src/__pycache__",
-    "Precificador_fallback.xlsx",
-    "src/precificador_builder/__pycache__/builder.cpython-314.pyc",
-    "src/build_workbook.py",
-    "src/precificador_builder/builder.py",
-    "~$Precificador.xlsx",
+    "BB1D3D00",
+    "~$Precificador_fallback.xlsx",
+    "Precificador.xlsx~RF494f894.TMP",
+    "Precificador.xlsx~RF494f3f0.TMP",
+    "Precificador.xlsx~RF494ed49.TMP",
+    "Precificador.xlsx~RF494e8a6.TMP",
+    "Precificador.xlsx~RF494dada.TMP",
     "Precificador.xlsx",
-    "src/precificador_builder/__pycache__/__init__.cpython-314.pyc",
-    "src/precificador_builder/__pycache__/seed.cpython-314.pyc",
+    "Precificador.xlsx~RF48c515e.TMP",
+    "Precificador.xlsx~RF48c40f3.TMP",
+    "Precificador.xlsx~RF48c3c40.TMP",
+    "chave openrouter.md",
+    "docs/PLANO_DE_MELHORIA.md",
+    "AGENTS.md",
     "implementation_plan.md",
-    "docs/Contexto geral.md",
-    "AGENTS.md"
+    "docs/Contexto geral.md"
   ]
 }
