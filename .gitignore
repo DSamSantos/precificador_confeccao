@@ -4,5 +4,26 @@ __pycache__/
 .venv/
 .pytest_cache/
 
+# Node.js (playwright experiment)
+node_modules/
+package.json
+package-lock.json
+
 # Build temporário do officecli (chunks JSON)
 .build/
+
+# Scripts temporários de debug/extração
+debug-page.js
+extract-design-tokens.js
+tangerina-design-tokens.json
+
+# Configuração local do browser preview
+.claude/launch.json
+
+# Artefatos gerados (podem ser regenerados)
+Precificador.xlsx
+Precificador_fallback.xlsx
+
+# OS
+.DS_Store
+Thumbs.db

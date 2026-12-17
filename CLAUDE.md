@@ -1,0 +1,1 @@
+Esse projeto visa desenvolver uma calculadora de preços para a área de confecção de roupas e acessórios. a ideia é tornar todo o processo de controle de estoque, padronização de peças, controle de custos, apropriação de custos, definição de lucro e preço final de cada peça, o mais simples possível, de preferência, permitindo toda a interação ser feita através do celular.   
