@@ -14,6 +14,12 @@ const routes = {
   '/config': 'screen-config',
 };
 
+// Normalize hash path (remove leading #)
+function getHashPath() {
+  const hash = location.hash || '#';
+  return hash.startsWith('#') ? hash.slice(1) : hash;
+}
+
 // Lazy screen element lookup
 function getScreenElement(screenId) {
   return document.getElementById(screenId);
@@ -86,9 +92,11 @@ function showScreen(screenId, direction = 'forward') {
 }
 
 function navigate(path, direction = 'forward') {
-  const screenId = routes[path] || 'screen-inicio';
-  console.log('[Router] navigate:', path, '->', screenId);
-  history.pushState(null, '', path);
+  // Normalize path - ensure it starts with /
+  const normalizedPath = path.startsWith('/') ? path : '/' + path;
+  const screenId = routes[normalizedPath] || 'screen-inicio';
+  console.log('[Router] navigate:', normalizedPath, '->', screenId);
+  history.pushState(null, '', '#' + normalizedPath);
   return showScreen(screenId, direction);
 }
 
@@ -98,7 +106,7 @@ function goBack() {
 
 // Handle browser back/forward
 window.addEventListener('popstate', () => {
-  const path = location.pathname + location.search + location.hash;
+  const path = getHashPath();
   const screenId = routes[path] || routes['/'];
   // Determine direction based on history (simplified)
   showScreen(screenId, 'back');
@@ -106,7 +114,7 @@ window.addEventListener('popstate', () => {
 
 // Initial load
 function initRouter() {
-  const path = location.pathname + location.search + location.hash;
+  const path = getHashPath();
   const screenId = routes[path] || routes['/'];
   showScreen(screenId);
 }

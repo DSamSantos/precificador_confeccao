@@ -1,6 +1,6 @@
 /* ============================================================
-   PRECIFICADOR DA DANIELLE — COMPONENTES ("Axé")
-   Button, Input, Select, GlassCard, Stepper, Sheet, Toast, Table, Print
+   PRECIFICADOR DA DANIELLE — COMPONENTES ("Mistral AI")
+   Button, Input, Select, Card, Stepper, Sheet, Toast, Table, Print
    ============================================================ */
 
 /* ============================================================
@@ -11,7 +11,7 @@
 @media print { .no-print { display: none !important; } }
 
 /* ============================================================
-   1. BUTTON — Variantes & Tamanhos (Legado + Glass)
+   1. BUTTON — Variantes Flat (Role: Primary/Secondary/Actions)
    ============================================================ */
 .btn {
   display: inline-flex;
@@ -36,7 +36,7 @@
 .btn-lg { height: 52px; padding: 0 var(--space-6); font: var(--text-body-lg); gap: var(--space-inline-md); border-radius: var(--radius-md); }
 .btn-full { width: 100%; }
 
-/* Variantes Legado (compatibilidade) */
+/* Variantes Flat — baseadas na paleta Mistral */
 .btn-primary {
   background: var(--color-brand-500);
   color: var(--color-text-inverse);
@@ -50,7 +50,7 @@
   color: var(--color-brand-500);
   border-color: var(--color-brand-500);
 }
-.btn-secondary:hover:not(:disabled) { background: var(--color-brand-50); }
+.btn-secondary:hover:not(:disabled) { background: var(--color-brand-100); }
 .btn-secondary:active:not(:disabled) { background: var(--color-brand-100); }
 
 .btn-ghost {
@@ -75,112 +75,15 @@
 }
 .btn-success:hover:not(:disabled) { background: var(--color-success-600); border-color: var(--color-success-600); }
 
-/* ============================================================
-   1B. BUTTON GLASS — Variantes Glassmorphism
-   ============================================================ */
-.btn-glass {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-inline-sm);
-  font: var(--text-label);
-  font-weight: var(--font-weight-semibold);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--glass-border);
-  background: var(--glass-bg);
-  color: var(--color-text-primary);
-  -webkit-backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
-  transition: background var(--duration-200), border-color var(--duration-200),
-              box-shadow var(--duration-200), transform var(--duration-100),
-              backdrop-filter var(--duration-200);
-  white-space: nowrap;
-  touch-action: manipulation;
-}
-.btn-glass:active { transform: scale(0.98); }
-.btn-glass:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-.btn-glass:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-
-/* Tamanhos Glass */
-.btn-glass-sm { height: 36px; padding: 0 var(--space-3); font: var(--text-caption); gap: var(--space-inline-xs); }
-.btn-glass-md { height: 44px; padding: 0 var(--space-4); font: var(--text-label); gap: var(--space-inline-sm); }
-.btn-glass-lg { height: 52px; padding: 0 var(--space-6); font: var(--text-body-lg); gap: var(--space-inline-md); border-radius: var(--radius-md); }
-.btn-glass-full { width: 100%; }
-
-/* Estados Glass */
-.btn-glass:hover:not(:disabled) {
-  background: var(--glass-bg-hover);
-  border-color: var(--glass-border-hover);
-  box-shadow: var(--glass-shadow-md);
-}
-.btn-glass:active:not(:disabled) { transform: scale(0.98); }
-
-/* Variantes Glass Primary/Secondary/Success/Destructive */
-.btn-glass-primary {
-  background: linear-gradient(135deg, var(--glass-bg) 0%, rgba(196, 90, 42, 0.15) 100%);
-  color: var(--color-brand-500);
-  border-color: var(--glass-border);
-}
-.btn-glass-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, var(--glass-bg-hover) 0%, rgba(196, 90, 42, 0.25) 100%);
-  box-shadow: var(--glass-shadow-md), 0 0 16px rgba(196, 90, 42, 0.3);
-}
-
-.btn-glass-secondary {
-  background: var(--glass-bg);
-  color: var(--color-brand-500);
-  border-color: var(--glass-border);
-}
-.btn-glass-secondary:hover:not(:disabled) {
-  background: var(--glass-bg-hover);
-  border-color: var(--glass-border-hover);
-}
-
-.btn-glass-ghost {
-  background: transparent;
-  color: var(--color-brand-500);
-  border-color: transparent;
-}
-.btn-glass-ghost:hover:not(:disabled) {
-  background: var(--glass-bg-hover);
-}
-
-.btn-glass-destructive {
-  background: linear-gradient(135deg, var(--glass-bg) 0%, rgba(184, 59, 59, 0.15) 100%);
-  color: var(--color-error-500);
-  border-color: var(--glass-border);
-}
-.btn-glass-destructive:hover:not(:disabled) {
-  background: linear-gradient(135deg, var(--glass-bg-hover) 0%, rgba(184, 59, 59, 0.25) 100%);
-  box-shadow: var(--glass-shadow-md), 0 0 16px rgba(184, 59, 59, 0.3);
-}
-
-.btn-glass-success {
-  background: linear-gradient(135deg, var(--glass-bg) 0%, rgba(42, 107, 79, 0.15) 100%);
-  color: var(--color-success-500);
-  border-color: var(--glass-border);
-}
-.btn-glass-success:hover:not(:disabled) {
-  background: linear-gradient(135deg, var(--glass-bg-hover) 0%, rgba(42, 107, 79, 0.25) 100%);
-  box-shadow: var(--glass-shadow-md), 0 0 16px rgba(42, 107, 79, 0.3);
-}
-
-/* Reduced motion para botões glass */
+/* Reduced motion para botões */
 @media (prefers-reduced-motion: reduce) {
-  .btn-glass {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    transition: background var(--duration-200), border-color var(--duration-200);
-  }
+  .btn { transition: background-color var(--duration-200), border-color var(--duration-200), color var(--duration-200); }
 }
 
-/* High contrast fallback para botões glass */
+/* High contrast fallback para botões */
 @media (prefers-contrast: high) {
-  .btn-glass {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background: var(--color-bg-primary);
-    border: 2px solid var(--color-text-primary);
+  .btn-primary, .btn-secondary, .btn-destructive, .btn-success {
+    border-width: 3px;
   }
 }
 
@@ -204,7 +107,7 @@
 .input-field {
   width: 100%;
   min-height: var(--touch-target-comfort);
-  padding: 14px var(--space-4) 8px;  /* espaço extra topo para label flutuante */
+  padding: 14px var(--space-4) 8px;
   font: var(--text-body);
   color: var(--color-text-primary);
   background: var(--color-bg-primary);
@@ -212,7 +115,7 @@
   border-radius: var(--radius-sm);
   transition: border-color var(--duration-200), box-shadow var(--duration-200);
 }
-.input-field::placeholder { color: transparent; }  /* label flutuante faz o trabalho */
+.input-field::placeholder { color: transparent; }
 
 .input-field:hover { border-color: var(--color-border-strong); }
 .input-field:focus {
@@ -224,7 +127,6 @@
 .input-field:disabled { background: var(--color-bg-tertiary); opacity: 0.6; cursor: not-allowed; }
 
 /* Label flutuante para input */
-.field-wrapper:has(.input-field) { position: relative; }
 .field-wrapper .input-field + .field-label,
 .field-wrapper .field-label + .input-field {
   position: absolute;
@@ -254,7 +156,7 @@
   width: 100%;
   min-height: var(--touch-target-comfort);
   padding: 12px var(--space-4);
-  padding-right: 44px;  /* espaço para chevron */
+  padding-right: 44px;
   font: var(--text-body);
   color: var(--color-text-primary);
   background: var(--color-bg-primary);
@@ -277,7 +179,7 @@
 .select-field:invalid { border-color: var(--color-error-500); }
 .select-field:disabled { opacity: 0.5; cursor: not-allowed; }
 
-/* Label flutuante para select (usa field-wrapper padrão) */
+/* Label flutuante para select */
 .field-wrapper:has(.select-field:focus) .field-label,
 .field-wrapper:has(.select-field:not([value=""])) .field-label {
   color: var(--color-brand-500);
@@ -317,13 +219,11 @@
   -moz-appearance: textfield;
 }
 .number-stepper input::-webkit-outer-spin-button,
-.number-stepper input::-webkit-inner-spin-button {
-  -webkit-appearance: none; margin: 0;
-}
+.number-stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .number-stepper input:focus { outline: none; }
 
 /* ============================================================
-   6. CARD — Elevação & Interação (Legado)
+   6. CARD — Elevação & Interação (Flat, baseada em design Mistral)
    ============================================================ */
 .card {
   border-radius: var(--radius-md);
@@ -348,214 +248,7 @@
 .card-interactive:focus-visible { box-shadow: var(--focus-ring); }
 
 /* ============================================================
-   6B. GLASSCARD — Componente Glassmorphism (Novo Padrão)
-   ============================================================ */
-
-/* GlassCard base — já definido em tokens.css, aqui adicionamos variantes de conteúdo */
-.glass-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: var(--space-3);
-  margin-bottom: var(--space-3);
-  border-bottom: 1px solid var(--glass-border);
-}
-
-.glass-card-title {
-  font: var(--text-title-sm);
-  color: var(--color-text-primary);
-}
-
-.glass-card-subtitle {
-  font: var(--text-caption);
-  color: var(--color-text-secondary);
-  margin-top: var(--space-1);
-}
-
-.glass-card-content {
-  color: var(--color-text-primary);
-}
-
-.glass-card-actions {
-  display: flex;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--glass-border);
-}
-
-/* GlassCard variants */
-.glass-card-interactive {
-  cursor: pointer;
-}
-.glass-card-interactive:active { transform: scale(0.98); }
-.glass-card-interactive:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-
-/* GlassCard com avatar/icon no header */
-.glass-card-header .icon {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-full);
-  background: var(--glass-bg-hover);
-  border: 1px solid var(--glass-border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.25rem;
-  margin-right: var(--space-3);
-  flex-shrink: 0;
-}
-
-/* GlassCard com badge de status */
-.glass-card-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-full);
-  font: var(--text-overline);
-  font-weight: var(--font-weight-semibold);
-  background: var(--glass-bg-hover);
-  border: 1px solid var(--glass-border);
-  color: var(--color-brand-500);
-}
-
-/* ============================================================
-   6C. INPUT GLASS — Variantes Glassmorphism
-   ============================================================ */
-.input-glass {
-  width: 100%;
-  min-height: var(--touch-target-comfort);
-  padding: 14px var(--space-4) 8px;
-  font: var(--text-body);
-  color: var(--color-text-primary);
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-sm);
-  -webkit-backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
-  transition: border-color var(--duration-200), box-shadow var(--duration-200),
-              backdrop-filter var(--duration-200);
-}
-
-.input-glass::placeholder { color: transparent; }
-
-.input-glass:hover { border-color: var(--glass-border-hover); }
-.input-glass:focus {
-  outline: none;
-  border-color: var(--color-brand-500);
-  box-shadow: var(--focus-ring);
-}
-.input-glass:invalid:not(:placeholder-shown) { border-color: var(--color-error-500); }
-.input-glass:disabled { background: var(--color-bg-tertiary); opacity: 0.6; cursor: not-allowed; }
-
-/* Label flutuante para input glass */
-.field-wrapper:has(.input-glass) { position: relative; }
-.field-wrapper .input-glass + .field-label,
-.field-wrapper .field-label + .input-glass {
-  position: absolute;
-  left: var(--space-4); top: 50%;
-  transform: translateY(-50%);
-  font: var(--text-body);
-  color: var(--color-text-tertiary);
-  pointer-events: none;
-  transition: all var(--duration-200) var(--easing-standard);
-  background: var(--glass-bg);
-  padding: 0 var(--space-1);
-}
-
-.input-glass:focus + .field-label,
-.input-glass:not(:placeholder-shown) + .field-label,
-.field-wrapper:has(.input-glass:focus) .field-label,
-.field-wrapper:has(.input-glass:not(:placeholder-shown)) .field-label {
-  top: 0; transform: translateY(-50%) scale(0.85);
-  font: var(--text-caption);
-  color: var(--color-brand-500);
-}
-
-/* ============================================================
-   6D. SELECT GLASS — Variantes Glassmorphism
-   ============================================================ */
-.select-glass {
-  width: 100%;
-  min-height: var(--touch-target-comfort);
-  padding: 12px var(--space-4);
-  padding-right: 44px;
-  font: var(--text-body);
-  color: var(--color-text-primary);
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-sm);
-  appearance: none;
-  -webkit-backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235C4E3D' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right var(--space-3) center;
-  background-size: 20px;
-  transition: border-color var(--duration-200), box-shadow var(--duration-200),
-              backdrop-filter var(--duration-200);
-}
-
-.select-glass:hover { border-color: var(--glass-border-hover); }
-.select-glass:focus {
-  outline: none;
-  border-color: var(--color-brand-500);
-  box-shadow: var(--focus-ring);
-}
-.select-glass:invalid { border-color: var(--color-error-500); }
-.select-glass:disabled { opacity: 0.5; cursor: not-allowed; }
-
-/* Label flutuante para select glass */
-.field-wrapper:has(.select-glass:focus) .field-label,
-.field-wrapper:has(.select-glass:not([value=""])) .field-label {
-  color: var(--color-brand-500);
-}
-
-/* ============================================================
-   6E. NUMBER STEPPER GLASS — Quantidade com Acessibilidade
-   ============================================================ */
-.number-stepper-glass {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
-}
-.number-stepper-glass:focus-within { border-color: var(--color-brand-500); box-shadow: var(--focus-ring); }
-
-.number-stepper-glass button {
-  width: 44px; height: 44px;
-  background: transparent;
-  border: none;
-  font: var(--text-title-md);
-  color: var(--color-brand-500);
-  display: flex; align-items: center; justify-content: center;
-  transition: background-color var(--duration-200), color var(--duration-200);
-}
-.number-stepper-glass button:hover:not(:disabled) { background: var(--glass-bg-hover); color: var(--color-brand-600); }
-.number-stepper-glass button:focus-visible { outline: none; box-shadow: var(--focus-ring); background: var(--glass-bg-hover); }
-.number-stepper-glass button:disabled { opacity: 0.4; cursor: not-allowed; }
-
-.number-stepper-glass input {
-  width: 60px; height: 44px;
-  border: none;
-  text-align: center;
-  font: var(--text-body-lg);
-  color: var(--color-text-primary);
-  background: transparent;
-  -moz-appearance: textfield;
-}
-.number-stepper-glass input::-webkit-outer-spin-button,
-.number-stepper-glass input::-webkit-inner-spin-button {
-  -webkit-appearance: none; margin: 0;
-}
-.number-stepper-glass input:focus { outline: none; }
-
-/* ============================================================
-   7. STEPPER / WIZARD — 3 Etapas
+   7. STEPPER / WIZARD — 3 Etapas (Flat, pill indicators)
    ============================================================ */
 .stepper {
   display: flex;
@@ -611,9 +304,7 @@
   border-color: var(--color-brand-500);
   box-shadow: var(--focus-ring);
 }
-.stepper-step.completed:not(:last-child)::after {
-  background: var(--color-brand-500);
-}
+.stepper-step.completed:not(:last-child)::after { background: var(--color-brand-500); }
 
 .stepper-label {
   font: var(--text-caption);
@@ -631,94 +322,7 @@
 }
 
 /* ============================================================
-   7B. STEPPER GLASS — Variantes Glassmorphism
-   ============================================================ */
-.stepper-glass {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  margin-bottom: var(--space-6);
-  overflow-x: auto;
-  padding: var(--space-2) 0;
-  -webkit-overflow-scrolling: touch;
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-3) var(--space-4);
-}
-
-.stepper-glass-step {
-  flex: 1;
-  min-width: 80px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.stepper-glass-indicator {
-  width: 32px; height: 32px;
-  border-radius: var(--radius-full);
-  display: flex; align-items: center; justify-content: center;
-  font: var(--text-label);
-  font-weight: var(--font-weight-semibold);
-  background: var(--glass-bg);
-  color: var(--color-text-tertiary);
-  border: 1px solid var(--glass-border);
-  -webkit-backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
-  position: relative;
-  z-index: 1;
-  flex-shrink: 0;
-}
-
-.stepper-glass-step:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  top: 50%; left: 50%;
-  transform: translateY(-50%);
-  width: 100%; height: 2px;
-  background: var(--glass-border);
-  z-index: 0;
-}
-
-.stepper-glass-step.completed .stepper-glass-indicator {
-  background: var(--color-brand-500);
-  color: var(--color-text-inverse);
-  border-color: var(--color-brand-500);
-  box-shadow: 0 0 12px rgba(196, 90, 42, 0.4);
-}
-
-.stepper-glass-step.active .stepper-glass-indicator {
-  background: var(--color-brand-500);
-  color: var(--color-text-inverse);
-  border-color: var(--color-brand-500);
-  box-shadow: var(--focus-ring), 0 0 12px rgba(196, 90, 42, 0.4);
-}
-
-.stepper-glass-step.completed:not(:last-child)::after {
-  background: var(--color-brand-500);
-}
-
-.stepper-glass-label {
-  font: var(--text-caption);
-  color: var(--color-text-tertiary);
-  text-align: center;
-  max-width: 80px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.stepper-glass-step.active .stepper-glass-label,
-.stepper-glass-step.completed .stepper-glass-label {
-  color: var(--color-brand-500);
-  font-weight: var(--font-weight-medium);
-}
-
-/* ============================================================
-   8. BOTTOM SHEET / MODAL — Mobile Native Feel (Legado)
+   8. BOTTOM SHEET / MODAL — Mobile Native Feel (Flat)
    ============================================================ */
 .sheet-backdrop {
   position: fixed; inset: 0;
@@ -734,7 +338,7 @@
   bottom: 0; left: 0; right: 0;
   background: var(--color-bg-primary);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  box-shadow: var(--shadow-5);
+  box-shadow: var(--shadow-4);
   padding: var(--space-5) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
   transform: translateY(100%);
   transition: transform var(--duration-400) var(--easing-emphasized);
@@ -752,48 +356,7 @@
 }
 
 /* ============================================================
-   8B. SHEET GLASS — Variantes Glassmorphism
-   ============================================================ */
-.sheet-glass-backdrop {
-  position: fixed; inset: 0;
-  background: rgba(var(--color-text-primary-rgb), 0.3);
-  -webkit-backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
-  opacity: 0; visibility: hidden;
-  transition: opacity var(--duration-300), backdrop-filter var(--duration-300);
-  z-index: var(--z-modal-backdrop);
-}
-.sheet-glass-backdrop.open { opacity: 1; visibility: visible; }
-
-.sheet-glass {
-  position: fixed;
-  bottom: 0; left: 0; right: 0;
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(var(--glass-blur-lg)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur-lg)) saturate(var(--glass-saturate));
-  border: 1px solid var(--glass-border);
-  border-top: none;
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  box-shadow: var(--glass-shadow-lg), var(--glass-shadow-inner);
-  padding: var(--space-5) var(--space-4) calc(var(--space-8) + env(safe-area-inset-bottom));
-  transform: translateY(100%);
-  transition: transform var(--duration-400) var(--easing-emphasized),
-              backdrop-filter var(--duration-400) var(--easing-emphasized);
-  z-index: var(--z-modal);
-  max-height: 85vh;
-  overflow-y: auto;
-}
-.sheet-glass.open { transform: translateY(0); }
-.sheet-glass::before {  /* drag handle */
-  content: ''; display: block;
-  width: 36px; height: 4px;
-  margin: 0 auto var(--space-4);
-  background: var(--glass-border);
-  border-radius: var(--radius-full);
-}
-
-/* ============================================================
-   9. TOAST / SNACKBAR — Feedback Não-Bloqueante (Legado)
+   9. TOAST / SNACKBAR — Feedback Não-Bloqueante (Flat)
    ============================================================ */
 .toast-container {
   position: fixed;
@@ -826,44 +389,7 @@
 .toast.info { background: var(--color-info-500); }
 
 /* ============================================================
-   9B. TOAST GLASS — Variantes Glassmorphism
-   ============================================================ */
-.toast-glass-container {
-  position: fixed;
-  bottom: 0; left: 0; right: 0;
-  padding: var(--space-4) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
-  display: flex; justify-content: center;
-  pointer-events: none;
-  z-index: var(--z-toast);
-}
-
-.toast-glass {
-  transform: translateX(-50%) translateY(100px);
-  min-width: 280px; max-width: 90vw;
-  padding: var(--space-3) var(--space-5);
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--glass-shadow-md), var(--glass-shadow-inner);
-  display: flex; align-items: center; gap: var(--space-3);
-  font: var(--text-body-sm);
-  color: var(--color-text-primary);
-  opacity: 0;
-  pointer-events: auto;
-  transition: all var(--duration-300) var(--easing-standard),
-              backdrop-filter var(--duration-300) var(--easing-standard);
-}
-
-.toast-glass.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-.toast-glass.success { border-left: 4px solid var(--color-success-500); }
-.toast-glass.error { border-left: 4px solid var(--color-error-500); }
-.toast-glass.warning { border-left: 4px solid var(--color-warning-500); }
-.toast-glass.info { border-left: 4px solid var(--color-info-500); }
-
-/* ============================================================
-   10. TABLE (Responsiva) — Histórico/Cadastros (Legado)
+   10. TABLE (Responsiva) — Histórico/Cadastros (Flat)
    ============================================================ */
 .data-table { width: 100%; border-collapse: collapse; font: var(--text-body-sm); }
 .data-table th, .data-table td {
@@ -880,7 +406,6 @@
 .data-table tr:hover td { background: var(--color-bg-tertiary); }
 .data-table td[data-label]::before { display: none; }  /* esconde no desktop */
 
-/* Mobile card view */
 @media (max-width: 640px) {
   .data-table thead { display: none; }
   .data-table, .data-table tbody, .data-table tr, .data-table td {
@@ -907,56 +432,6 @@
 }
 
 /* ============================================================
-   10B. TABLE GLASS — Variantes Glassmorphism (Mobile-First)
-   ============================================================ */
-.data-table-glass {
-  width: 100%; border-collapse: collapse; font: var(--text-body-sm);
-}
-.data-table-glass th, .data-table-glass td {
-  padding: var(--space-3) var(--space-4);
-  text-align: left;
-  border-bottom: 1px solid var(--glass-border);
-}
-.data-table-glass th {
-  font: var(--text-label);
-  color: var(--color-text-secondary);
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
-  position: sticky; top: 0; z-index: 1;
-  border-bottom: 2px solid var(--glass-border);
-}
-.data-table-glass tr:hover td { background: var(--glass-bg-hover); }
-
-/* Mobile card view - GlassCard style */
-@media (max-width: 640px) {
-  .data-table-glass thead { display: none; }
-  .data-table-glass, .data-table-glass tbody, .data-table-glass tr, .data-table-glass td {
-    display: block; width: 100%;
-  }
-  .data-table-glass tr {
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
-    backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
-    border: 1px solid var(--glass-border);
-    border-radius: var(--radius-md);
-    margin-bottom: var(--space-3);
-    padding: var(--space-4);
-    box-shadow: var(--glass-shadow-sm);
-  }
-  .data-table-glass td {
-    padding: var(--space-2) 0;
-    border: none;
-    display: flex; justify-content: space-between; gap: var(--space-4);
-  }
-  .data-table-glass td::before {
-    content: attr(data-label);
-    font: var(--text-label);
-    color: var(--color-text-secondary);
-  }
-}
-
-/* ============================================================
    11. PRINT STYLESHEET — Para "Salvar no Histórico" / PDF
    ============================================================ */
 @media print {
@@ -964,14 +439,10 @@
     --color-bg-primary: #FFFFFF;
     --color-text-primary: #000000;
     --color-border-default: #CCCCCC;
-    /* Glass fallbacks para impressão */
-    --glass-bg: #FFFFFF;
-    --glass-border: #CCCCCC;
   }
   body { margin: 0; padding: var(--space-6); font-size: 12pt; }
   .no-print { display: none !important; }
   .card-elevated, .card-outlined, .card-filled { box-shadow: none; border: 1px solid var(--color-border-default); break-inside: avoid; }
-  .glass-card { box-shadow: none; border: 1px solid var(--color-border-default); background: #FFFFFF; }
   .stepper { display: none; }
   .sheet, .sheet-backdrop, .toast-container { display: none !important; }
   @page { margin: 2cm; }

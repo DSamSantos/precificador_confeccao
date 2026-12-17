@@ -1,0 +1,224 @@
+/* ==========================================================================
+   Tokens — Esquema "Raízes Vivas"
+   Baseado em: docs/Inspiração extra - tokens.md
+   Identidade: Afro-brasileira, axé, pigmentos naturais, tecidos, cerâmica
+   ========================================================================== */
+
+/* --- Base neutras: papel envelhecido, mais quente --- */
+:root {
+  --color-bg-primary: #FDF8F3;
+  --color-bg-secondary: #F5EDE3;
+  --color-bg-tertiary: #ECE3D7;
+  --color-bg-inverse: #2D241E;
+
+  --color-text-primary: #2D241E;
+  --color-text-secondary: #6D5E55;
+  --color-text-tertiary: #9D8A74;
+  --color-text-inverse: #FDF8F3;
+  --color-text-link: #8D370C;
+
+  /* --- Brand / Primária: Terracota Profundo (barro queimado, Oxalá) --- */
+  --color-brand-50: #FEF3F0;
+  --color-brand-100: #FCEAE6;
+  --color-brand-200: #F5CFC0;
+  --color-brand-300: #EBB39A;
+  --color-brand-400: #DE8C6B;
+  --color-brand-500: #C45A2A;
+  --color-brand-600: #A84A22;
+  --color-brand-700: #8D370C;
+  --color-brand-800: #6D2A09;
+  --color-brand-900: #4D1D06;
+
+  /* --- Success: Verde-água Vibrante (Oxóssi, mata, renovação) --- */
+  --color-success-50: #E8F8F6;
+  --color-success-100: #D1EFEB;
+  --color-success-200: #A3DFD7;
+  --color-success-300: #66CFC0;
+  --color-success-400: #33BFA8;
+  --color-success-500: #00A196;
+  --color-success-600: #008279;
+  --color-success-700: #00665E;
+
+  /* --- Warning: Ocre-Dourado Quente (Oxum, ouro, colheita) --- */
+  --color-warning-50: #FFF9F0;
+  --color-warning-100: #FFF2D6;
+  --color-warning-200: #FFE5A3;
+  --color-warning-300: #FFD866;
+  --color-warning-400: #FFCB33;
+  --color-warning-500: #D4A537;
+  --color-warning-600: #B8902E;
+  --color-warning-700: #9A7626;
+
+  /* --- Error: Rosa-Queimado (Xangô, fogo, paixão controlada) --- */
+  --color-error-50: #FDF0F3;
+  --color-error-100: #FBE1E8;
+  --color-error-200: #F4B8C4;
+  --color-error-300: #EC8A9E;
+  --color-error-400: #E35C78;
+  --color-error-500: #E33D6C;
+  --color-error-600: #C50000;
+  --color-error-700: #9B2D3C;
+
+  /* --- Info: Roxo-Proteção (Iemanjá/Oxumaré, mistério, arco-íris) --- */
+  --color-info-50: #F5F0FA;
+  --color-info-100: #E8DBF2;
+  --color-info-200: #D1B7E5;
+  --color-info-300: #B388D3;
+  --color-info-400: #8E5CBD;
+  --color-info-500: #663399;
+  --color-info-600: #52297A;
+  --color-info-700: #3D1F5C;
+
+  /* --- Acentos extras: para badges, chips, elementos decorativos --- */
+  --color-accent-laranja: #FF7020;
+  --color-accent-amarelo: #FFAB3B;
+  --color-accent-rosa-claro: #F5D6DF;
+  --color-accent-marrom-medio: #89766C;
+  --color-accent-marrom-claro: #C2AEA3;
+  --color-accent-marrom-suave: #DCCEC6;
+
+  /* --- Bordas: mais quentes, terrosas --- */
+  --color-border-subtle: #ECE3D7;
+  --color-border-default: #DCCEC6;
+  --color-border-strong: #C2AEA3;
+  --color-border-focus: #8D370C;
+
+  /* --- RGB para sombras dinâmicas --- */
+  --color-text-primary-rgb: 45, 36, 30;
+  --color-brand-500-rgb: 196, 90, 42;
+  --color-brand-300-rgb: 235, 179, 154;
+  --color-success-500-rgb: 0, 161, 150;
+  --color-error-500-rgb: 227, 61, 108;
+  --color-warning-500-rgb: 212, 165, 55;
+  --color-info-500-rgb: 102, 51, 153;
+  --color-accent-laranja-rgb: 255, 112, 32;
+}
+
+/* ==========================================================================
+   Dark Mode — Raízes Vivas
+   Fundo marrom-profundo (não preto puro), texto creme-quente
+   ========================================================================== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg-primary: #2D241E;
+    --color-bg-secondary: #3D332A;
+    --color-bg-tertiary: #4D4035;
+    --color-bg-inverse: #FDF8F3;
+
+    --color-text-primary: #FDF8F3;
+    --color-text-secondary: #C2AEA3;
+    --color-text-tertiary: #9D8A74;
+    --color-text-inverse: #2D241E;
+    --color-text-link: #EBB39A;
+
+    /* Brand/success/warning/error/info MANTÊM — identidade cultural */
+
+    --color-border-subtle: #4D4035;
+    --color-border-default: #5D4E42;
+    --color-border-strong: #89766C;
+    --color-border-focus: var(--color-brand-300);
+
+    --shadow-1: 0 1px 2px rgba(0,0,0,0.4), 0 1px 1px rgba(0,0,0,0.3);
+    --shadow-2: 0 2px 4px rgba(0,0,0,0.5), 0 1px 2px rgba(0,0,0,0.4);
+    --shadow-3: 0 4px 8px rgba(0,0,0,0.6), 0 2px 4px rgba(0,0,0,0.5);
+    --shadow-4: 0 8px 16px rgba(0,0,0,0.7), 0 4px 8px rgba(0,0,0,0.6);
+    --shadow-5: 0 16px 32px rgba(0,0,0,0.8), 0 8px 16px rgba(0,0,0,0.7);
+
+    --focus-ring: 0 0 0 3px rgba(235, 179, 154, 0.6);
+  }
+}
+
+/* ==========================================================================
+   Glassmorphism — Raízes Vivas
+   Tons terracota quentes no vidro
+   ========================================================================== */
+:root {
+  --glass-blur-sm: 8px;
+  --glass-blur-md: 16px;
+  --glass-blur-lg: 24px;
+  --glass-saturate: 180%;
+
+  --glass-bg-light: rgb(253 248 243 / 25%);
+  --glass-bg-dark: rgb(45 36 30 / 25%);
+  --glass-bg-hover-light: rgb(253 248 243 / 35%);
+  --glass-bg-hover-dark: rgb(45 36 30 / 35%);
+
+  --glass-border-light: rgba(141, 55, 12, 0.3);
+  --glass-border-dark: rgba(235, 179, 154, 0.35);
+  --glass-border-hover-light: rgba(141, 55, 12, 0.4);
+  --glass-border-hover-dark: rgba(235, 179, 154, 0.45);
+
+  --glass-shadow-sm: 0 4px 16px rgba(45, 36, 30, 0.10), 0 2px 4px rgba(45, 36, 30, 0.06);
+  --glass-shadow-md: 0 8px 32px rgba(45, 36, 30, 0.12), 0 4px 8px rgba(45, 36, 30, 0.08);
+  --glass-shadow-lg: 0 16px 48px rgba(45, 36, 30, 0.15), 0 8px 16px rgba(45, 36, 30, 0.10);
+  --glass-shadow-inner: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  --glass-shadow-inner-dark: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --glass-bg: var(--glass-bg-light);
+    --glass-bg-hover: var(--glass-bg-hover-light);
+    --glass-border: var(--glass-border-light);
+    --glass-border-hover: var(--glass-border-hover-light);
+    --glass-shadow: var(--glass-shadow-md);
+    --glass-shadow-inner: var(--glass-shadow-inner);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --glass-bg: var(--glass-bg-dark);
+    --glass-bg-hover: var(--glass-bg-hover-dark);
+    --glass-border: var(--glass-border-dark);
+    --glass-border-hover: var(--glass-border-hover-dark);
+    --glass-shadow: var(--glass-shadow-md);
+    --glass-shadow-inner: var(--glass-shadow-inner-dark);
+  }
+}
+
+/* ==========================================================================
+   Reduced Motion & High Contrast — mantém do esquema base
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-100: 0ms;
+    --duration-200: 0ms;
+    --duration-300: 0ms;
+    --duration-400: 0ms;
+    --duration-500: 0ms;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-contrast: high) {
+  :root {
+    --color-border-default: var(--color-text-primary);
+    --color-border-strong: var(--color-text-primary);
+  }
+  .glass-card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--color-bg-primary);
+    border: 2px solid var(--color-text-primary);
+  }
+}
+
+@supports not (backdrop-filter: blur(1px)) and not (-webkit-backdrop-filter: blur(1px)) {
+  .glass-card {
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-default);
+    box-shadow: var(--shadow-2);
+  }
+}
+
+@supports (-webkit-backdrop-filter: blur(1px)) {
+  .glass-card {
+    -webkit-backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
+  }
+}

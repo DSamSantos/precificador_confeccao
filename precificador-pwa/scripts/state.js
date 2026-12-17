@@ -231,7 +231,7 @@ function recalculate() {
 
   // Ensure wizard and data exist
   if (!wizard || !data) {
-    console.error('Invalid state: wizard or data is undefined');
+    console.warn('[State] recalculate() called with undefined state – returning early');
     return;
   }
 

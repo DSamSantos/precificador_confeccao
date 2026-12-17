@@ -89,10 +89,13 @@ async function initApp() {
     // 2. Load data from IndexedDB
     await loadFromIDB();
 
-    // 3. Recalculate computed values
+    // 3. Load saved theme (before recalculate to avoid flash)
+    loadSavedTheme();
+
+    // 4. Recalculate computed values
     recalculate();
 
-    // 4. Initialize router
+    // 5. Initialize router
     initRouter();
 
     // 5. Initialize wizard
@@ -150,35 +153,18 @@ async function seedDatabase() {
 }
 
 // ============================================================
-// HOME SCREEN (Início)
+// HOME SCREEN (Início) — Redesign Mobile-First
 // ============================================================
+const HOME_ACTIONS = [
+  { id: 'precificar', icon: '💰', title: 'PRECIFICAR', subtitle: 'Nova peça', desc: 'Calcule o preço passo a passo', route: '/precificar', cultural: 'Oxalá — simplicidade' },
+  { id: 'cadastrar', icon: '📦', title: 'CADASTRAR', subtitle: 'Compras / Insumos', desc: 'Tecidos, linhas, aviamentos', route: '/cadastrar', cultural: 'Oxóssi — organização' },
+  { id: 'historico', icon: '📋', title: 'HISTÓRICO', subtitle: 'Ver preços anteriores', desc: 'Consulte peças precificadas', route: '/historico', cultural: 'Iemanjá — memória' },
+  { id: 'config', icon: '⚙️', title: 'CONFIG', subtitle: 'Ajustes', desc: 'Hora, margem, regras', route: '/config', cultural: 'Xangô — justiça' },
+];
+
 function initHomeScreen() {
-  // Card: Precificar
-  const cardPrecificar = document.getElementById('card-precificar');
-  if (cardPrecificar) {
-    cardPrecificar.addEventListener('click', () => navigate('/precificar'));
-    cardPrecificar.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') navigate('/precificar');
-    });
-  }
-
-  // Card: Cadastrar
-  const cardCadastrar = document.getElementById('card-cadastrar');
-  if (cardCadastrar) {
-    cardCadastrar.addEventListener('click', () => navigate('/cadastrar'));
-    cardCadastrar.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') navigate('/cadastrar');
-    });
-  }
-
-  // Card: Histórico
-  const cardHistorico = document.getElementById('card-historico');
-  if (cardHistorico) {
-    cardHistorico.addEventListener('click', () => navigate('/historico'));
-    cardHistorico.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') navigate('/historico');
-    });
-  }
+  // Renderiza grid 2-col de ações rápidas
+  renderHomeActions();
 
   // Botão Nova Peça no header
   const btnNovaPeca = document.getElementById('btn-nova-peca-inicio');
@@ -186,29 +172,108 @@ function initHomeScreen() {
     btnNovaPeca.addEventListener('click', () => navigate('/precificar'));
   }
 
-  // Botão ir precificar do estado vazio
+  // Botão ir precificar do estado vazio cultural
+  const btnIrCadastrar = document.getElementById('btn-ir-cadastrar');
+  if (btnIrCadastrar) {
+    btnIrCadastrar.addEventListener('click', () => navigate('/cadastrar'));
+  }
+
+  // Botão ver histórico da última peça
+  const btnVerHistorico = document.getElementById('btn-ver-historico');
+  if (btnVerHistorico) {
+    btnVerHistorico.addEventListener('click', () => navigate('/historico'));
+  }
+
+  // Botão ir precificar (fallback)
   const btnIrPrecificar = document.getElementById('btn-ir-precificar');
   if (btnIrPrecificar) {
     btnIrPrecificar.addEventListener('click', () => navigate('/precificar'));
   }
 
-  // Atualiza resumo
+  // Atualiza resumo carrossel e última peça
   updateHomeSummary();
+  updateUltimaPeca();
 }
 
 /**
- * Atualiza o resumo rápido na tela inicial
+ * Renderiza grid 2-col de ações rápidas com badges culturais
+ */
+function renderHomeActions() {
+  const container = document.getElementById('acoes-rapidas');
+  if (!container) return;
+
+  container.innerHTML = HOME_ACTIONS.map((action) => `
+    <article class="glass-card glass-card-lg glass-card-interactive"
+             tabindex="0" role="button"
+             aria-label="${action.title}: ${action.desc}"
+             data-action="${action.id}"
+             style="min-height: 140px; display: flex; flex-direction: column;">
+      <div class="glass-card-header">
+        <span class="icon" style="font-size: 2.25rem; background: var(--glass-bg-hover-card);">${action.icon}</span>
+        <div class="flex-1 min-w-0">
+          <h3 class="glass-card-title">${action.title}</h3>
+          <p class="glass-card-subtitle">${action.subtitle}</p>
+        </div>
+      </div>
+      <p class="glass-card-content text-caption text-secondary flex-1">${action.desc}</p>
+      <div class="glass-card-actions">
+        <span class="glass-card-badge" style="font-size: 0.65rem;">${action.cultural}</span>
+      </div>
+    </article>
+  `).join('');
+
+  // Event listeners para cada action card
+  container.querySelectorAll('[data-action]').forEach((card) => {
+    const actionId = card.dataset.action;
+    const action = HOME_ACTIONS.find((a) => a.id === actionId);
+    if (action) {
+      card.addEventListener('click', () => {
+        vibrate([30]); // Haptic feedback
+        navigate(action.route);
+      });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          vibrate([30]);
+          navigate(action.route);
+        }
+      });
+    }
+  });
+}
+
+/**
+ * Atualiza o resumo rápido (carrossel) na tela inicial
  */
 function updateHomeSummary() {
   const { data } = state;
 
-  document.getElementById('resumo-insumos').textContent = data.insumos.filter(i => i.ativo === 'S').length;
-  document.getElementById('resumo-tipos').textContent = data.tipos.filter(t => t.ativo === 'S').length;
+  document.getElementById('resumo-insumos').textContent = data.insumos.filter((i) => i.ativo === 'S').length;
+  document.getElementById('resumo-tipos').textContent = data.tipos.filter((t) => t.ativo === 'S').length;
 
   const ultimaCompra = data.compras[0];
   document.getElementById('resumo-ultima-compra').textContent = ultimaCompra ? formatDate(ultimaCompra.data) : '—';
 
   document.getElementById('resumo-pecas').textContent = data.historico.length;
+}
+
+/**
+ * Atualiza card da última peça precificada
+ */
+function updateUltimaPeca() {
+  const { data } = state;
+  const ultimaPecaEl = document.getElementById('ultima-peca');
+  const emptyStateEl = document.getElementById('empty-state-cultural');
+
+  if (data.historico.length > 0) {
+    const ultima = data.historico[0];
+    document.getElementById('ultima-peca-tipo').textContent = `${ultima.tipo} · ${ultima.tamanho} · ${ultima.qtd} un`;
+    document.getElementById('ultima-peca-preco').textContent = formatCurrency(ultima.preco_sugerido);
+    if (ultimaPecaEl) ultimaPecaEl.style.display = 'block';
+    if (emptyStateEl) emptyStateEl.style.display = 'none';
+  } else {
+    if (ultimaPecaEl) ultimaPecaEl.style.display = 'none';
+    if (emptyStateEl) emptyStateEl.style.display = 'block';
+  }
 }
 
 // ============================================================
@@ -248,16 +313,36 @@ function initCadastrarScreen() {
 }
 
 // ============================================================
-// HISTÓRICO SCREEN
+// HISTÓRICO SCREEN — Com Filtros e Ações
 // ============================================================
+let historicoFilter = 'todos';
+
 function initHistoricoScreen() {
   renderHistorico();
+  initHistoricoFilters();
 
   // Botão exportar
   const btnExport = document.getElementById('btn-export-historico');
   if (btnExport) {
     btnExport.addEventListener('click', exportHistorico);
   }
+}
+
+function initHistoricoFilters() {
+  const filterContainer = document.getElementById('historico-filtros');
+  if (!filterContainer) return;
+
+  filterContainer.querySelectorAll('.filter-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      historicoFilter = chip.dataset.filter;
+      // Update visual state
+      filterContainer.querySelectorAll('.filter-chip').forEach((c) => {
+        c.classList.toggle('active', c.dataset.filter === historicoFilter);
+        c.setAttribute('aria-pressed', c.dataset.filter === historicoFilter);
+      });
+      renderHistorico();
+    });
+  });
 }
 
 function renderHistorico() {
@@ -267,7 +352,28 @@ function renderHistorico() {
 
   if (!tbody) return;
 
-  if (historico.length === 0) {
+  // Apply filter
+  let filtered = historico;
+  const now = new Date();
+  const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+  switch (historicoFilter) {
+    case 'mes':
+      filtered = historico.filter((h) => h.data.startsWith(thisMonth));
+      break;
+    case 'tipo':
+      // Sort by tipo
+      filtered = [...historico].sort((a, b) => a.tipo.localeCompare(b.tipo));
+      break;
+    case 'faixa':
+      // Sort by total (price range)
+      filtered = [...historico].sort((a, b) => b.total - a.total);
+      break;
+    default:
+      filtered = historico;
+  }
+
+  if (filtered.length === 0) {
     tbody.innerHTML = '';
     if (emptyState) emptyState.style.display = 'block';
     return;
@@ -275,17 +381,99 @@ function renderHistorico() {
 
   if (emptyState) emptyState.style.display = 'none';
 
-  tbody.innerHTML = historico.map((h) => `
-    <tr>
+  tbody.innerHTML = filtered.map((h) => `
+    <tr data-id="${h.id}">
       <td data-label="Data">${formatDate(h.data)}</td>
-      <td data-label="Tipo">${h.tipo}</td>
+      <td data-label="Tipo"><span class="glass-card-badge" style="font-size: 0.65rem; background: var(--color-brand-100); color: var(--color-brand-500);">${h.tipo}</span></td>
       <td data-label="Tam" class="text-center">${h.tamanho}</td>
       <td data-label="Qtd" class="text-center">${h.qtd}</td>
       <td data-label="Base" class="text-right">${formatCurrency(h.preco_base)}</td>
       <td data-label="Sugerido" class="text-right">${formatCurrency(h.preco_sugerido)}</td>
-      <td data-label="Total" class="text-right"><strong>${formatCurrency(h.total)}</strong></td>
+      <td data-label="Total" class="text-right"><strong style="color: var(--color-brand-500);">${formatCurrency(h.total)}</strong></td>
+      <td data-label="Ações" class="text-center">
+        <div class="flex gap-1 justify-center">
+          <button type="button" class="btn-glass btn-glass-ghost btn-glass-sm" data-action="editar" data-id="${h.id}" aria-label="Editar ${h.tipo} ${h.tamanho}" style="min-width: 36px; min-height: 36px; padding: 0 var(--space-2);">✏️</button>
+          <button type="button" class="btn-glass btn-glass-ghost btn-glass-sm" data-action="duplicar" data-id="${h.id}" aria-label="Duplicar ${h.tipo} ${h.tamanho}" style="min-width: 36px; min-height: 36px; padding: 0 var(--space-2);">📋</button>
+          <button type="button" class="btn-glass btn-glass-ghost btn-glass-sm" data-action="excluir" data-id="${h.id}" aria-label="Excluir ${h.tipo} ${h.tamanho}" style="min-width: 36px; min-height: 36px; padding: 0 var(--space-2); color: var(--color-error-500);">🗑️</button>
+        </div>
+      </td>
     </tr>
   `).join('');
+
+  // Bind action buttons
+  tbody.querySelectorAll('[data-action]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+      handleHistoricoAction(action, id);
+    });
+  });
+}
+
+async function handleHistoricoAction(action, id) {
+  const { historico } = state.data;
+  const item = historico.find((h) => h.id === id);
+  if (!item) return;
+
+  switch (action) {
+    case 'editar':
+      // Preencher wizard com dados do histórico e navegar para precificar
+      populateWizardFromHistorico(item);
+      await navigate('/precificar');
+      showToast('Dados carregados para edição ✏️', 'info');
+      break;
+    case 'duplicar':
+      // Criar novo item baseado no histórico
+      const novo = { ...item, id: `PRC-${Date.now()}`, data: new Date().toISOString().split('T')[0] };
+      await idb.put(STORES.HISTORICO, novo);
+      state.data.historico.unshift(novo);
+      renderHistorico();
+      updateHomeSummary();
+      showToast('Peça duplicada! 📋', 'success');
+      break;
+    case 'excluir':
+      if (confirm(`Excluir "${item.tipo} ${item.tamanho}" do histórico?`)) {
+        await idb.delete(STORES.HISTORICO, id);
+        state.data.historico = state.data.historico.filter((h) => h.id !== id);
+        renderHistorico();
+        updateHomeSummary();
+        showToast('Peça excluída 🗑️', 'success');
+      }
+      break;
+  }
+}
+
+/**
+ * Preenche o wizard com dados do histórico para edição
+ */
+function populateWizardFromHistorico(item) {
+  // Reset wizard first
+  state.wizard = {
+    step1: { tipo: '', tamanho: '', quantidade: 1 },
+    step2: { materiais: [] },
+    step3: { horas: 5, minhaHora: state.data.config.valor_hora_base || 15, dificuldade: 'medio', margemExtra: 0.1 },
+  };
+
+  // Set step 1 values
+  const tipo = state.data.tipos.find((t) => t.nome === item.tipo);
+  const tamanho = state.data.tamanhos.find((t) => t.tamanho === item.tamanho);
+  if (tipo) state.wizard.step1.tipo = tipo.id;
+  if (tamanho) state.wizard.step1.tamanho = tamanho.tamanho;
+  state.wizard.step1.quantidade = item.qtd;
+
+  // Set step 3 values
+  state.wizard.step3.horas = item.mao_de_obra / (state.data.config.valor_hora_base || 15);
+  state.wizard.step3.minhaHora = state.data.config.valor_hora_base || 15;
+  state.wizard.step3.margemExtra = item.margem_extra;
+  state.wizard.step3.fatorDificuldadeOverride = item.fator;
+
+  // Re-render step 1 cards if visible
+  renderTipoCards();
+  renderTamanhoCards();
+  renderDificuldadeCards();
+
+  recalculate();
 }
 
 /**
@@ -337,6 +525,9 @@ function initConfigScreen() {
   // Load config values
   loadConfigValues();
   renderRegrasLucro();
+
+  // Theme selector
+  initThemeSelector();
 
   // Config inputs
   const configHora = document.getElementById('config-hora');
@@ -406,6 +597,51 @@ async function restoreDefaults() {
   renderRegrasLucro();
   recalculate();
   showToast('Padrões restaurados!', 'success');
+}
+
+/**
+ * Inicializa seletor de tema
+ */
+function initThemeSelector() {
+  const themeSelect = document.getElementById('config-tema');
+  if (!themeSelect) return;
+
+  // Carrega tema salvo
+  const savedTheme = localStorage.getItem('theme') || 'axe-original';
+  themeSelect.value = savedTheme;
+  applyTheme(savedTheme);
+
+  themeSelect.addEventListener('change', async () => {
+    const newTheme = themeSelect.value;
+    localStorage.setItem('theme', newTheme);
+    applyTheme(newTheme);
+    showToast(`Tema alterado para: ${themeSelect.options[themeSelect.selectedIndex].text}`, 'success');
+    vibrate([20]);
+  });
+}
+
+/**
+ * Aplica tema ao documento
+ */
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  // Atualiza meta theme-color para PWA
+  const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+  if (metaThemeColor) {
+    if (theme === 'raizes-vivas') {
+      metaThemeColor.setAttribute('content', '#FDF8F3');
+    } else {
+      metaThemeColor.setAttribute('content', '#FAF6F0');
+    }
+  }
+}
+
+/**
+ * Carrega tema salvo na inicialização
+ */
+function loadSavedTheme() {
+  const savedTheme = localStorage.getItem('theme') || 'axe-original';
+  applyTheme(savedTheme);
 }
 
 // ============================================================

@@ -1,13 +1,13 @@
 /* ============================================================
-   PRECIFICADOR DA DANIELLE — UI COMPONENTS (Glassmorphism)
-   Toast, Sheet, Loading, Formatters, GlassCard Factory
+   PRECIFICADOR DA DANIELLE — UI COMPONENTS (New Design System)
+   Toast, Sheet, Loading, Formatters, Card Factory
    ============================================================ */
 
 const toastContainer = document.getElementById('toast-container');
 let toastId = 0;
 
 /**
- * Mostra um toast (snackbar) estilo glassmorphism
+ * Mostra um toast (snackbar) no novo design system
  * @param {string} message - Mensagem
  * @param {'success'|'error'|'warning'|'info'} type - Tipo
  * @param {number} duration - Duração em ms (default 4000)
@@ -15,13 +15,16 @@ let toastId = 0;
 export function showToast(message, type = 'info', duration = 4000) {
   const id = ++toastId;
   const toast = document.createElement('div');
-  toast.className = `toast-glass ${type}`;
+  const typeClass = type === 'success' ? 'toast-success' :
+                    type === 'error' ? 'toast-error' :
+                    type === 'warning' ? 'toast-warning' : 'toast-info';
+  toast.className = `toast ${typeClass}`;
   toast.id = `toast-${id}`;
   toast.setAttribute('role', 'alert');
   toast.setAttribute('aria-live', 'polite');
   toast.innerHTML = `
-    <span class="toast-glass-icon">${getToastIcon(type)}</span>
-    <span class="toast-glass-message">${message}</span>
+    <span class="toast-icon">${getToastIcon(type)}</span>
+    <span class="toast-message">${message}</span>
   `;
 
   toastContainer.appendChild(toast);
@@ -52,15 +55,63 @@ function removeToast(id) {
 
 function getToastIcon(type) {
   switch (type) {
-    case 'success': return '✓';
-    case 'error': return '✕';
-    case 'warning': return '⚠';
-    default: return 'ℹ';
+    case 'success':
+      return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+    case 'error':
+      return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+    case 'warning':
+      return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12.01" y2="9"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>';
+    default:
+      return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12.01" y2="16"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>';
   }
 }
 
 /**
- * Cria e mostra um bottom sheet estilo glassmorphism
+ * Focus trap para modals/sheets (acessibilidade)
+ */
+function trapFocus(element) {
+  const focusableElements = element.querySelectorAll(
+    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+  );
+  const firstElement = focusableElements[0];
+  const lastElement = focusableElements[focusableElements.length - 1];
+
+  function handleTab(e) {
+    if (e.key !== 'Tab') return;
+    if (e.shiftKey) {
+      if (document.activeElement === firstElement) {
+        e.preventDefault();
+        lastElement.focus();
+      }
+    } else {
+      if (document.activeElement === lastElement) {
+        e.preventDefault();
+        firstElement.focus();
+      }
+    }
+  }
+
+  element.addEventListener('keydown', handleTab);
+  firstElement?.focus();
+
+  return () => element.removeEventListener('keydown', handleTab);
+}
+
+/**
+ * Vibração tátil para feedback de ações importantes
+ */
+export function vibrate(pattern = [30]) {
+  if (navigator.vibrate) {
+    try {
+      navigator.vibrate(pattern);
+    } catch (e) {
+      // Ignore vibration errors (e.g., blocked by browser policy)
+    }
+  }
+}
+
+/**
+ * Cria e mostra um bottom sheet no novo design system com focus trap
  * @param {HTMLElement|string} content - Conteúdo do sheet
  * @param {Object} options - Opções
  * @returns {Promise<HTMLElement>} Elemento do sheet
@@ -68,18 +119,18 @@ function getToastIcon(type) {
 export function showSheet(content, options = {}) {
   return new Promise((resolve) => {
     const backdrop = document.createElement('div');
-    backdrop.className = 'sheet-glass-backdrop';
+    backdrop.className = 'modal-backdrop';
     backdrop.setAttribute('aria-hidden', 'true');
 
     const sheet = document.createElement('div');
-    sheet.className = 'sheet-glass';
+    sheet.className = 'modal';
     sheet.setAttribute('role', 'dialog');
     sheet.setAttribute('aria-modal', 'true');
     sheet.setAttribute('aria-labelledby', options.title ? 'sheet-title' : undefined);
     sheet.innerHTML = `
       ${options.title ? `<h2 id="sheet-title" class="text-title-md mb-4">${options.title}</h2>` : ''}
-      <div class="sheet-glass-content">${content.outerHTML || content}</div>
-      ${options.actions ? `<div class="sheet-glass-actions flex gap-3 mt-6">${options.actions}</div>` : ''}
+      <div class="modal-content">${content.outerHTML || content}</div>
+      ${options.actions ? `<div class="modal-actions flex gap-3 mt-6">${options.actions}</div>` : ''}
     `;
 
     document.body.appendChild(backdrop);
@@ -94,8 +145,15 @@ export function showSheet(content, options = {}) {
       sheet.classList.add('open');
     });
 
+    // Focus trap
+    let removeFocusTrap = null;
+    requestAnimationFrame(() => {
+      removeFocusTrap = trapFocus(sheet);
+    });
+
     // Close handlers
     const close = () => {
+      if (removeFocusTrap) removeFocusTrap();
       backdrop.classList.remove('open');
       sheet.classList.remove('open');
       backdrop.addEventListener('transitionend', () => {
@@ -117,18 +175,21 @@ export function showSheet(content, options = {}) {
       });
     }
 
+    // Vibrate on open
+    vibrate([20]);
+
     resolve(sheet);
   });
 }
 
 /**
- * Cria um GlassCard (componente base do glassmorphism)
+ * Cria um Card no novo design system
  * @param {Object} options - Opções do card
- * @returns {HTMLElement} Elemento do glass card
+ * @returns {HTMLElement} Elemento do card
  */
-export function createGlassCard(options = {}) {
+export function createCard(options = {}) {
   const {
-    variant = 'default', // 'default' | 'lg' | 'interactive' | 'header'
+    variant = 'base', // 'base' | 'feature' | 'cream' | 'cream-soft' | 'feature-product' | 'photographic' | 'interactive'
     title = '',
     subtitle = '',
     badge = '',
@@ -138,27 +199,25 @@ export function createGlassCard(options = {}) {
   } = options;
 
   const card = document.createElement('article');
-  const classes = ['glass-card'];
+  const classes = ['card', `card-${variant}`];
 
-  if (variant === 'lg') classes.push('glass-card-lg');
-  if (variant === 'interactive') classes.push('glass-card-interactive');
   if (className) classes.push(className);
 
   card.className = classes.join(' ');
-  card.setAttribute('role', variant === 'interactive' ? 'button' : 'region');
+  card.setAttribute('role', onClick ? 'button' : 'region');
   if (onClick) card.setAttribute('tabindex', '0');
 
   let headerHtml = '';
   if (title || badge) {
     headerHtml = `
-      <div class="glass-card-header">
+      <div class="card-header">
         ${title || subtitle ? `
           <div>
-            ${title ? `<h3 class="glass-card-title">${title}</h3>` : ''}
-            ${subtitle ? `<p class="glass-card-subtitle">${subtitle}</p>` : ''}
+            ${title ? `<h3 class="card-title">${title}</h3>` : ''}
+            ${subtitle ? `<p class="card-subtitle">${subtitle}</p>` : ''}
           </div>
         ` : ''}
-        ${badge ? `<span class="glass-card-badge">${badge}</span>` : ''}
+        ${badge ? `<span class="card-badge">${badge}</span>` : ''}
       </div>
     `;
   }
@@ -167,8 +226,8 @@ export function createGlassCard(options = {}) {
 
   card.innerHTML = `
     ${headerHtml}
-    <div class="glass-card-content">${contentHtml}</div>
-    ${options.actions ? `<div class="glass-card-actions">${options.actions}</div>` : ''}
+    <div class="card-content">${contentHtml}</div>
+    ${options.actions ? `<div class="card-actions">${options.actions}</div>` : ''}
   `;
 
   if (onClick) {
@@ -185,11 +244,11 @@ export function createGlassCard(options = {}) {
 }
 
 /**
- * Cria um GlassCard para o header de seção
+ * Cria um Card para o header de seção
  */
 export function createSectionHeader(options = {}) {
-  return createGlassCard({
-    variant: 'header',
+  return createCard({
+    variant: 'base',
     title: options.title,
     subtitle: options.subtitle,
     badge: options.badge,
@@ -198,10 +257,10 @@ export function createSectionHeader(options = {}) {
 }
 
 /**
- * Cria um GlassCard interativo (para botões grandes de ação)
+ * Cria um Card interativo (para botões grandes de ação)
  */
 export function createActionCard(options = {}) {
-  return createGlassCard({
+  return createCard({
     variant: 'interactive',
     title: options.title,
     subtitle: options.subtitle,
@@ -213,13 +272,13 @@ export function createActionCard(options = {}) {
 }
 
 /**
- * Mostra loading overlay estilo glass
+ * Mostra loading overlay no novo design system
  */
 export function showLoading(message = 'Carregando...') {
   const overlay = document.createElement('div');
   overlay.className = 'fixed inset-0 bg-black/30 flex items-center justify-center z-[2000]';
   overlay.innerHTML = `
-    <div class="glass-card glass-card-lg p-6 flex flex-col items-center gap-4 min-w-[200px]">
+    <div class="card card-base p-6 flex flex-col items-center gap-4 min-w-[200px]" style="max-width: 90vw;">
       <div class="w-8 h-8 border-3 border-brand-500 border-t-transparent rounded-full animate-spin"></div>
       <p class="text-body">${message}</p>
     </div>
@@ -269,15 +328,6 @@ export function debounce(fn, delay) {
     clearTimeout(timeoutId);
     timeoutId = setTimeout(() => fn(...args), delay);
   };
-}
-
-/**
- * Vibração tátil (se suportado)
- */
-export function vibrate(pattern = [50]) {
-  if (navigator.vibrate) {
-    navigator.vibrate(pattern);
-  }
 }
 
 /**

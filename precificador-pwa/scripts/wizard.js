@@ -44,31 +44,17 @@ function getEls() {
 }
 
 // ============================================================
-// STEP 1 — O QUE VOU FAZER
+// STEP 1 — O QUE VOU FAZER (Card-based selection)
 // ============================================================
 function initStep1() {
   const els = getEls();
-  // Load tipos from data
   const { data } = state;
-  if (data.tipos.length) {
-    els.tipo.innerHTML = '<option value="" disabled selected>Selecione um tipo</option>' +
-      data.tipos.map((t) => `<option value="${t.id}">${t.nome} — ${t.descricao}</option>`).join('');
-  }
 
-  // Load tamanhos
-  if (data.tamanhos.length) {
-    els.tamanho.innerHTML = '<option value="" disabled selected>Selecione um tamanho</option>' +
-      data.tamanhos.map((t) => `<option value="${t.tamanho}">${t.tamanho} (${t.faixa_etaria})</option>`).join('');
-  }
+  // Render Tipo cards
+  renderTipoCards();
 
-  // Event listeners
-  els.tipo.addEventListener('change', () => {
-    state.wizard.step1.tipo = els.tipo.value;
-  });
-
-  els.tamanho.addEventListener('change', () => {
-    state.wizard.step1.tamanho = els.tamanho.value;
-  });
+  // Render Tamanho cards
+  renderTamanhoCards();
 
   // Number stepper (glassmorphism version)
   const stepper = els.qtd.closest('.number-stepper-glass');
@@ -93,6 +79,141 @@ function initStep1() {
     if (!validateStep1()) return;
     await navigate('/materiais');
   });
+}
+
+/**
+ * Render card-based selection for Tipo de Roupa
+ */
+function renderTipoCards() {
+  const container = document.getElementById('tipo-cards');
+  const hiddenSelect = document.getElementById('step-1-tipo');
+  if (!container || !hiddenSelect) return;
+
+  const { data } = state;
+  const currentTipo = state.wizard.step1.tipo;
+
+  container.innerHTML = data.tipos
+    .filter((t) => t.ativo === 'S')
+    .map((t) => {
+      const isSelected = currentTipo === t.id;
+      // Cultural context badge
+      let culturalBadge = '';
+      if (t.nome === 'Ração') culturalBadge = '<span class="glass-card-badge" style="font-size: 0.6rem;">Oxalá</span>';
+      else if (t.nome === 'Festa') culturalBadge = '<span class="glass-card-badge" style="font-size: 0.6rem;">Oxóssi</span>';
+      else if (t.nome === 'Santo') culturalBadge = '<span class="glass-card-badge" style="font-size: 0.6rem;">Iemanjá</span>';
+
+      return `
+        <article class="glass-card-lg glass-card-interactive ${isSelected ? 'selected' : ''}"
+                 role="radio"
+                 aria-checked="${isSelected}"
+                 tabindex="0"
+                 data-tipo-id="${t.id}"
+                 style="padding: var(--space-3); text-align: center; min-height: 120px; display: flex; flex-direction: column; justify-content: center;">
+          <p class="text-title-sm font-semibold mb-1" style="color: var(--color-text-primary);">${t.nome}</p>
+          <p class="text-caption text-secondary mb-2">${culturalBadge}</p>
+          <p class="text-caption text-tertiary text-wrap">${t.descricao}</p>
+        </article>
+      `;
+    })
+    .join('');
+
+  // Sync hidden select
+  hiddenSelect.innerHTML = '<option value="" disabled selected>Selecione um tipo</option>' +
+    data.tipos.filter((t) => t.ativo === 'S').map((t) => `<option value="${t.id}">${t.nome} — ${t.descricao}</option>`).join('');
+
+  // Event listeners for cards
+  container.querySelectorAll('[data-tipo-id]').forEach((card) => {
+    card.addEventListener('click', () => selectTipo(card.dataset.tipoId));
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') selectTipo(card.dataset.tipoId);
+    });
+  });
+}
+
+/**
+ * Select tipo and update UI
+ */
+function selectTipo(tipoId) {
+  state.wizard.step1.tipo = tipoId;
+  document.getElementById('step-1-tipo').value = tipoId;
+
+  // Update visual selection
+  document.querySelectorAll('#tipo-cards [data-tipo-id]').forEach((card) => {
+    const isSelected = card.dataset.tipoId === tipoId;
+    card.classList.toggle('selected', isSelected);
+    card.setAttribute('aria-checked', isSelected);
+  });
+
+  vibrate([20]); // Haptic feedback
+
+  // Trigger recalculation if both tipo and tamanho selected
+  if (state.wizard.step1.tipo && state.wizard.step1.tamanho) {
+    recalculate();
+  }
+}
+
+/**
+ * Render card-based selection for Tamanho
+ */
+function renderTamanhoCards() {
+  const container = document.getElementById('tamanho-cards');
+  const hiddenSelect = document.getElementById('step-1-tamanho');
+  if (!container || !hiddenSelect) return;
+
+  const { data } = state;
+  const currentTamanho = state.wizard.step1.tamanho;
+
+  container.innerHTML = data.tamanhos
+    .filter((t) => t.ativo !== 'N') // all sizes are active
+    .map((t) => {
+      const isSelected = currentTamanho === t.tamanho;
+      return `
+        <article class="glass-card-sm glass-card-interactive ${isSelected ? 'selected' : ''}"
+                 role="radio"
+                 aria-checked="${isSelected}"
+                 tabindex="0"
+                 data-tamanho="${t.tamanho}"
+                 style="padding: var(--space-3) var(--space-2); text-align: center; min-height: 80px; display: flex; flex-direction: column; justify-content: center;">
+          <p class="text-label font-semibold" style="color: var(--color-text-primary);">${t.tamanho}</p>
+          <p class="text-overline text-tertiary">${t.faixa_etaria}</p>
+        </article>
+      `;
+    })
+    .join('');
+
+  // Sync hidden select
+  hiddenSelect.innerHTML = '<option value="" disabled selected>Selecione um tamanho</option>' +
+    data.tamanhos.map((t) => `<option value="${t.tamanho}">${t.tamanho} (${t.faixa_etaria})</option>`).join('');
+
+  // Event listeners for cards
+  container.querySelectorAll('[data-tamanho]').forEach((card) => {
+    card.addEventListener('click', () => selectTamanho(card.dataset.tamanho));
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') selectTamanho(card.dataset.tamanho);
+    });
+  });
+}
+
+/**
+ * Select tamanho and update UI
+ */
+function selectTamanho(tamanho) {
+  state.wizard.step1.tamanho = tamanho;
+  document.getElementById('step-1-tamanho').value = tamanho;
+
+  // Update visual selection
+  document.querySelectorAll('#tamanho-cards [data-tamanho]').forEach((card) => {
+    const isSelected = card.dataset.tamanho === tamanho;
+    card.classList.toggle('selected', isSelected);
+    card.setAttribute('aria-checked', isSelected);
+  });
+
+  vibrate([20]); // Haptic feedback
+
+  // Trigger recalculation if both tipo and tamanho selected
+  if (state.wizard.step1.tipo && state.wizard.step1.tamanho) {
+    recalculate();
+  }
 }
 
 function validateStep1() {
@@ -238,10 +359,14 @@ function updateMaterial(idx, changes) {
 }
 
 // ============================================================
-// STEP 3 — TRABALHO E LUCRO
+// STEP 3 — TRABALHO E LUCRO (Radio cards for Dificuldade + Recibo preview)
 // ============================================================
 function initStep3() {
   const els = getEls();
+
+  // Render Dificuldade radio cards
+  renderDificuldadeCards();
+
   // Load config default
   if (state.data.config.valor_hora_base) {
     els.minhaHora.value = state.data.config.valor_hora_base;
@@ -250,18 +375,26 @@ function initStep3() {
 
   els.horas.addEventListener('input', () => {
     state.wizard.step3.horas = parseFloat(els.horas.value) || 0;
+    recalculate();
   });
 
   els.minhaHora.addEventListener('input', () => {
     state.wizard.step3.minhaHora = parseFloat(els.minhaHora.value) || 0;
+    recalculate();
   });
 
-  els.dificuldade.addEventListener('change', () => {
-    state.wizard.step3.dificuldade = els.dificuldade.value;
-  });
+  // Hidden select for dificuldade sync
+  const hiddenDificuldade = document.getElementById('step-3-dificuldade');
+  if (hiddenDificuldade) {
+    hiddenDificuldade.addEventListener('change', () => {
+      state.wizard.step3.dificuldade = hiddenDificuldade.value;
+      recalculate();
+    });
+  }
 
   els.margemExtra.addEventListener('input', () => {
     state.wizard.step3.margemExtra = parseFloat(els.margemExtra.value) || 0;
+    recalculate();
   });
 
   // Subscribe to computed changes for preview
@@ -270,15 +403,107 @@ function initStep3() {
   });
 
   // Save button
-  els.btnSalvar.addEventListener('click', savePrecificacao);
+  els.btnSalvar.addEventListener('click', () => {
+    vibrate([40, 50, 40]); // Success pattern
+    savePrecificacao();
+  });
 
   // Nova peça button
   els.btnNova.addEventListener('click', () => {
+    vibrate([30]);
     resetWizard();
     navigate('/precificar');
   });
 
+  // Next buttons with haptics
+  if (els.btnProx1) {
+    els.btnProx1.addEventListener('click', () => vibrate([30]));
+  }
+  if (els.btnProx2) {
+    els.btnProx2.addEventListener('click', () => vibrate([30]));
+  }
+
+  // Copiar preço button
+  const btnCopiar = document.getElementById('btn-copiar-preco');
+  if (btnCopiar) {
+    btnCopiar.addEventListener('click', copiarPrecoTotal);
+  }
+
   updatePreview();
+}
+
+/**
+ * Render radio cards for Dificuldade
+ */
+function renderDificuldadeCards() {
+  const container = document.getElementById('dificuldade-cards');
+  const hiddenSelect = document.getElementById('step-3-dificuldade');
+  if (!container || !hiddenSelect) return;
+
+  const currentDificuldade = state.wizard.step3.dificuldade || 'medio';
+
+  const dificuldades = [
+    { value: 'facil', label: 'Fácil', margem: '30%', cor: 'success', orixa: 'Oxalá' },
+    { value: 'medio', label: 'Médio', margem: '40%', cor: 'warning', orixa: 'Oxóssi' },
+    { value: 'alto', label: 'Alto', margem: '50%', cor: 'error', orixa: 'Xangô' },
+  ];
+
+  container.innerHTML = dificuldades.map((d) => {
+    const isSelected = currentDificuldade === d.value;
+    return `
+      <article class="glass-card-lg glass-card-interactive ${isSelected ? 'selected' : ''}"
+               role="radio"
+               aria-checked="${isSelected}"
+               tabindex="0"
+               data-dificuldade="${d.value}"
+               style="padding: var(--space-4); text-align: center; min-height: 100px; display: flex; flex-direction: column; justify-content: center;">
+        <p class="text-title-sm font-semibold mb-1" style="color: var(--color-${d.cor}-500);">${d.label}</p>
+        <p class="text-caption text-secondary mb-1">Lucro: ${d.margem}</p>
+        <p class="text-overline text-tertiary">${d.orixa}</p>
+      </article>
+    `;
+  }).join('');
+
+  // Event listeners for cards
+  container.querySelectorAll('[data-dificuldade]').forEach((card) => {
+    card.addEventListener('click', () => selectDificuldade(card.dataset.dificuldade));
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') selectDificuldade(card.dataset.dificuldade);
+    });
+  });
+
+  // Sync hidden select
+  hiddenSelect.value = currentDificuldade;
+}
+
+/**
+ * Map dificuldade to factor for margin lookup
+ */
+const DIFICULDADE_FACTOR_MAP = {
+  facil: 1.0,
+  medio: 1.5,
+  alto: 2.0,
+};
+
+/**
+ * Select dificuldade and update UI
+ */
+function selectDificuldade(dificuldade) {
+  state.wizard.step3.dificuldade = dificuldade;
+  // Set factor override for margin lookup based on difficulty
+  state.wizard.step3.fatorDificuldadeOverride = DIFICULDADE_FACTOR_MAP[dificuldade];
+  document.getElementById('step-3-dificuldade').value = dificuldade;
+
+  // Update visual selection
+  document.querySelectorAll('#dificuldade-cards [data-dificuldade]').forEach((card) => {
+    const isSelected = card.dataset.dificuldade === dificuldade;
+    card.classList.toggle('selected', isSelected);
+    card.setAttribute('aria-checked', isSelected);
+  });
+
+  vibrate([20]); // Haptic feedback
+
+  recalculate();
 }
 
 function updatePreview() {
@@ -286,6 +511,7 @@ function updatePreview() {
   const c = state.computed;
   if (!c) return;
 
+  // Recibo-style preview elements
   els.prevMateriais.textContent = formatCurrency(c.custoMateriais);
   els.prevHoras.textContent = `${c.horas.toFixed(1)}h`;
   els.prevFator.textContent = c.fatorDificuldade.toFixed(1);
@@ -294,6 +520,23 @@ function updatePreview() {
   els.prevLucro.textContent = formatCurrency(c.subtotal * c.margemLucro);
   els.prevBase.textContent = formatCurrency(c.precoBase);
   els.prevTotal.textContent = formatCurrency(c.total);
+}
+
+/**
+ * Copia o preço total para a área de transferência
+ */
+async function copiarPrecoTotal() {
+  const c = state.computed;
+  if (!c) return;
+
+  const texto = `R$ ${c.total.toFixed(2).replace('.', ',')}`;
+  try {
+    await navigator.clipboard.writeText(texto);
+    showToast('Preço copiado! 📋', 'success');
+  } catch (err) {
+    console.error('Erro ao copiar:', err);
+    showToast('Erro ao copiar', 'error');
+  }
 }
 
 async function savePrecificacao() {
