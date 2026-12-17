@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Precificador da Danielle — calculadora de preço para peças de costura, otimizada para celular" />
+    <meta name="author" content="DSamSantos" />
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- Icons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16x16.png">
+    <link rel="mask-icon" href="icons/safari-pinned-tab.svg" color="#C45A2A">
+    <meta name="msapplication-TileColor" content="#C45A2A">
+    <meta name="theme-color" content="#FAF6F0" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Lora:wght@400;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Design System CSS -->
+    <link rel="stylesheet" href="styles/main.css" />
+
+    <title>Precificador da Danielle</title>
+  </head>
+
+  <body class="app-shell">
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Header principal -->
+    <header class="app-header">
+      <div class="container">
+        <h1 class="text-display">Precificador da Danielle</h1>
+        <button class="btn btn-sm btn-ghost" aria-label="Nova peça">
+          📦 Nova peça
+        </button>
+      </div>
+    </header>
+
+    <!-- Main content area -->
+    <main class="app-main">
+      <!-- Wizard em 3 etapas -->
+      <section class="screen active" id="screen-1" aria-labelledby="step-1-label">
+        <h2 id="step-1-label" class="text-title-md text-secondary mb-4">ETAPA 1 — O QUE VOU FAZER</h2>
+
+        <div class="field-wrapper">
+          <label for="step-1-tipo" class="field-label">Tipo de Roupa</label>
+          <select class="select-field" id="step-1-tipo" aria-label="Tipo de ropa" required>
+            <option value="" disabled selected>Selecione um tipo</option>
+            <option value="raca">Ração — Roupas simples, sem muitos detalhes, geralmente brancas</option>
+            <option value="festa">Festa — Roupas detalhadas, tecidos e acabamentos rebuscados</option>
+            <option value="santo">Santo — Roupas para médium; tecidos refinados, sobreposições e acabamentos rebuscados</option>
+          </select>
+          <div class="field-label">Tipo de Roupa</div>
+        </div>
+
+        <div class="field-wrapper">
+          <label for="step-1-tamanho" class="field-label">Tamanho</label>
+          <select class="select-field" id="step-1-tamanho" aria-label="Tamanho da peça" required>
+            <option value="" disabled selected>Selecione um tamanho</option>
+            <option value="pp">PP</option>
+            <option value="p">P</option>
+            <option value="m">M</option>
+            <option value="g">G</option>
+            <option value="gg">GG</option>
+          </select>
+          <div class="field-label">Tamanho</div>
+        </div>
+
+        <div class="field-wrapper">
+          <label for="step-1-qtd" class="field-label">Quantidade</label>
+          <div class="number-stepper" role="group" aria-label="Quantidade de peças">
+            <button type="button" aria-label="Diminuir" data-action="decrement">−</button>
+            <input type="number" id="step-1-qtd" value="1" min="1" max="999" readonly aria-label="Quantidade atual" />
+            <button type="button" aria-label="Aumentar" data-action="increment">+</button>
+          </div>
+          <div class="field-label">Quantidade</div>
+        </div>
+
+        <button class="btn btn-primary btn-full width-100%" id="btn-prox-1" aria-label="Próximo etapa">
+          Próximo: Materiais →
+        </button>
+      </section>
+
+      <section class="screen" id="screen-2" aria-labelledby="step-2-label">
+        <h2 id="step-2-label" class="text-title-md text-secondary mb-4">ETAPA 2 — MATERIAIS QUE VOU USAR</h2>
+
+        <div class="data-table" role="grid">
+          <thead>
+            <tr>
+              <th class="text-left" data-label="Material">Material</th>
+              <th class="text-center" data-label="Qtd">Qtd</th>
+              <th class="text-left" data-label="Unidade">Unidade</th>
+              <th class="text-right" data-label="Valor Unit.">Valor Unit.</th>
+              <th class="text-right" data-label="Subtotal">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody id="materiais-body">
+            <!-- Linhas inseridas via JS -->
+          </tbody>
+        </div>
+
+        <div class="card card-outlined card-interactive mt-6" role="button" tabindex="0" aria-label="Adicionar novo material">
+          <div class="card-outlined p-4">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mb-3">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+              <line x1="9" y1="9" x2="9.01" y2="9" />
+            </svg>
+            <p class="text-caption text-secondary mb-2">Toque aqui para adicionar materiais</p>
+            <p class="text-body">Tecidos, linhas, aviaamentos, elásticos</p>
+          </div>
+        </div>
+
+        <div class="mt-6">
+          <button class="btn btn-primary width-100%" id="btn-prox-2" aria-label="Próxima etapa">
+            Próximo: Trabalho →
+          </button>
+        </button>
+      </section>
+
+      <section class="screen" id="screen-3" aria-labelledby="step-3-label">
+        <h2 id="step-3-label" class="text-title-md text-secondary mb-4">ETAPA 3 — MEU TRABALHO E LUCRO</h2>
+
+        <div class="field-wrapper">
+          <label for="step-3-horas" class="field-label">⏱️ Tempo estimado (h)</label>
+          <input type="number" id="step-3-horas" value="5" min="0.1" max="99" class="input-field" aria-label="Horas estimadas da peça">
+          <div class="field-label">Horas estimadas</div>
+        </div>
+
+        <div class="field-wrapper">
+          <label for="step-3-minha-hora" class="field-label">💲 Minha hora (R$)</label>
+          <input type="number" id="step-3-minha-hora" value="15" min="1" max="999" class="input-field" aria-label="Valor da hora de mão de obra">
+          <div class="field-label">Minha hora</div>
+        </div>
+
+        <div class="field-wrapper">
+          <label for="step-3-dificuldade" class="field-label">📊 Dificuldade da peça</label>
+          <select class="select-field" id="step-3-dificuldade" aria-label="Dificuldade da peça" required>
+            <option value="" disabled selected>Selecione</option>
+            <option value="facil">Fácil — Lucro sugerido: 30%</option>
+            <option value="medio" selected>Médio — Lucro sugerido: 40%</option>
+            <option value="alto">Alto — Lucro sugerido: 50%</option>
+          </select>
+          <div class="field-label">Dificuldade</div>
+        </div>
+
+        <div class="field-wrapper">
+          <label for="step-3-margem-extra" class="field-label">🎯 Margem extra (opcional)</label>
+          <input type="number" id="step-3-margem-extra" value="0.10" min="0" max="1" step="0.01" class="input-field" aria-label="Margem extra percentual">
+          <div class="field-label">Margem extra</div>
+        </div>
+
+        <div class="card card-filled p-6">
+          <h3 class="text-title-sm text-secondary mb-3">🎯 PRÉVIA DO PREÇO</h3>
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div>
+              <p class="text-caption text-secondary">Materiais</p>
+              <p id="prev-materiais" class="text-xl font-semibold" style="color: var(--color-brand-500)">R$ 26,00</p>
+            </div>
+            <div>
+              <p class="text-caption text-secondary">Horas</p>
+              <p id="prev-horas" class="text-xl font-semibold">5,0h</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <p class="text-caption text-secondary">Fator</p>
+              <p id="prev-fator" class="text-xl font-semibold">1.4</p>
+            </div>
+            <div>
+              <p class="text-caption text-secondary">Mão de obra</p>
+              <p id="prev-mao-obra" class="text-xl font-semibold" style="color: var(--color-success-500)">R$ 75,00</p>
+            </div>
+          </div>
+          <div class="mt-4">
+            <p class="text-body text-secondary">Subtotal</p>
+            <p id="prev-subtotal" class="text-2xl font-bold">R$ 141,40</p>
+          </div>
+          <div class="grid grid-cols-3 gap-3 mt-3">
+            <div>
+              <p class="text-caption text-secondary">Lucro (40%)</p>
+              <p id="prev-lucro" class="text-base font-medium" style="color: var(--color-brand-500)">R$ 56,56</p>
+            </div>
+            <div>
+              <p class="text-caption text-secondary">Preço Base</p>
+              <p id="prev-base" class="text-base font-bold">R$ 197,96</p>
+            </div>
+            <div>
+              <p class="text-caption text-secondary">Total</p>
+              <p id="prev-total" class="text-2xl font-bold" style="color: var(--color-brand-900)">R$ 217,76</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-8">
+          <button class="btn btn-primary btn-full width-100%" id="btn-salvar" aria-label="Salvar no histórico">
+            Salvar no Histórico
+          </button>
+          <button class="btn btn-secondary btn-full width-100%" id="btn-nova" aria-label="Nova peça">
+            Nova Peça
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer navegação bottom -->
+    <footer class="app-footer">
+      <div class="container">
+        <div class="flex gap-4">
+          <button class="btn btn-sm btn-ghost" aria-label="Início">Início</button>
+          <button class="btn btn-sm btn-ghost" aria-label="Precificar">Precificar</button>
+          <button class="btn btn-sm btn-ghost" aria-label="Cadastros">Cadastros</button>
+          <button class="btn btn-sm btn-ghost" aria-label="Histórico">Histórico</button>
+        </div>
+        <p class="text-caption text-secondary mt-1">Precificador da Danielle — Versão PWA</p>
+      </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="scripts/state.js"></script>
+    <script src="scripts/router.js"></script>
+    <script src="scripts/wizard.js"></script>
+    <script src="scripts/components.js"></script>
+    <script src="scripts/app.js"></script>
+  </body>
+</html>

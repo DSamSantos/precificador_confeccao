@@ -1,0 +1,297 @@
+/* ============================================================
+   PRECIFICADOR DA DANIELLE — DESIGN TOKENS ("Axé")
+   CSS Custom Properties — Single Source of Truth
+   ============================================================ */
+
+:root {
+  /* ============================================================
+     CORES — Semânticas + Escalas 50–900 (Polaris/Material 3)
+     ============================================================ */
+
+  /* --- Base neutras (Light Mode) --- */
+  --color-bg-primary: #FAF6F0;           /* creme-papel: fundo principal */
+  --color-bg-secondary: #F0E8DD;         /* card/container */
+  --color-bg-tertiary: #E8DFD4;          /* hover/pressed states */
+  --color-bg-inverse: #1A1612;           /* fundo escuro (cards de prévia) */
+
+  --color-text-primary: #1A1612;         /* texto principal */
+  --color-text-secondary: #5C4E3D;       /* labels, helper text */
+  --color-text-tertiary: #9D8A74;        /* placeholder, disabled */
+  --color-text-inverse: #FAF6F0;         /* texto sobre fundo escuro */
+  --color-text-link: #C45A2A;            /* links */
+
+  /* --- Brand / Primária (Terracota — terra, barro, tecido) --- */
+  --color-brand-50: #FDF3F0;
+  --color-brand-100: #F9E0DB;
+  --color-brand-200: #F0B8A8;
+  --color-brand-300: #E48C75;
+  --color-brand-400: #D66648;
+  --color-brand-500: #C45A2A;            /* PRIMARY — botões, CTAs, destaques */
+  --color-brand-600: #A84A22;            /* hover */
+  --color-brand-700: #8C3D1E;            /* pressed/active */
+  --color-brand-800: #6F3018;
+  --color-brand-900: #552411;
+
+  /* --- Success (Verde-folha — Oxóssi, natureza, crescimento) --- */
+  --color-success-50: #EBF5ED;
+  --color-success-100: #D1E8D8;
+  --color-success-500: #2A6B4F;          /* PRIMARY SUCCESS */
+  --color-success-600: #1F543D;
+  --color-success-700: #184230;
+
+  /* --- Warning / Acento (Ocre-dourado — Oxum, riqueza, fio de ouro) --- */
+  --color-warning-50: #FDF8EB;
+  --color-warning-100: #FAEDD1;
+  --color-warning-500: #D4A537;          /* PRIMARY WARNING */
+  --color-warning-600: #B8902E;
+  --color-warning-700: #9A7626;
+
+  /* --- Error (Vermelho-terroso — alerta, não neon) --- */
+  --color-error-50: #FDF0EF;
+  --color-error-100: #F9D9D6;
+  --color-error-500: #B83B3B;            /* PRIMARY ERROR */
+  --color-error-600: #9B2F2F;
+  --color-error-700: #7D2626;
+
+  /* --- Info (Azul-índigo — Iemanjá, profundidade, proteção) --- */
+  --color-info-50: #EEF0F7;
+  --color-info-100: #D5DCEF;
+  --color-info-500: #3B4A7A;             /* PRIMARY INFO */
+  --color-info-600: #303D66;
+  --color-info-700: #263052;
+
+  /* --- Bordas --- */
+  --color-border-subtle: #E8DFD4;
+  --color-border-default: #DCCFC0;
+  --color-border-strong: #C4B5A0;
+  --color-border-focus: #C45A2A;         /* ring de foco */
+
+  /* ============================================================
+     RGB VARIABLES — Para shadows/focus dinâmicos
+     ============================================================ */
+  --color-text-primary-rgb: 26, 22, 18;
+  --color-brand-500-rgb: 196, 90, 42;
+  --color-brand-300-rgb: 228, 140, 117;
+  --color-success-500-rgb: 42, 107, 79;
+  --color-error-500-rgb: 184, 59, 59;
+  --color-warning-500-rgb: 212, 165, 55;
+  --color-info-500-rgb: 59, 74, 122;
+
+  /* ============================================================
+     TIPOGRAFIA — Display Cultural + System UI
+     ============================================================ */
+
+  /* Font families */
+  --font-family-display: 'Merriweather', 'Lora', Georgia, serif;     /* Títulos: serif humanista, acolhedora, ancestral */
+  --font-family-base: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;  /* UI: legível, nativa */
+  --font-family-mono: 'Cascadia Code', 'Segoe UI Mono', 'Consolas', monospace;
+
+  /* Type scale (rem-based, mobile-first) */
+  --font-size-100: 0.75rem;    /* 12px — caption, overline */
+  --font-size-200: 0.8125rem;  /* 13px — small label */
+  --font-size-300: 0.875rem;   /* 14px — body-sm, input label */
+  --font-size-400: 1rem;       /* 16px — body, input text — BASE */
+  --font-size-500: 1.125rem;   /* 18px — body-lg, button text */
+  --font-size-600: 1.25rem;    /* 20px — subtitle */
+  --font-size-700: 1.5rem;     /* 24px — title-md */
+  --font-size-800: 1.875rem;   /* 30px — title-lg */
+  --font-size-900: 2.25rem;    /* 36px — display */
+
+  /* Font weights */
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Line heights */
+  --line-height-tight: 1.2;      /* headlines */
+  --line-height-snug: 1.375;     /* titles */
+  --font-line-height-base: 1.5;  /* body */
+  --line-height-relaxed: 1.625;  /* comfortable reading */
+
+  /* Letter spacing */
+  --letter-spacing-tight: -0.02em;
+  --letter-spacing-normal: 0;
+  --letter-spacing-wide: 0.02em;
+
+  /* Text styles (compostos) — Display usa serif, UI usa sans */
+  --text-display: var(--font-size-900) / var(--line-height-tight) var(--font-weight-bold) var(--font-family-display);
+  --text-title-lg: var(--font-size-800) / var(--line-height-snug) var(--font-weight-semibold) var(--font-family-display);
+  --text-title-md: var(--font-size-700) / var(--line-height-snug) var(--font-weight-semibold) var(--font-family-display);
+  --text-title-sm: var(--font-size-600) / var(--line-height-snug) var(--font-weight-medium) var(--font-family-display);
+  --text-body-lg: var(--font-size-500) / var(--font-line-height-base) var(--font-family-base);
+  --text-body: var(--font-size-400) / var(--font-line-height-base) var(--font-family-base);
+  --text-body-sm: var(--font-size-300) / var(--font-line-height-base) var(--font-family-base);
+  --text-label: var(--font-size-300) / var(--line-height-snug) var(--font-weight-medium) var(--font-family-base);
+  --text-caption: var(--font-size-200) / var(--line-height-snug) var(--font-family-base);
+  --text-overline: var(--font-size-100) / var(--line-height-snug) var(--font-weight-semibold) var(--letter-spacing-wide) var(--font-family-base);
+
+  /* ============================================================
+     ESPAÇAMENTO — Base 4px (8pt grid), mobile-first
+     ============================================================ */
+  --space-0: 0;
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px — BASE */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-7: 1.75rem;   /* 28px */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+
+  /* Semantic spacing aliases */
+  --space-inset-xs: var(--space-2);
+  --space-inset-sm: var(--space-3);
+  --space-inset-md: var(--space-4);
+  --space-inset-lg: var(--space-5);
+  --space-inset-xl: var(--space-6);
+  --space-stack-xs: var(--space-1);
+  --space-stack-sm: var(--space-2);
+  --space-stack-md: var(--space-3);
+  --space-stack-lg: var(--space-4);
+  --space-stack-xl: var(--space-6);
+  --space-inline-xs: var(--space-1);
+  --space-inline-sm: var(--space-2);
+  --space-inline-md: var(--space-3);
+  --space-inline-lg: var(--space-4);
+
+  /* ============================================================
+     RAIO DE BORDA
+     ============================================================ */
+  --radius-none: 0;
+  --radius-xs: 4px;       /* badges, tags */
+  --radius-sm: 8px;       /* inputs, buttons, selects */
+  --radius-md: 12px;      /* cards, modals, sheets */
+  --radius-lg: 16px;      /* hero cards, bottom sheets */
+  --radius-xl: 24px;      /* FAB, prominent */
+  --radius-full: 999px;   /* pills, avatar, chips */
+
+  /* ============================================================
+     SOMBRAS — Elevação (Material 3 style) com RGB variables
+     ============================================================ */
+  --shadow-0: none;
+  --shadow-1: 0 1px 2px rgba(var(--color-text-primary-rgb), 0.06), 0 1px 1px rgba(var(--color-text-primary-rgb), 0.04);
+  --shadow-2: 0 2px 4px rgba(var(--color-text-primary-rgb), 0.07), 0 1px 2px rgba(var(--color-text-primary-rgb), 0.05);
+  --shadow-3: 0 4px 8px rgba(var(--color-text-primary-rgb), 0.08), 0 2px 4px rgba(var(--color-text-primary-rgb), 0.06);
+  --shadow-4: 0 8px 16px rgba(var(--color-text-primary-rgb), 0.10), 0 4px 8px rgba(var(--color-text-primary-rgb), 0.07);
+  --shadow-5: 0 16px 32px rgba(var(--color-text-primary-rgb), 0.12), 0 8px 16px rgba(var(--color-text-primary-rgb), 0.08);
+
+  /* Focus ring — visível sobre creme-papel (WCAG 2.4.7) */
+  --focus-ring: 0 0 0 3px rgba(var(--color-brand-300-rgb), 0.5);
+  --focus-ring-inset: inset 0 0 0 2px var(--color-brand-500);
+
+  /* ============================================================
+     TRANSIÇÕES
+     ============================================================ */
+  --duration-100: 50ms;    /* instant feedback */
+  --duration-200: 150ms;   /* hover, tap */
+  --duration-300: 250ms;   /* slide, fade — DEFAULT */
+  --duration-400: 350ms;   /* modal, sheet */
+  --duration-500: 500ms;   /* complex orchestrated */
+
+  --easing-standard: cubic-bezier(0.2, 0, 0.38, 0.9);    /* Material standard */
+  --easing-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);  /* slide enter */
+  --easing-decelerated: cubic-bezier(0.3, 0, 0, 1);      /* slide exit */
+
+  /* ============================================================
+     Z-INDEX
+     ============================================================ */
+  --z-base: 0;
+  --z-dropdown: 1000;
+  --z-sticky: 1100;
+  --z-modal-backdrop: 1200;
+  --z-modal: 1300;
+  --z-toast: 1400;
+  --z-tooltip: 1500;
+
+  /* ============================================================
+     TOQUE / ACESSIBILIDADE
+     ============================================================ */
+  --touch-target-min: 44px;      /* WCAG AA mínimo */
+  --touch-target-comfort: 48px;  /* recomendado */
+  --touch-target-large: 56px;    /* FAB, primary actions */
+
+  /* ============================================================
+     BREAKPOINTS (mobile-first)
+     ============================================================ */
+  --bp-sm: 320px;    /* small phones */
+  --bp-md: 375px;    /* standard phones (iPhone SE+) */
+  --bp-lg: 430px;    /* large phones */
+  --bp-xl: 768px;    /* tablets */
+  --bp-2xl: 1024px;  /* desktop */
+}
+
+/* ============================================================
+   DARK MODE — prefers-color-scheme
+   ============================================================ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Base neutras invertidas */
+    --color-bg-primary: #1A1612;
+    --color-bg-secondary: #241E18;
+    --color-bg-tertiary: #2E261F;
+    --color-bg-inverse: #FAF6F0;
+
+    --color-text-primary: #FAF6F0;
+    --color-text-secondary: #C4B5A0;
+    --color-text-tertiary: #9D8A74;
+    --color-text-inverse: #1A1612;
+    --color-text-link: #E48C75;            /* brand-300 mais legível no escuro */
+
+    /* Brand/success/warning/error/info MANTÊM — são identidade cultural */
+
+    /* Bordas mais sutis no escuro */
+    --color-border-subtle: #3D332A;
+    --color-border-default: #4D4035;
+    --color-border-strong: #6B5A48;
+    --color-border-focus: var(--color-brand-300);
+
+    /* Sombras mais profundas no dark mode */
+    --shadow-1: 0 1px 2px rgba(0,0,0,0.3), 0 1px 1px rgba(0,0,0,0.2);
+    --shadow-2: 0 2px 4px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.3);
+    --shadow-3: 0 4px 8px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.4);
+    --shadow-4: 0 8px 16px rgba(0,0,0,0.6), 0 4px 8px rgba(0,0,0,0.5);
+    --shadow-5: 0 16px 32px rgba(0,0,0,0.7), 0 8px 16px rgba(0,0,0,0.6);
+
+    /* Focus ring no dark */
+    --focus-ring: 0 0 0 3px rgba(var(--color-brand-300-rgb), 0.6);
+  }
+}
+
+/* ============================================================
+   REDUCED MOTION — Respeito à Acessibilidade
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-100: 0ms;
+    --duration-200: 0ms;
+    --duration-300: 0ms;
+    --duration-400: 0ms;
+    --duration-500: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   RESET BASE — Normalize mínimo
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body { margin: 0; font: var(--text-body); color: var(--color-text-primary); background: var(--color-bg-primary); line-height: var(--font-line-height-base); min-height: 100vh; }
+img, picture, video, canvas, svg { display: block; max-width: 100%; }
+input, button, textarea, select { font: inherit; color: inherit; }
+button { background: none; border: none; cursor: pointer; }
+a { color: var(--color-text-link); text-decoration: none; }
+a:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-xs); }
+:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-xs); }
+::selection { background: var(--color-brand-200); color: var(--color-brand-900); }

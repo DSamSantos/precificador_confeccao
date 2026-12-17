@@ -1,0 +1,443 @@
+/* ============================================================
+   PRECIFICADOR DA DANIELLE — COMPONENTES ("Axé")
+   Button, Input, Select, Card, Stepper, Sheet, Toast, Table, Stepper, Print
+   ============================================================ */
+
+/* ============================================================
+   UTILITÁRIOS BASE
+   ============================================================ */
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.no-print { display: inherit; }
+@media print { .no-print { display: none !important; } }
+
+/* ============================================================
+   1. BUTTON — Variantes & Tamanhos
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-inline-sm);
+  font: var(--text-label);
+  font-weight: var(--font-weight-semibold);
+  border-radius: var(--radius-sm);
+  border: 2px solid transparent;
+  transition: background-color var(--duration-200), border-color var(--duration-200), color var(--duration-200), box-shadow var(--duration-200), transform var(--duration-100);
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* Tamanhos */
+.btn-sm { height: 36px; padding: 0 var(--space-3); font: var(--text-caption); gap: var(--space-inline-xs); }
+.btn-md { height: 44px; padding: 0 var(--space-4); font: var(--text-label); gap: var(--space-inline-sm); }   /* DEFAULT mobile */
+.btn-lg { height: 52px; padding: 0 var(--space-6); font: var(--text-body-lg); gap: var(--space-inline-md); border-radius: var(--radius-md); }
+.btn-full { width: 100%; }
+
+/* Variantes */
+.btn-primary {
+  background: var(--color-brand-500);
+  color: var(--color-text-inverse);
+  border-color: var(--color-brand-500);
+}
+.btn-primary:hover:not(:disabled) { background: var(--color-brand-600); border-color: var(--color-brand-600); }
+.btn-primary:active:not(:disabled) { background: var(--color-brand-700); }
+
+.btn-secondary {
+  background: transparent;
+  color: var(--color-brand-500);
+  border-color: var(--color-brand-500);
+}
+.btn-secondary:hover:not(:disabled) { background: var(--color-brand-50); }
+.btn-secondary:active:not(:disabled) { background: var(--color-brand-100); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--color-brand-500);
+  border-color: transparent;
+}
+.btn-ghost:hover:not(:disabled) { background: var(--color-brand-50); }
+.btn-ghost:active:not(:disabled) { background: var(--color-brand-100); }
+
+.btn-destructive {
+  background: var(--color-error-500);
+  color: var(--color-text-inverse);
+  border-color: var(--color-error-500);
+}
+.btn-destructive:hover:not(:disabled) { background: var(--color-error-600); border-color: var(--color-error-600); }
+
+.btn-success {
+  background: var(--color-success-500);
+  color: var(--color-text-inverse);
+  border-color: var(--color-success-500);
+}
+.btn-success:hover:not(:disabled) { background: var(--color-success-600); border-color: var(--color-success-600); }
+
+/* ============================================================
+   2. FIELD WRAPPER — Label flutuante base
+   ============================================================ */
+.field-wrapper { position: relative; display: flex; flex-direction: column; gap: var(--space-1); }
+.field-label {
+  font: var(--text-label);
+  color: var(--color-text-secondary);
+  transition: color var(--duration-200) var(--easing-standard);
+}
+.field-wrapper:has(:focus) .field-label,
+.field-wrapper:has(:not([value=""]):not(:placeholder-shown)) .field-label {
+  color: var(--color-brand-500);
+}
+
+/* ============================================================
+   3. INPUT (Text/Number) — Com Label Flutuante
+   ============================================================ */
+.input-field {
+  width: 100%;
+  min-height: var(--touch-target-comfort);
+  padding: 14px var(--space-4) 8px;  /* espaço extra topo para label flutuante */
+  font: var(--text-body);
+  color: var(--color-text-primary);
+  background: var(--color-bg-primary);
+  border: 2px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--duration-200), box-shadow var(--duration-200);
+}
+.input-field::placeholder { color: transparent; }  /* label flutuante faz o trabalho */
+
+.input-field:hover { border-color: var(--color-border-strong); }
+.input-field:focus {
+  outline: none;
+  border-color: var(--color-brand-500);
+  box-shadow: var(--focus-ring);
+}
+.input-field:invalid:not(:placeholder-shown) { border-color: var(--color-error-500); }
+.input-field:disabled { background: var(--color-bg-tertiary); opacity: 0.6; cursor: not-allowed; }
+
+/* Label flutuante para input */
+.field-wrapper:has(.input-field) { position: relative; }
+.field-wrapper .input-field + .field-label,
+.field-wrapper .field-label + .input-field {
+  position: absolute;
+  left: var(--space-4); top: 50%;
+  transform: translateY(-50%);
+  font: var(--text-body);
+  color: var(--color-text-tertiary);
+  pointer-events: none;
+  transition: all var(--duration-200) var(--easing-standard);
+  background: var(--color-bg-primary);
+  padding: 0 var(--space-1);
+}
+
+.input-field:focus + .field-label,
+.input-field:not(:placeholder-shown) + .field-label,
+.field-wrapper:has(.input-field:focus) .field-label,
+.field-wrapper:has(.input-field:not(:placeholder-shown)) .field-label {
+  top: 0; transform: translateY(-50%) scale(0.85);
+  font: var(--text-caption);
+  color: var(--color-brand-500);
+}
+
+/* ============================================================
+   4. SELECT / DROPDOWN — Mobile-First
+   ============================================================ */
+.select-field {
+  width: 100%;
+  min-height: var(--touch-target-comfort);
+  padding: 12px var(--space-4);
+  padding-right: 44px;  /* espaço para chevron */
+  font: var(--text-body);
+  color: var(--color-text-primary);
+  background: var(--color-bg-primary);
+  border: 2px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235C4E3D' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--space-3) center;
+  background-size: 20px;
+  transition: border-color var(--duration-200), box-shadow var(--duration-200);
+}
+
+.select-field:hover { border-color: var(--color-border-strong); }
+.select-field:focus {
+  outline: none;
+  border-color: var(--color-brand-500);
+  box-shadow: var(--focus-ring);
+}
+.select-field:invalid { border-color: var(--color-error-500); }
+.select-field:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Label flutuante para select (usa field-wrapper padrão) */
+.field-wrapper:has(.select-field:focus) .field-label,
+.field-wrapper:has(.select-field:not([value=""])) .field-label {
+  color: var(--color-brand-500);
+}
+
+/* ============================================================
+   5. NUMBER STEPPER — Quantidade com Acessibilidade
+   ============================================================ */
+.number-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 2px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.number-stepper:focus-within { border-color: var(--color-brand-500); box-shadow: var(--focus-ring); }
+
+.number-stepper button {
+  width: 44px; height: 44px;
+  background: var(--color-bg-secondary);
+  border: none;
+  font: var(--text-title-md);
+  color: var(--color-text-primary);
+  display: flex; align-items: center; justify-content: center;
+  transition: background-color var(--duration-200);
+}
+.number-stepper button:hover:not(:disabled) { background: var(--color-bg-tertiary); }
+.number-stepper button:focus-visible { outline: none; box-shadow: var(--focus-ring); background: var(--color-brand-100); }
+.number-stepper button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.number-stepper input {
+  width: 60px; height: 44px;
+  border: none;
+  text-align: center;
+  font: var(--text-body-lg);
+  background: transparent;
+  -moz-appearance: textfield;
+}
+.number-stepper input::-webkit-outer-spin-button,
+.number-stepper input::-webkit-inner-spin-button {
+  -webkit-appearance: none; margin: 0;
+}
+.number-stepper input:focus { outline: none; }
+
+/* ============================================================
+   6. CARD — Elevação & Interação
+   ============================================================ */
+.card {
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+}
+.card-elevated {
+  background: var(--color-bg-primary);
+  box-shadow: var(--shadow-2);
+}
+.card-outlined {
+  background: var(--color-bg-primary);
+  border: 2px solid var(--color-border-default);
+}
+.card-filled {
+  background: var(--color-bg-secondary);
+}
+.card-interactive {
+  cursor: pointer;
+  transition: transform var(--duration-200), box-shadow var(--duration-200);
+}
+.card-interactive:active { transform: scale(0.98); box-shadow: var(--shadow-1); }
+.card-interactive:focus-visible { box-shadow: var(--focus-ring); }
+
+/* ============================================================
+   7. STEPPER / WIZARD — 3 Etapas
+   ============================================================ */
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+  overflow-x: auto;
+  padding: var(--space-2) 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.stepper-step {
+  flex: 1;
+  min-width: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.stepper-indicator {
+  width: 32px; height: 32px;
+  border-radius: var(--radius-full);
+  display: flex; align-items: center; justify-content: center;
+  font: var(--text-label);
+  font-weight: var(--font-weight-semibold);
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-tertiary);
+  border: 2px solid var(--color-border-default);
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+.stepper-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translateY(-50%);
+  width: 100%; height: 2px;
+  background: var(--color-border-default);
+  z-index: 0;
+}
+
+.stepper-step.completed .stepper-indicator {
+  background: var(--color-brand-500);
+  color: var(--color-text-inverse);
+  border-color: var(--color-brand-500);
+}
+.stepper-step.active .stepper-indicator {
+  background: var(--color-brand-500);
+  color: var(--color-text-inverse);
+  border-color: var(--color-brand-500);
+  box-shadow: var(--focus-ring);
+}
+.stepper-step.completed:not(:last-child)::after {
+  background: var(--color-brand-500);
+}
+
+.stepper-label {
+  font: var(--text-caption);
+  color: var(--color-text-tertiary);
+  text-align: center;
+  max-width: 80px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stepper-step.active .stepper-label,
+.stepper-step.completed .stepper-label {
+  color: var(--color-brand-500);
+  font-weight: var(--font-weight-medium);
+}
+
+/* ============================================================
+   8. BOTTOM SHEET / MODAL — Mobile Native Feel
+   ============================================================ */
+.sheet-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(var(--color-text-primary-rgb), 0.4);
+  opacity: 0; visibility: hidden;
+  transition: opacity var(--duration-300);
+  z-index: var(--z-modal-backdrop);
+}
+.sheet-backdrop.open { opacity: 1; visibility: visible; }
+
+.sheet {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--color-bg-primary);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: var(--shadow-5);
+  padding: var(--space-5) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
+  transform: translateY(100%);
+  transition: transform var(--duration-400) var(--easing-emphasized);
+  z-index: var(--z-modal);
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.sheet.open { transform: translateY(0); }
+.sheet::before {  /* drag handle */
+  content: ''; display: block;
+  width: 36px; height: 4px;
+  margin: 0 auto var(--space-4);
+  background: var(--color-border-default);
+  border-radius: var(--radius-full);
+}
+
+/* ============================================================
+   9. TOAST / SNACKBAR — Feedback Não-Bloqueante
+   ============================================================ */
+.toast-container {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  padding: var(--space-4) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
+  display: flex; justify-content: center;
+  pointer-events: none;
+  z-index: var(--z-toast);
+}
+
+.toast {
+  transform: translateX(-50%) translateY(100px);
+  min-width: 280px; max-width: 90vw;
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-text-primary);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-4);
+  display: flex; align-items: center; gap: var(--space-3);
+  font: var(--text-body-sm);
+  opacity: 0;
+  pointer-events: auto;
+  transition: all var(--duration-300) var(--easing-standard);
+}
+
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+.toast.success { background: var(--color-success-600); }
+.toast.error { background: var(--color-error-500); }
+.toast.warning { background: var(--color-warning-600); color: var(--color-text-primary); }
+.toast.info { background: var(--color-info-500); }
+
+/* ============================================================
+   10. TABLE (Responsiva) — Histórico/Cadastros
+   ============================================================ */
+.data-table { width: 100%; border-collapse: collapse; font: var(--text-body-sm); }
+.data-table th, .data-table td {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.data-table th {
+  font: var(--text-label);
+  color: var(--color-text-secondary);
+  background: var(--color-bg-secondary);
+  position: sticky; top: 0; z-index: 1;
+}
+.data-table tr:hover td { background: var(--color-bg-tertiary); }
+.data-table td[data-label]::before { display: none; }  /* esconde no desktop */
+
+/* Mobile card view */
+@media (max-width: 640px) {
+  .data-table thead { display: none; }
+  .data-table, .data-table tbody, .data-table tr, .data-table td {
+    display: block; width: 100%;
+  }
+  .data-table tr {
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-3);
+    padding: var(--space-4);
+    box-shadow: var(--shadow-1);
+  }
+  .data-table td {
+    padding: var(--space-2) 0;
+    border: none;
+    display: flex; justify-content: space-between; gap: var(--space-4);
+  }
+  .data-table td::before {
+    content: attr(data-label);
+    font: var(--text-label);
+    color: var(--color-text-secondary);
+  }
+}
+
+/* ============================================================
+   11. PRINT STYLESHEET — Para "Salvar no Histórico" / PDF
+   ============================================================ */
+@media print {
+  :root {
+    --color-bg-primary: #FFFFFF;
+    --color-text-primary: #000000;
+    --color-border-default: #CCCCCC;
+  }
+  body { margin: 0; padding: var(--space-6); font-size: 12pt; }
+  .no-print { display: none !important; }
+  .card-elevated, .card-outlined, .card-filled { box-shadow: none; border: 1px solid var(--color-border-default); break-inside: avoid; }
+  .stepper { display: none; }
+  .sheet, .sheet-backdrop, .toast-container { display: none !important; }
+  @page { margin: 2cm; }
+}

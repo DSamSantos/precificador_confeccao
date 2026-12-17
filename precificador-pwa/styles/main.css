@@ -1,0 +1,52 @@
+/* ============================================================
+   PRECIFICADOR DA DANIELLE — MAIN STYLESHEET
+   Importa todos os módulos do design system
+   ============================================================ */
+
+@import './tokens.css';
+@import './components.css';
+@import './layout.css';
+
+/* ============================================================
+   OVERRIDES / CUSTOMIZAÇÕES ESPECÍFICAS DO APP
+   ============================================================ */
+
+/* Forçar carregamento da fonte display (Merriweather) via Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Lora:wght@400;600;700&display=swap');
+
+/* Ajustes finos para o app */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Evitar zoom em inputs no iOS */
+@media screen and (max-width: 768px) {
+  .input-field, .select-field { font-size: 1rem; }
+}
+
+/* Scrollbar customizada (webkit) */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--color-bg-secondary); }
+::-webkit-scrollbar-thumb { background: var(--color-border-default); border-radius: var(--radius-full); }
+::-webkit-scrollbar-thumb:hover { background: var(--color-border-strong); }
+
+/* Print: forçar cores exatas */
+@media print {
+  .card-elevated, .card-outlined, .card-filled { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  :root {
+    --color-border-default: var(--color-text-primary);
+    --focus-ring: 0 0 0 4px var(--color-text-primary);
+  }
+  .btn-primary, .btn-secondary, .btn-destructive, .btn-success {
+    border-width: 3px;
+  }
+}
+
+/* Windows High Contrast */
+@media (-ms-high-contrast: active) {
+  .btn { border: 2px solid currentColor; }
+  .input-field, .select-field { border: 2px solid currentColor; }
+}
