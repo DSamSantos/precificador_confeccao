@@ -1,47 +1,62 @@
 /* ============================================================
-   PRECIFICADOR DA DANIELLE — ROUTER
+   PRECIFICADOR DA DANIELLE — ROUTER (Glassmorphism)
    Hash-based router simples com transições de tela
    ============================================================ */
 
 const routes = {
-  '/': 'screen-1',
+  '/': 'screen-inicio',
+  '/inicio': 'screen-inicio',
   '/precificar': 'screen-1',
   '/materiais': 'screen-2',
   '/trabalho': 'screen-3',
-  '/cadastros': 'cadastros',
-  '/historico': 'historico',
-  '/config': 'config',
+  '/cadastrar': 'screen-cadastrar',
+  '/historico': 'screen-historico',
+  '/config': 'screen-config',
 };
 
-const screens = {
-  'screen-1': document.getElementById('screen-1'),
-  'screen-2': document.getElementById('screen-2'),
-  'screen-3': document.getElementById('screen-3'),
-  'cadastros': document.getElementById('cadastros'),
-  'historico': document.getElementById('historico'),
-  'config': document.getElementById('config'),
-};
-
-let currentScreen = 'screen-1';
-let transitioning = false;
-
+// Lazy screen element lookup
 function getScreenElement(screenId) {
-  return screens[screenId];
+  return document.getElementById(screenId);
 }
 
+let currentScreen = 'screen-inicio';
+let transitioning = false;
+
 function showScreen(screenId, direction = 'forward') {
+  console.log('[Router] showScreen:', screenId, 'direction:', direction, 'currentScreen:', currentScreen);
   if (transitioning) return Promise.resolve();
   const targetScreen = getScreenElement(screenId);
   const currentScreenEl = getScreenElement(currentScreen);
+
+  console.log('[Router] targetScreen:', targetScreen ? targetScreen.id : 'NOT FOUND');
+  console.log('[Router] currentScreenEl:', currentScreenEl ? currentScreenEl.id : 'NOT FOUND');
 
   if (!targetScreen || targetScreen === currentScreenEl) return Promise.resolve();
 
   transitioning = true;
 
+  // Check if animations are enabled (not reduced motion)
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const animationDuration = prefersReducedMotion ? 0 : 300;
+
   return new Promise((resolve) => {
     // Prepara tela de destino
     targetScreen.classList.remove('exiting', 'exiting-reverse', 'entering-reverse');
     targetScreen.classList.add('active');
+
+    const cleanup = () => {
+      currentScreenEl.classList.remove('active', 'exiting', 'exiting-reverse');
+      targetScreen.classList.remove('entering-reverse');
+      currentScreen = screenId;
+      transitioning = false;
+      resolve();
+    };
+
+    if (animationDuration === 0) {
+      // No animations - immediate switch
+      cleanup();
+      return;
+    }
 
     if (direction === 'back') {
       // Animação reversa
@@ -49,30 +64,30 @@ function showScreen(screenId, direction = 'forward') {
       targetScreen.classList.add('entering-reverse');
 
       currentScreenEl.addEventListener('animationend', function handler() {
-        currentScreenEl.classList.remove('active', 'exiting-reverse');
-        targetScreen.classList.remove('entering-reverse');
         currentScreenEl.removeEventListener('animationend', handler);
-        currentScreen = screenId;
-        transitioning = false;
-        resolve();
+        cleanup();
       }, { once: true });
+
+      // Fallback timeout
+      setTimeout(cleanup, animationDuration + 100);
     } else {
       // Animação forward
       currentScreenEl.classList.add('exiting');
 
       currentScreenEl.addEventListener('animationend', function handler() {
-        currentScreenEl.classList.remove('active', 'exiting');
         currentScreenEl.removeEventListener('animationend', handler);
-        currentScreen = screenId;
-        transitioning = false;
-        resolve();
+        cleanup();
       }, { once: true });
+
+      // Fallback timeout
+      setTimeout(cleanup, animationDuration + 100);
     }
   });
 }
 
 function navigate(path, direction = 'forward') {
-  const screenId = routes[path] || 'screen-1';
+  const screenId = routes[path] || 'screen-inicio';
+  console.log('[Router] navigate:', path, '->', screenId);
   history.pushState(null, '', path);
   return showScreen(screenId, direction);
 }
@@ -97,11 +112,15 @@ function initRouter() {
 }
 
 // Exports
+function getCurrentScreen() {
+  return currentScreen;
+}
+
 export {
   routes,
   navigate,
   goBack,
   initRouter,
   showScreen,
-  currentScreen: () => currentScreen,
+  getCurrentScreen,
 };

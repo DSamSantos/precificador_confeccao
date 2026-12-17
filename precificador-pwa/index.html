@@ -30,27 +30,98 @@
 
   <body class="app-shell">
     <!-- Toast Container -->
-    <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+    <div class="toast-glass-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-    <!-- Header principal -->
-    <header class="app-header">
-      <div class="container">
-        <h1 class="text-display">Precificador da Danielle</h1>
-        <button class="btn btn-sm btn-ghost" aria-label="Nova peça">
-          📦 Nova peça
-        </button>
+    <!-- Screen: Início (Dashboard) -->
+    <section class="screen active" id="screen-inicio" aria-labelledby="inicio-label">
+      <header class="glass-card glass-card-interactive mb-6" style="padding: var(--space-5);">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-display">Precificador da Danielle</h1>
+            <p class="text-body text-secondary mt-1">Olá, Danielle! Vamos precificar sua peça hoje? ✨</p>
+          </div>
+          <button class="btn-glass btn-glass-primary btn-glass-sm" id="btn-nova-peca-inicio" aria-label="Nova peça">
+            💰 Nova Peça
+          </button>
+        </div>
+      </header>
+
+      <!-- Ações rápidas em grid de GlassCards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <article class="glass-card glass-card-interactive" id="card-precificar" tabindex="0" role="button" aria-label="Ir para precificação">
+          <div class="glass-card-header">
+            <span class="icon" style="font-size: 2rem;">💰</span>
+            <div>
+              <h3 class="glass-card-title">PRECIFICAR</h3>
+              <p class="glass-card-subtitle">Nova peça</p>
+            </div>
+          </div>
+          <p class="glass-card-content text-caption">Calcule o preço da sua peça passo a passo</p>
+        </article>
+
+        <article class="glass-card glass-card-interactive" id="card-cadastrar" tabindex="0" role="button" aria-label="Ir para cadastros">
+          <div class="glass-card-header">
+            <span class="icon" style="font-size: 2rem;">📦</span>
+            <div>
+              <h3 class="glass-card-title">CADASTRAR</h3>
+              <p class="glass-card-subtitle">Compras / Insumos</p>
+            </div>
+          </div>
+          <p class="glass-card-content text-caption">Gerencie tecidos, linhas, aviamentos e compras</p>
+        </article>
+
+        <article class="glass-card glass-card-interactive" id="card-historico" tabindex="0" role="button" aria-label="Ir para histórico">
+          <div class="glass-card-header">
+            <span class="icon" style="font-size: 2rem;">📋</span>
+            <div>
+              <h3 class="glass-card-title">HISTÓRICO</h3>
+              <p class="glass-card-subtitle">Ver preços anteriores</p>
+            </div>
+          </div>
+          <p class="glass-card-content text-caption">Consulte peças já precificadas</p>
+        </article>
       </div>
-    </header>
 
-    <!-- Main content area -->
-    <main class="app-main">
-      <!-- Wizard em 3 etapas -->
-      <section class="screen active" id="screen-1" aria-labelledby="step-1-label">
-        <h2 id="step-1-label" class="text-title-md text-secondary mb-4">ETAPA 1 — O QUE VOU FAZER</h2>
+      <!-- Resumo rápido em GlassCard -->
+      <section class="glass-card mb-6" aria-labelledby="resumo-label">
+        <h2 id="resumo-label" class="text-title-sm text-secondary mb-4">📊 Resumo Rápido</h2>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <p class="text-caption text-secondary">Insumos cadastrados</p>
+            <p id="resumo-insumos" class="text-xl font-bold text-brand">10</p>
+          </div>
+          <div>
+            <p class="text-caption text-secondary">Tipos de roupa</p>
+            <p id="resumo-tipos" class="text-xl font-bold text-brand">3</p>
+          </div>
+          <div>
+            <p class="text-caption text-secondary">Última compra</p>
+            <p id="resumo-ultima-compra" class="text-base font-medium">02/09/2026</p>
+          </div>
+          <div>
+            <p class="text-caption text-secondary">Peças precificadas</p>
+            <p id="resumo-pecas" class="text-xl font-bold text-brand">8</p>
+          </div>
+        </div>
+      </section>
 
+      <!-- Dica acolhedora -->
+      <p class="text-caption text-secondary text-center">💡 Dica: Comece cadastrando suas compras de tecidos e linhas no botão "Cadastrar".</p>
+    </section>
+
+    <!-- Screen: Precificar - Etapa 1 -->
+    <section class="screen" id="screen-1" aria-labelledby="step-1-label">
+      <div class="glass-card mb-6">
+        <div class="glass-card-header">
+          <h2 id="step-1-label" class="text-title-md text-secondary">ETAPA 1 — O QUE VOU FAZER</h2>
+          <span class="glass-card-badge">1 de 3</span>
+        </div>
+      </div>
+
+      <div class="glass-card mb-6">
         <div class="field-wrapper">
           <label for="step-1-tipo" class="field-label">Tipo de Roupa</label>
-          <select class="select-field" id="step-1-tipo" aria-label="Tipo de ropa" required>
+          <select class="select-glass" id="step-1-tipo" aria-label="Tipo de roupa" required>
             <option value="" disabled selected>Selecione um tipo</option>
             <option value="raca">Ração — Roupas simples, sem muitos detalhes, geralmente brancas</option>
             <option value="festa">Festa — Roupas detalhadas, tecidos e acabamentos rebuscados</option>
@@ -61,7 +132,7 @@
 
         <div class="field-wrapper">
           <label for="step-1-tamanho" class="field-label">Tamanho</label>
-          <select class="select-field" id="step-1-tamanho" aria-label="Tamanho da peça" required>
+          <select class="select-glass" id="step-1-tamanho" aria-label="Tamanho da peça" required>
             <option value="" disabled selected>Selecione um tamanho</option>
             <option value="pp">PP</option>
             <option value="p">P</option>
@@ -74,7 +145,7 @@
 
         <div class="field-wrapper">
           <label for="step-1-qtd" class="field-label">Quantidade</label>
-          <div class="number-stepper" role="group" aria-label="Quantidade de peças">
+          <div class="number-stepper-glass" role="group" aria-label="Quantidade de peças">
             <button type="button" aria-label="Diminuir" data-action="decrement">−</button>
             <input type="number" id="step-1-qtd" value="1" min="1" max="999" readonly aria-label="Quantidade atual" />
             <button type="button" aria-label="Aumentar" data-action="increment">+</button>
@@ -82,15 +153,29 @@
           <div class="field-label">Quantidade</div>
         </div>
 
-        <button class="btn btn-primary btn-full width-100%" id="btn-prox-1" aria-label="Próximo etapa">
+        <p class="text-caption text-secondary mt-3 text-center">
+          📌 Ração = simples, brancas  |  Festa = detalhadas  |  Santo = refinadas, p/ médium
+        </p>
+      </div>
+
+      <div class="glass-card glass-card-interactive mb-6" style="padding: var(--space-4); text-align: center;">
+        <button class="btn-glass btn-glass-primary btn-glass-full" id="btn-prox-1" aria-label="Próximo etapa">
           Próximo: Materiais →
         </button>
-      </section>
+      </div>
+    </section>
 
-      <section class="screen" id="screen-2" aria-labelledby="step-2-label">
-        <h2 id="step-2-label" class="text-title-md text-secondary mb-4">ETAPA 2 — MATERIAIS QUE VOU USAR</h2>
+    <!-- Screen: Precificar - Etapa 2 -->
+    <section class="screen" id="screen-2" aria-labelledby="step-2-label">
+      <div class="glass-card mb-6">
+        <div class="glass-card-header">
+          <h2 id="step-2-label" class="text-title-md text-secondary">ETAPA 2 — MATERIAIS QUE VOU USAR</h2>
+          <span class="glass-card-badge">2 de 3</span>
+        </div>
+      </div>
 
-        <div class="data-table" role="grid">
+      <div class="glass-card mb-6">
+        <table class="data-table-glass" role="grid">
           <thead>
             <tr>
               <th class="text-left" data-label="Material">Material</th>
@@ -103,45 +188,51 @@
           <tbody id="materiais-body">
             <!-- Linhas inseridas via JS -->
           </tbody>
-        </div>
+        </table>
+      </div>
 
-        <div class="card card-outlined card-interactive mt-6" role="button" tabindex="0" aria-label="Adicionar novo material">
-          <div class="card-outlined p-4">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mb-3">
-              <circle cx="12" cy="12" r="10" />
-              <path d="M8 14s1.5 2 4 2 4-2 4-2" />
-              <line x1="9" y1="9" x2="9.01" y2="9" />
-            </svg>
-            <p class="text-caption text-secondary mb-2">Toque aqui para adicionar materiais</p>
-            <p class="text-body">Tecidos, linhas, aviaamentos, elásticos</p>
-          </div>
-        </div>
+      <div class="glass-card glass-card-interactive mb-6" id="btn-add-material" tabindex="0" role="button" aria-label="Adicionar novo material" style="text-align: center; padding: var(--space-6);">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mb-3" style="color: var(--color-brand-500); margin: 0 auto var(--space-3);">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+          <line x1="9" y1="9" x2="9.01" y2="9" />
+        </svg>
+        <p class="text-caption text-secondary mb-2">Toque aqui para adicionar materiais</p>
+        <p class="text-body">Tecidos, linhas, aviamentos, elásticos</p>
+      </div>
 
-        <div class="mt-6">
-          <button class="btn btn-primary width-100%" id="btn-prox-2" aria-label="Próxima etapa">
-            Próximo: Trabalho →
-          </button>
+      <div class="glass-card glass-card-interactive mb-6" style="padding: var(--space-4); text-align: center;">
+        <button class="btn-glass btn-glass-primary btn-glass-full" id="btn-prox-2" aria-label="Próxima etapa">
+          Próximo: Trabalho →
         </button>
-      </section>
+      </div>
+    </section>
 
-      <section class="screen" id="screen-3" aria-labelledby="step-3-label">
-        <h2 id="step-3-label" class="text-title-md text-secondary mb-4">ETAPA 3 — MEU TRABALHO E LUCRO</h2>
+    <!-- Screen: Precificar - Etapa 3 -->
+    <section class="screen" id="screen-3" aria-labelledby="step-3-label">
+      <div class="glass-card mb-6">
+        <div class="glass-card-header">
+          <h2 id="step-3-label" class="text-title-md text-secondary">ETAPA 3 — MEU TRABALHO E LUCRO</h2>
+          <span class="glass-card-badge">3 de 3</span>
+        </div>
+      </div>
 
+      <div class="glass-card mb-6">
         <div class="field-wrapper">
           <label for="step-3-horas" class="field-label">⏱️ Tempo estimado (h)</label>
-          <input type="number" id="step-3-horas" value="5" min="0.1" max="99" class="input-field" aria-label="Horas estimadas da peça">
+          <input type="number" id="step-3-horas" value="5" min="0.1" max="99" class="input-glass" aria-label="Horas estimadas da peça">
           <div class="field-label">Horas estimadas</div>
         </div>
 
         <div class="field-wrapper">
           <label for="step-3-minha-hora" class="field-label">💲 Minha hora (R$)</label>
-          <input type="number" id="step-3-minha-hora" value="15" min="1" max="999" class="input-field" aria-label="Valor da hora de mão de obra">
+          <input type="number" id="step-3-minha-hora" value="15" min="1" max="999" class="input-glass" aria-label="Valor da hora de mão de obra">
           <div class="field-label">Minha hora</div>
         </div>
 
         <div class="field-wrapper">
           <label for="step-3-dificuldade" class="field-label">📊 Dificuldade da peça</label>
-          <select class="select-field" id="step-3-dificuldade" aria-label="Dificuldade da peça" required>
+          <select class="select-glass" id="step-3-dificuldade" aria-label="Dificuldade da peça" required>
             <option value="" disabled selected>Selecione</option>
             <option value="facil">Fácil — Lucro sugerido: 30%</option>
             <option value="medio" selected>Médio — Lucro sugerido: 40%</option>
@@ -152,81 +243,257 @@
 
         <div class="field-wrapper">
           <label for="step-3-margem-extra" class="field-label">🎯 Margem extra (opcional)</label>
-          <input type="number" id="step-3-margem-extra" value="0.10" min="0" max="1" step="0.01" class="input-field" aria-label="Margem extra percentual">
+          <input type="number" id="step-3-margem-extra" value="0.10" min="0" max="1" step="0.01" class="input-glass" aria-label="Margem extra percentual">
           <div class="field-label">Margem extra</div>
         </div>
 
-        <div class="card card-filled p-6">
-          <h3 class="text-title-sm text-secondary mb-3">🎯 PRÉVIA DO PREÇO</h3>
-          <div class="grid grid-cols-2 gap-4 mb-4">
+        <p class="text-caption text-secondary mt-3">
+          💡 <strong>Dificuldade</strong> vem da padronização (Tipo × Tamanho), mas você pode ajustar aqui.
+        </p>
+      </div>
+
+      <!-- Prévia do Preço em GlassCard destaque -->
+      <div class="glass-card glass-card-lg mb-6" style="background: linear-gradient(135deg, var(--glass-bg) 0%, rgba(196, 90, 42, 0.08) 100%); border-color: var(--glass-border-hover);">
+        <h3 class="text-title-sm text-secondary mb-4">🎯 PRÉVIA DO PREÇO</h3>
+        <div class="grid grid-cols-2 gap-4 mb-4">
+          <div>
+            <p class="text-caption text-secondary">Materiais</p>
+            <p id="prev-materiais" class="text-xl font-semibold" style="color: var(--color-brand-500)">R$ 26,00</p>
+          </div>
+          <div>
+            <p class="text-caption text-secondary">Horas</p>
+            <p id="prev-horas" class="text-xl font-semibold">5,0h</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <p class="text-caption text-secondary">Fator</p>
+            <p id="prev-fator" class="text-xl font-semibold">1.4</p>
+          </div>
+          <div>
+            <p class="text-caption text-secondary">Mão de obra</p>
+            <p id="prev-mao-obra" class="text-xl font-semibold" style="color: var(--color-success-500)">R$ 75,00</p>
+          </div>
+        </div>
+        <div class="mt-4">
+          <p class="text-body text-secondary">Subtotal</p>
+          <p id="prev-subtotal" class="text-2xl font-bold">R$ 141,40</p>
+        </div>
+        <div class="grid grid-cols-3 gap-3 mt-3">
+          <div>
+            <p class="text-caption text-secondary">Lucro (40%)</p>
+            <p id="prev-lucro" class="text-base font-medium" style="color: var(--color-brand-500)">R$ 56,56</p>
+          </div>
+          <div>
+            <p class="text-caption text-secondary">Preço Base</p>
+            <p id="prev-base" class="text-base font-bold">R$ 197,96</p>
+          </div>
+          <div>
+            <p class="text-caption text-secondary">Total</p>
+            <p id="prev-total" class="text-2xl font-bold" style="color: var(--color-brand-900)">R$ 217,76</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card glass-card-interactive mb-6" style="padding: var(--space-4); text-align: center;">
+        <button class="btn-glass btn-glass-primary btn-glass-full" id="btn-salvar" aria-label="Salvar no histórico">
+          💾 Salvar no Histórico
+        </button>
+        <button class="btn-glass btn-glass-secondary btn-glass-full mt-3" id="btn-nova" aria-label="Nova peça">
+          Nova Peça
+        </button>
+      </div>
+    </section>
+
+    <!-- Screen: Cadastros (placeholder para futuras telas) -->
+    <section class="screen" id="screen-cadastrar" aria-labelledby="cadastrar-label">
+      <div class="glass-card mb-6">
+        <div class="glass-card-header">
+          <h2 id="cadastrar-label" class="text-title-md text-secondary">📦 CADASTROS</h2>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <article class="glass-card glass-card-interactive" tabindex="0" role="button" aria-label="Gerenciar insumos">
+          <div class="glass-card-header">
+            <span class="icon">🧵</span>
             <div>
-              <p class="text-caption text-secondary">Materiais</p>
-              <p id="prev-materiais" class="text-xl font-semibold" style="color: var(--color-brand-500)">R$ 26,00</p>
-            </div>
-            <div>
-              <p class="text-caption text-secondary">Horas</p>
-              <p id="prev-horas" class="text-xl font-semibold">5,0h</p>
+              <h3 class="glass-card-title">Insumos</h3>
+              <p class="glass-card-subtitle">Tecidos, linhas, aviamentos, elásticos</p>
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-4">
+          <p class="glass-card-content text-caption">Cadastre e gerencie seus materiais</p>
+        </article>
+
+        <article class="glass-card glass-card-interactive" tabindex="0" role="button" aria-label="Gerenciar tipos de roupa">
+          <div class="glass-card-header">
+            <span class="icon">👗</span>
             <div>
-              <p class="text-caption text-secondary">Fator</p>
-              <p id="prev-fator" class="text-xl font-semibold">1.4</p>
-            </div>
-            <div>
-              <p class="text-caption text-secondary">Mão de obra</p>
-              <p id="prev-mao-obra" class="text-xl font-semibold" style="color: var(--color-success-500)">R$ 75,00</p>
-            </div>
-          </div>
-          <div class="mt-4">
-            <p class="text-body text-secondary">Subtotal</p>
-            <p id="prev-subtotal" class="text-2xl font-bold">R$ 141,40</p>
-          </div>
-          <div class="grid grid-cols-3 gap-3 mt-3">
-            <div>
-              <p class="text-caption text-secondary">Lucro (40%)</p>
-              <p id="prev-lucro" class="text-base font-medium" style="color: var(--color-brand-500)">R$ 56,56</p>
-            </div>
-            <div>
-              <p class="text-caption text-secondary">Preço Base</p>
-              <p id="prev-base" class="text-base font-bold">R$ 197,96</p>
-            </div>
-            <div>
-              <p class="text-caption text-secondary">Total</p>
-              <p id="prev-total" class="text-2xl font-bold" style="color: var(--color-brand-900)">R$ 217,76</p>
+              <h3 class="glass-card-title">Tipos de Roupa</h3>
+              <p class="glass-card-subtitle">Ração, Festa, Santo</p>
             </div>
           </div>
+          <p class="glass-card-content text-caption">Configure os tipos de peças</p>
+        </article>
+
+        <article class="glass-card glass-card-interactive" tabindex="0" role="button" aria-label="Gerenciar tamanhos">
+          <div class="glass-card-header">
+            <span class="icon">📏</span>
+            <div>
+              <h3 class="glass-card-title">Tamanhos</h3>
+              <p class="glass-card-subtitle">PP, P, M, G, GG com faixas etárias</p>
+            </div>
+          </div>
+          <p class="glass-card-content text-caption">Defina tamanhos e faixas etárias</p>
+        </article>
+
+        <article class="glass-card glass-card-interactive" tabindex="0" role="button" aria-label="Gerenciar padrões">
+          <div class="glass-card-header">
+            <span class="icon">⏱️</span>
+            <div>
+              <h3 class="glass-card-title">Padrões (Horas/Dificuldade)</h3>
+              <p class="glass-card-subtitle">Matriz Tipo × Tamanho</p>
+            </div>
+          </div>
+          <p class="glass-card-content text-caption">Horas estimadas e nível de dificuldade</p>
+        </article>
+
+        <article class="glass-card glass-card-interactive" tabindex="0" role="button" aria-label="Registrar compras">
+          <div class="glass-card-header">
+            <span class="icon">💰</span>
+            <div>
+              <h3 class="glass-card-title">Compras</h3>
+              <p class="glass-card-subtitle">Registrar compras de insumos</p>
+            </div>
+          </div>
+          <p class="glass-card-content text-caption">Calcula valor unitário automaticamente</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Screen: Histórico (placeholder) -->
+    <section class="screen" id="screen-historico" aria-labelledby="historico-label">
+      <div class="glass-card mb-6">
+        <div class="glass-card-header">
+          <h2 id="historico-label" class="text-title-md text-secondary">📋 HISTÓRICO</h2>
+          <button class="btn-glass btn-glass-ghost btn-glass-sm" id="btn-export-historico" aria-label="Exportar histórico">Exportar</button>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <table class="data-table-glass" role="grid" id="historico-table">
+          <thead>
+            <tr>
+              <th class="text-left" data-label="Data">Data</th>
+              <th class="text-left" data-label="Tipo">Tipo</th>
+              <th class="text-center" data-label="Tam">Tam</th>
+              <th class="text-right" data-label="Qtd">Qtd</th>
+              <th class="text-right" data-label="Base">Base</th>
+              <th class="text-right" data-label="Sugerido">Sugerido</th>
+              <th class="text-right" data-label="Total">Total</th>
+            </tr>
+          </thead>
+          <tbody id="historico-body">
+            <!-- Linhas inseridas via JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Estado vazio acolhedor -->
+      <div class="glass-card glass-card-interactive text-center" id="historico-vazio" style="padding: var(--space-8); display: none;">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="mb-4" style="color: var(--color-text-tertiary); margin: 0 auto var(--space-4);">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+          <line x1="16" y1="17" x2="8" y2="17" />
+          <polyline points="10 9 9 9 8 9" />
+        </svg>
+        <h3 class="text-title-sm text-secondary mb-2">Nenhum preço salvo ainda</h3>
+        <p class="text-body text-secondary mb-4">Sua primeira peça precificada aparecerá aqui automaticamente.</p>
+        <button class="btn-glass btn-glass-primary" id="btn-ir-precificar">💰 Precificar Minha Primeira Peça</button>
+      </div>
+    </section>
+
+    <!-- Screen: Configurações (placeholder) -->
+    <section class="screen" id="screen-config" aria-labelledby="config-label">
+      <div class="glass-card mb-6">
+        <div class="glass-card-header">
+          <h2 id="config-label" class="text-title-md text-secondary">⚙️ CONFIGURAÇÕES</h2>
+        </div>
+      </div>
+
+      <div class="glass-card mb-6">
+        <h3 class="text-title-sm text-secondary mb-4">Parâmetros Principais</h3>
+
+        <div class="field-wrapper">
+          <label for="config-hora" class="field-label">💲 Minha Hora (R$)</label>
+          <input type="number" id="config-hora" value="15" min="1" max="999" class="input-glass" aria-label="Valor da hora de mão de obra">
+          <div class="field-label">Valor da hora de mão de obra</div>
         </div>
 
-        <div class="mt-8">
-          <button class="btn btn-primary btn-full width-100%" id="btn-salvar" aria-label="Salvar no histórico">
-            Salvar no Histórico
-          </button>
-          <button class="btn btn-secondary btn-full width-100%" id="btn-nova" aria-label="Nova peça">
-            Nova Peça
-          </button>
+        <div class="field-wrapper">
+          <label for="config-regra" class="field-label">Regra Valor Insumo</label>
+          <select class="select-glass" id="config-regra" aria-label="Regra de valor do insumo">
+            <option value="maior">Maior preço pago</option>
+            <option value="ultimo">Último preço pago</option>
+          </select>
+          <div class="field-label">maior | ultimo</div>
         </div>
-      </section>
-    </main>
+
+        <div class="field-wrapper">
+          <label for="config-min" class="field-label">Preço Mínimo Peça (R$)</label>
+          <input type="number" id="config-min" value="0" min="0" max="9999" class="input-glass" aria-label="Piso mínimo por peça">
+          <div class="field-label">Piso opcional por peça</div>
+        </div>
+      </div>
+
+      <div class="glass-card mb-6">
+        <h3 class="text-title-sm text-secondary mb-4">Regras de Lucro (Régua de Margem)</h3>
+        <table class="data-table-glass" role="grid">
+          <thead>
+            <tr>
+              <th class="text-left">Nível</th>
+              <th class="text-center">Fator Máx</th>
+              <th class="text-center">Margem Lucro %</th>
+            </tr>
+          </thead>
+          <tbody id="regras-lucro-body">
+            <!-- Inserido via JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="glass-card" style="text-align: center;">
+        <button class="btn-glass btn-glass-ghost" id="btn-restaurar-padroes">Restaurar Padrões Originais</button>
+      </div>
+    </section>
 
     <!-- Footer navegação bottom -->
     <footer class="app-footer">
       <div class="container">
-        <div class="flex gap-4">
-          <button class="btn btn-sm btn-ghost" aria-label="Início">Início</button>
-          <button class="btn btn-sm btn-ghost" aria-label="Precificar">Precificar</button>
-          <button class="btn btn-sm btn-ghost" aria-label="Cadastros">Cadastros</button>
-          <button class="btn btn-sm btn-ghost" aria-label="Histórico">Histórico</button>
-        </div>
-        <p class="text-caption text-secondary mt-1">Precificador da Danielle — Versão PWA</p>
+        <nav class="flex gap-2" role="navigation" aria-label="Navegação principal">
+          <button class="btn-glass btn-glass-ghost btn-glass-sm flex-1" data-nav="inicio" aria-label="Início">
+            🏠 Início
+          </button>
+          <button class="btn-glass btn-glass-ghost btn-glass-sm flex-1" data-nav="precificar" aria-label="Precificar">
+            💰 Precificar
+          </button>
+          <button class="btn-glass btn-glass-ghost btn-glass-sm flex-1" data-nav="cadastrar" aria-label="Cadastros">
+            📦 Cadastrar
+          </button>
+          <button class="btn-glass btn-glass-ghost btn-glass-sm flex-1" data-nav="historico" aria-label="Histórico">
+            📋 Histórico
+          </button>
+        </nav>
+        <p class="text-caption text-secondary mt-1 text-center">Precificador da Danielle — Versão PWA</p>
       </div>
     </footer>
 
     <!-- Scripts -->
-    <script src="scripts/state.js"></script>
-    <script src="scripts/router.js"></script>
-    <script src="scripts/wizard.js"></script>
-    <script src="scripts/components.js"></script>
-    <script src="scripts/app.js"></script>
+    <script type="module" src="scripts/state.js"></script>
+    <script type="module" src="scripts/router.js"></script>
+    <script type="module" src="scripts/wizard.js"></script>
+    <script type="module" src="scripts/components.js"></script>
+    <script type="module" src="scripts/app.js"></script>
   </body>
 </html>

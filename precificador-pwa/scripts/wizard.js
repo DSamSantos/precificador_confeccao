@@ -1,49 +1,53 @@
 /* ============================================================
-   PRECIFICADOR DA DANIELLE — WIZARD LOGIC
+   PRECIFICADOR DA DANIELLE — WIZARD LOGIC (Glassmorphism)
    Lógica das 3 etapas de precificação
    ============================================================ */
 
-import { state, recalculate, idb, STORES } from './state.js';
-import { showToast } from './components.js';
+import { state, recalculate, idb, STORES, subscribe } from './state.js';
+import { showToast, formatCurrency } from './components.js';
 import { navigate } from './router.js';
 
 // ============================================================
-// DOM ELEMENTS
+// DOM ELEMENTS — Lazy getters
 // ============================================================
-const els = {
-  // Step 1
-  tipo: document.getElementById('step-1-tipo'),
-  tamanho: document.getElementById('step-1-tamanho'),
-  qtd: document.getElementById('step-1-qtd'),
-  btnProx1: document.getElementById('btn-prox-1'),
+function getEls() {
+  return {
+    // Step 1
+    tipo: document.getElementById('step-1-tipo'),
+    tamanho: document.getElementById('step-1-tamanho'),
+    qtd: document.getElementById('step-1-qtd'),
+    btnProx1: document.getElementById('btn-prox-1'),
 
-  // Step 2
-  materiaisBody: document.getElementById('materiais-body'),
-  btnProx2: document.getElementById('btn-prox-2'),
+    // Step 2
+    materiaisBody: document.getElementById('materiais-body'),
+    btnProx2: document.getElementById('btn-prox-2'),
+    btnAddMaterial: document.getElementById('btn-add-material'),
 
-  // Step 3
-  horas: document.getElementById('step-3-horas'),
-  minhaHora: document.getElementById('step-3-minha-hora'),
-  dificuldade: document.getElementById('step-3-dificuldade'),
-  margemExtra: document.getElementById('step-3-margem-extra'),
-  btnSalvar: document.getElementById('btn-salvar'),
-  btnNova: document.getElementById('btn-nova'),
+    // Step 3
+    horas: document.getElementById('step-3-horas'),
+    minhaHora: document.getElementById('step-3-minha-hora'),
+    dificuldade: document.getElementById('step-3-dificuldade'),
+    margemExtra: document.getElementById('step-3-margem-extra'),
+    btnSalvar: document.getElementById('btn-salvar'),
+    btnNova: document.getElementById('btn-nova'),
 
-  // Preview elements
-  prevMateriais: document.getElementById('prev-materiais'),
-  prevHoras: document.getElementById('prev-horas'),
-  prevFator: document.getElementById('prev-fator'),
-  prevMaoObra: document.getElementById('prev-mao-obra'),
-  prevSubtotal: document.getElementById('prev-subtotal'),
-  prevLucro: document.getElementById('prev-lucro'),
-  prevBase: document.getElementById('prev-base'),
-  prevTotal: document.getElementById('prev-total'),
-};
+    // Preview elements
+    prevMateriais: document.getElementById('prev-materiais'),
+    prevHoras: document.getElementById('prev-horas'),
+    prevFator: document.getElementById('prev-fator'),
+    prevMaoObra: document.getElementById('prev-mao-obra'),
+    prevSubtotal: document.getElementById('prev-subtotal'),
+    prevLucro: document.getElementById('prev-lucro'),
+    prevBase: document.getElementById('prev-base'),
+    prevTotal: document.getElementById('prev-total'),
+  };
+}
 
 // ============================================================
 // STEP 1 — O QUE VOU FAZER
 // ============================================================
 function initStep1() {
+  const els = getEls();
   // Load tipos from data
   const { data } = state;
   if (data.tipos.length) {
@@ -66,18 +70,20 @@ function initStep1() {
     state.wizard.step1.tamanho = els.tamanho.value;
   });
 
-  // Number stepper
-  const stepper = els.qtd.closest('.number-stepper');
-  stepper.querySelector('[data-action="decrement"]').addEventListener('click', () => {
-    const val = parseInt(els.qtd.value) - 1;
-    els.qtd.value = Math.max(1, val);
-    state.wizard.step1.quantidade = parseInt(els.qtd.value);
-  });
-  stepper.querySelector('[data-action="increment"]').addEventListener('click', () => {
-    const val = parseInt(els.qtd.value) + 1;
-    els.qtd.value = Math.min(999, val);
-    state.wizard.step1.quantidade = parseInt(els.qtd.value);
-  });
+  // Number stepper (glassmorphism version)
+  const stepper = els.qtd.closest('.number-stepper-glass');
+  if (stepper) {
+    stepper.querySelector('[data-action="decrement"]').addEventListener('click', () => {
+      const val = parseInt(els.qtd.value) - 1;
+      els.qtd.value = Math.max(1, val);
+      state.wizard.step1.quantidade = parseInt(els.qtd.value);
+    });
+    stepper.querySelector('[data-action="increment"]').addEventListener('click', () => {
+      const val = parseInt(els.qtd.value) + 1;
+      els.qtd.value = Math.min(999, val);
+      state.wizard.step1.quantidade = parseInt(els.qtd.value);
+    });
+  }
   els.qtd.addEventListener('change', () => {
     state.wizard.step1.quantidade = parseInt(els.qtd.value) || 1;
   });
@@ -90,6 +96,7 @@ function initStep1() {
 }
 
 function validateStep1() {
+  const els = getEls();
   if (!state.wizard.step1.tipo) {
     showToast('Selecione o tipo de roupa', 'warning');
     els.tipo.focus();
@@ -107,13 +114,13 @@ function validateStep1() {
 // STEP 2 — MATERIAIS
 // ============================================================
 function initStep2() {
+  const els = getEls();
   renderMateriais();
 
-  // Add material button (clickable card)
-  const addBtn = document.querySelector('.card-interactive[aria-label="Adicionar novo material"]');
-  if (addBtn) {
-    addBtn.addEventListener('click', addMaterial);
-    addBtn.addEventListener('keydown', (e) => {
+  // Add material button (glass card interactive)
+  if (els.btnAddMaterial) {
+    els.btnAddMaterial.addEventListener('click', addMaterial);
+    els.btnAddMaterial.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') addMaterial();
     });
   }
@@ -129,8 +136,11 @@ function initStep2() {
 }
 
 function renderMateriais() {
+  const els = getEls();
   const { materiais } = state.wizard.step2;
   const { insumos } = state.data;
+
+  if (!els.materiaisBody) return;
 
   els.materiaisBody.innerHTML = materiais.map((m, idx) => {
     const insumo = insumos.find((i) => i.id === m.insumo);
@@ -139,13 +149,13 @@ function renderMateriais() {
     return `
       <tr data-index="${idx}">
         <td data-label="Material">
-          <select class="select-field" aria-label="Material ${idx + 1}" data-field="insumo" data-index="${idx}">
+          <select class="select-glass" aria-label="Material ${idx + 1}" data-field="insumo" data-index="${idx}">
             <option value="">Selecione</option>
             ${insumos.map((i) => `<option value="${i.id}" ${m.insumo === i.id ? 'selected' : ''}>${i.nome}</option>`).join('')}
           </select>
         </td>
         <td data-label="Qtd">
-          <div class="number-stepper" role="group" aria-label="Quantidade do material ${idx + 1}">
+          <div class="number-stepper-glass" role="group" aria-label="Quantidade do material ${idx + 1}">
             <button type="button" aria-label="Diminuir" data-action="decrement" data-field="quantidade" data-index="${idx}">−</button>
             <input type="number" value="${m.quantidade}" min="0.01" max="9999" step="0.01" readonly aria-label="Quantidade" data-field="quantidade" data-index="${idx}" />
             <button type="button" aria-label="Aumentar" data-action="increment" data-field="quantidade" data-index="${idx}">+</button>
@@ -168,7 +178,8 @@ function renderMateriais() {
 
   els.materiaisBody.querySelectorAll('[data-field="quantidade"]').forEach((el) => {
     const idx = parseInt(el.dataset.index);
-    const stepper = el.closest('.number-stepper');
+    const stepper = el.closest('.number-stepper-glass');
+    if (!stepper) return;
     stepper.querySelector('[data-action="decrement"]').addEventListener('click', () => {
       const val = parseFloat(el.value) - 0.01;
       el.value = Math.max(0.01, Math.round(val * 100) / 100);
@@ -208,12 +219,12 @@ function updateMaterial(idx, changes) {
     if (insumo) {
       material.unidade = insumo.unidade;
       // Aplicar regra: maior preço pago ou último
-      const compras = state.data.compras.filter((c) => c.insumo === material.insumo);
+      const compras = state.data.compras.filter((c) => c.insumo === insumo.nome);
       if (compras.length) {
         if (state.data.config.regra_valor_insumo === 'ultimo') {
-          material.valorUnitario = compras[compras.length - 1].valorTotal / compras[compras.length - 1].quantidade;
+          material.valorUnitario = compras[compras.length - 1].valor_total / compras[compras.length - 1].quantidade;
         } else {
-          material.valorUnitario = Math.max(...compras.map((c) => c.valorTotal / c.quantidade));
+          material.valorUnitario = Math.max(...compras.map((c) => c.valor_total / c.quantidade));
         }
       }
     }
@@ -230,6 +241,7 @@ function updateMaterial(idx, changes) {
 // STEP 3 — TRABALHO E LUCRO
 // ============================================================
 function initStep3() {
+  const els = getEls();
   // Load config default
   if (state.data.config.valor_hora_base) {
     els.minhaHora.value = state.data.config.valor_hora_base;
@@ -254,7 +266,7 @@ function initStep3() {
 
   // Subscribe to computed changes for preview
   subscribe((prop) => {
-    if (prop.startsWith('computed.')) updatePreview();
+    if (prop === 'computed' || prop.startsWith('computed.')) updatePreview();
   });
 
   // Save button
@@ -270,6 +282,7 @@ function initStep3() {
 }
 
 function updatePreview() {
+  const els = getEls();
   const c = state.computed;
   if (!c) return;
 
@@ -317,8 +330,8 @@ async function savePrecificacao() {
     state.data.historico.unshift(preco);
     showToast('Preço salvo no histórico!', 'success');
 
-    // Trigger print
-    window.print();
+    // Trigger print (disabled in preview to avoid blocking)
+    // window.print();
   } catch (err) {
     console.error('Save failed:', err);
     showToast('Erro ao salvar', 'error');
@@ -333,13 +346,6 @@ function resetWizard() {
     step3: { horas: 5, minhaHora: state.data.config.valor_hora_base || 15, dificuldade: 'medio', margemExtra: 0.10 },
   };
   recalculate();
-}
-
-// ============================================================
-// UTILS
-// ============================================================
-function formatCurrency(value) {
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value || 0);
 }
 
 // ============================================================

@@ -78,6 +78,36 @@
   --color-info-500-rgb: 59, 74, 122;
 
   /* ============================================================
+     GLASSMORPHISM — Efeito Frosted Glass (Mobile-First)
+     ============================================================ */
+  /* Glass blur scales (mobile-first, progressive enhancement) */
+  --glass-blur-sm: 8px;     /* mobile default */
+  --glass-blur-md: 16px;    /* tablet default */
+  --glass-blur-lg: 24px;    /* desktop default */
+
+  /* Glass saturation - enhances color vibrancy behind glass */
+  --glass-saturate: 180%;
+
+  /* Glass background - semi-transparent for frosted effect */
+  --glass-bg-light: rgb(250 246 240 / 20%);   /* creme-papel #FAF6F0 / 20% */
+  --glass-bg-dark: rgb(26 22 18 / 20%);       /* #1A1612 / 20% */
+  --glass-bg-hover-light: rgb(250 246 240 / 30%);
+  --glass-bg-hover-dark: rgb(26 22 18 / 30%);
+
+  /* Glass border - subtle definition */
+  --glass-border-light: rgba(196, 90, 42, 0.3);   /* brand-500 / 30% */
+  --glass-border-dark: rgba(196, 90, 42, 0.35);   /* brand-500 / 35% */
+  --glass-border-hover-light: rgba(196, 90, 42, 0.4);
+  --glass-border-hover-dark: rgba(196, 90, 42, 0.45);
+
+  /* Glass shadow - layered depth */
+  --glass-shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.05);
+  --glass-shadow-md: 0 8px 32px rgba(0, 0, 0, 0.10), 0 4px 8px rgba(0, 0, 0, 0.07);
+  --glass-shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.08);
+  --glass-shadow-inner: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  --glass-shadow-inner-dark: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+
+  /* ============================================================
      TIPOGRAFIA — Display Cultural + System UI
      ============================================================ */
 
@@ -279,6 +309,108 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   GLASSMORPHISM — Media Queries & Component Base
+   ============================================================ */
+
+/* Light mode glass (default) */
+@media (prefers-color-scheme: light) {
+  :root {
+    --glass-bg: var(--glass-bg-light);
+    --glass-bg-hover: var(--glass-bg-hover-light);
+    --glass-border: var(--glass-border-light);
+    --glass-border-hover: var(--glass-border-hover-light);
+    --glass-shadow: var(--glass-shadow-md);
+    --glass-shadow-inner: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+}
+
+/* Dark mode glass */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --glass-bg: var(--glass-bg-dark);
+    --glass-bg-hover: var(--glass-bg-hover-dark);
+    --glass-border: var(--glass-border-dark);
+    --glass-border-hover: var(--glass-border-hover-dark);
+    --glass-shadow: var(--glass-shadow-md);
+    --glass-shadow-inner: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+}
+
+/* Glass base component */
+.glass-card {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glass-shadow), var(--glass-shadow-inner);
+  transition:
+    background var(--duration-300) var(--easing-standard),
+    border-color var(--duration-300) var(--easing-standard),
+    box-shadow var(--duration-300) var(--easing-standard),
+    backdrop-filter var(--duration-300) var(--easing-standard);
+}
+
+.glass-card:hover {
+  background: var(--glass-bg-hover);
+  border-color: var(--glass-border-hover);
+  box-shadow: var(--glass-shadow-lg), var(--glass-shadow-inner);
+}
+
+.glass-card:active {
+  transform: scale(0.98);
+}
+
+/* Glass variants */
+.glass-card-sm {
+  -webkit-backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
+  border-radius: var(--radius-sm);
+}
+
+.glass-card-lg {
+  -webkit-backdrop-filter: blur(var(--glass-blur-lg)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-lg)) saturate(var(--glass-saturate));
+  border-radius: var(--radius-lg);
+}
+
+/* Reduced motion fallback */
+@media (prefers-reduced-motion: reduce) {
+  .glass-card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transition: background var(--duration-300) var(--easing-standard),
+                border-color var(--duration-300) var(--easing-standard);
+  }
+}
+
+/* High contrast fallback */
+@media (prefers-contrast: high) {
+  .glass-card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--color-bg-primary);
+    border: 2px solid var(--color-text-primary);
+  }
+}
+
+/* Fallback for unsupported backdrop-filter */
+@supports not (backdrop-filter: blur(1px)) and not (-webkit-backdrop-filter: blur(1px)) {
+  .glass-card {
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-default);
+    box-shadow: var(--shadow-2);
+  }
+}
+
+/* iOS Safari prefix support */
+@supports (-webkit-backdrop-filter: blur(1px)) {
+  .glass-card {
+    -webkit-backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
   }
 }
 

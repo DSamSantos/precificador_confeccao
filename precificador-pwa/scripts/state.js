@@ -235,7 +235,9 @@ function recalculate() {
   const custoMateriais = wizard.step2.materiais.reduce((sum, m) => sum + (m.subtotal || 0), 0);
 
   // Horas e fator da padronização
-  const chave = `${wizard.step1.tipo}-${wizard.step1.tamanho}`;
+  // Capitalize first letter of tipo for padrao lookup (padrao uses "Festa-M", "Ração-PP", etc.)
+  const tipoCapitalized = wizard.step1.tipo.charAt(0).toUpperCase() + wizard.step1.tipo.slice(1);
+  const chave = `${tipoCapitalized}-${wizard.step1.tamanho.toUpperCase()}`;
   const padrao = data.padronizacao.find((p) => p.chave === chave);
   const horas = wizard.step3.horas || (padrao?.horas_estimadas || 0);
   const fator = wizard.step3.fatorDificuldade || (padrao?.fator_dificuldade || 1);

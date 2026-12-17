@@ -1,12 +1,12 @@
 /* ============================================================
-   PRECIFICADOR DA DANIELLE — APP BOOTSTRAP
+   PRECIFICADOR DA DANIELLE — APP BOOTSTRAP (Glassmorphism)
    Inicialização, PWA install, service worker, seed data
    ============================================================ */
 
 import { loadFromIDB, recalculate, idb, STORES, state } from './state.js';
 import { initWizard } from './wizard.js';
-import { initRouter } from './router.js';
-import { showToast, initOnlineListener, vibrate } from './components.js';
+import { initRouter, navigate } from './router.js';
+import { showToast, initOnlineListener, vibrate, showLoading, createActionCard, formatCurrency, formatDate } from './components.js';
 
 // ============================================================
 // SEED DATA — Migração do seed.py
@@ -98,16 +98,27 @@ async function initApp() {
     // 5. Initialize wizard
     initWizard();
 
-    // 6. Setup PWA install prompt
+    // 6. Initialize dashboard/home screen
+    initHomeScreen();
+
+    // 7. Initialize footer navigation
+    initFooterNav();
+
+    // 8. Initialize other screens
+    initCadastrarScreen();
+    initHistoricoScreen();
+    initConfigScreen();
+
+    // 9. Setup PWA install prompt
     setupPWAInstall();
 
-    // 7. Register service worker
+    // 10. Register service worker
     registerSW();
 
-    // 8. Online/offline listeners
+    // 11. Online/offline listeners
     initOnlineListener();
 
-    // 9. Vibrate on load (feedback tátil)
+    // 12. Vibrate on load (feedback tátil)
     vibrate([30]);
 
     hideLoading();
@@ -138,9 +149,268 @@ async function seedDatabase() {
   }
 }
 
+// ============================================================
+// HOME SCREEN (Início)
+// ============================================================
+function initHomeScreen() {
+  // Card: Precificar
+  const cardPrecificar = document.getElementById('card-precificar');
+  if (cardPrecificar) {
+    cardPrecificar.addEventListener('click', () => navigate('/precificar'));
+    cardPrecificar.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') navigate('/precificar');
+    });
+  }
+
+  // Card: Cadastrar
+  const cardCadastrar = document.getElementById('card-cadastrar');
+  if (cardCadastrar) {
+    cardCadastrar.addEventListener('click', () => navigate('/cadastrar'));
+    cardCadastrar.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') navigate('/cadastrar');
+    });
+  }
+
+  // Card: Histórico
+  const cardHistorico = document.getElementById('card-historico');
+  if (cardHistorico) {
+    cardHistorico.addEventListener('click', () => navigate('/historico'));
+    cardHistorico.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') navigate('/historico');
+    });
+  }
+
+  // Botão Nova Peça no header
+  const btnNovaPeca = document.getElementById('btn-nova-peca-inicio');
+  if (btnNovaPeca) {
+    btnNovaPeca.addEventListener('click', () => navigate('/precificar'));
+  }
+
+  // Botão ir precificar do estado vazio
+  const btnIrPrecificar = document.getElementById('btn-ir-precificar');
+  if (btnIrPrecificar) {
+    btnIrPrecificar.addEventListener('click', () => navigate('/precificar'));
+  }
+
+  // Atualiza resumo
+  updateHomeSummary();
+}
+
 /**
- * PWA Install Prompt
+ * Atualiza o resumo rápido na tela inicial
  */
+function updateHomeSummary() {
+  const { data } = state;
+
+  document.getElementById('resumo-insumos').textContent = data.insumos.filter(i => i.ativo === 'S').length;
+  document.getElementById('resumo-tipos').textContent = data.tipos.filter(t => t.ativo === 'S').length;
+
+  const ultimaCompra = data.compras[0];
+  document.getElementById('resumo-ultima-compra').textContent = ultimaCompra ? formatDate(ultimaCompra.data) : '—';
+
+  document.getElementById('resumo-pecas').textContent = data.historico.length;
+}
+
+// ============================================================
+// FOOTER NAVIGATION
+// ============================================================
+function initFooterNav() {
+  document.querySelectorAll('[data-nav]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.nav;
+      const routes = {
+        'inicio': '/inicio',
+        'precificar': '/precificar',
+        'cadastrar': '/cadastrar',
+        'historico': '/historico',
+      };
+      if (routes[target]) navigate(routes[target]);
+    });
+  });
+}
+
+// ============================================================
+// CADASTRAR SCREEN
+// ============================================================
+function initCadastrarScreen() {
+  // Cards interativos para navegar para seções específicas
+  const cards = document.querySelectorAll('#screen-cadastrar .glass-card-interactive');
+  cards.forEach((card) => {
+    card.addEventListener('click', () => {
+      // Por enquanto, só mostra toast indicando que será implementado
+      const title = card.querySelector('.glass-card-title')?.textContent || 'esta seção';
+      showToast(`${title} — Em desenvolvimento 🚧`, 'info');
+    });
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') card.click();
+    });
+  });
+}
+
+// ============================================================
+// HISTÓRICO SCREEN
+// ============================================================
+function initHistoricoScreen() {
+  renderHistorico();
+
+  // Botão exportar
+  const btnExport = document.getElementById('btn-export-historico');
+  if (btnExport) {
+    btnExport.addEventListener('click', exportHistorico);
+  }
+}
+
+function renderHistorico() {
+  const { historico } = state.data;
+  const tbody = document.getElementById('historico-body');
+  const emptyState = document.getElementById('historico-vazio');
+
+  if (!tbody) return;
+
+  if (historico.length === 0) {
+    tbody.innerHTML = '';
+    if (emptyState) emptyState.style.display = 'block';
+    return;
+  }
+
+  if (emptyState) emptyState.style.display = 'none';
+
+  tbody.innerHTML = historico.map((h) => `
+    <tr>
+      <td data-label="Data">${formatDate(h.data)}</td>
+      <td data-label="Tipo">${h.tipo}</td>
+      <td data-label="Tam" class="text-center">${h.tamanho}</td>
+      <td data-label="Qtd" class="text-center">${h.qtd}</td>
+      <td data-label="Base" class="text-right">${formatCurrency(h.preco_base)}</td>
+      <td data-label="Sugerido" class="text-right">${formatCurrency(h.preco_sugerido)}</td>
+      <td data-label="Total" class="text-right"><strong>${formatCurrency(h.total)}</strong></td>
+    </tr>
+  `).join('');
+}
+
+/**
+ * Exporta histórico para CSV
+ */
+async function exportHistorico() {
+  const { historico } = state.data;
+
+  if (historico.length === 0) {
+    showToast('Nenhum dado para exportar', 'warning');
+    return;
+  }
+
+  const headers = ['Data', 'Tipo', 'Tamanho', 'Faixa Etária', 'Qtd', 'Custo Insumos', 'Mão de Obra', 'Fator', 'Subtotal', 'Margem Lucro %', 'Preço Base', 'Margem Extra %', 'Preço Sugerido', 'Total'];
+  const rows = historico.map((h) => [
+    h.data,
+    h.tipo,
+    h.tamanho,
+    h.faixa_etaria,
+    h.qtd,
+    formatCurrency(h.custo_insumos),
+    formatCurrency(h.mao_de_obra),
+    h.fator,
+    formatCurrency(h.subtotal),
+    `${(h.margem_lucro * 100).toFixed(0)}%`,
+    formatCurrency(h.preco_base),
+    `${(h.margem_extra * 100).toFixed(0)}%`,
+    formatCurrency(h.preco_sugerido),
+    formatCurrency(h.total),
+  ]);
+
+  const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `historico-precificador-${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+
+  showToast('Histórico exportado!', 'success');
+}
+
+// ============================================================
+// CONFIG SCREEN
+// ============================================================
+function initConfigScreen() {
+  // Load config values
+  loadConfigValues();
+  renderRegrasLucro();
+
+  // Config inputs
+  const configHora = document.getElementById('config-hora');
+  const configRegra = document.getElementById('config-regra');
+  const configMin = document.getElementById('config-min');
+
+  if (configHora) {
+    configHora.addEventListener('change', async () => {
+      await idb.put(STORES.CONFIG, { id: 'config', chave: 'valor_hora_base', valor: parseFloat(configHora.value), descricao: 'Valor da hora de mão de obra (R$)' });
+      state.data.config.valor_hora_base = parseFloat(configHora.value);
+      recalculate();
+      showToast('Hora atualizada', 'success');
+    });
+  }
+
+  if (configRegra) {
+    configRegra.addEventListener('change', async () => {
+      await idb.put(STORES.CONFIG, { id: 'config', chave: 'regra_valor_insumo', valor: configRegra.value, descricao: 'maior preço pago ou último (maior|ultimo)' });
+      state.data.config.regra_valor_insumo = configRegra.value;
+      showToast('Regra atualizada', 'success');
+    });
+  }
+
+  if (configMin) {
+    configMin.addEventListener('change', async () => {
+      await idb.put(STORES.CONFIG, { id: 'config', chave: 'valor_min_peca', valor: parseFloat(configMin.value), descricao: 'Piso mínimo por peça (R$)' });
+      state.data.config.valor_min_peca = parseFloat(configMin.value);
+      recalculate();
+      showToast('Piso atualizado', 'success');
+    });
+  }
+
+  // Restaurar padrões
+  const btnRestore = document.getElementById('btn-restaurar-padroes');
+  if (btnRestore) {
+    btnRestore.addEventListener('click', restoreDefaults);
+  }
+}
+
+function loadConfigValues() {
+  const { config } = state.data;
+  document.getElementById('config-hora').value = config.valor_hora_base || 15;
+  document.getElementById('config-regra').value = config.regra_valor_insumo || 'maior';
+  document.getElementById('config-min').value = config.valor_min_peca || 0;
+}
+
+function renderRegrasLucro() {
+  const { reguaMargem } = state.data;
+  const tbody = document.getElementById('regras-lucro-body');
+  if (!tbody) return;
+
+  tbody.innerHTML = reguaMargem.map((r) => `
+    <tr>
+      <td data-label="Nível">${r.nivel}</td>
+      <td data-label="Fator Máx" class="text-center">${r.fatorMax}</td>
+      <td data-label="Margem Lucro %" class="text-center">${(r.margemLucro * 100).toFixed(0)}%</td>
+    </tr>
+  `).join('');
+}
+
+async function restoreDefaults() {
+  // Deleta config e re-seed
+  await idb.delete(STORES.CONFIG, 'config');
+  await seedDatabase();
+  await loadFromIDB();
+  loadConfigValues();
+  renderRegrasLucro();
+  recalculate();
+  showToast('Padrões restaurados!', 'success');
+}
+
+// ============================================================
+// PWA INSTALL PROMPT
+// ============================================================
 let deferredPrompt = null;
 
 function setupPWAInstall() {
@@ -159,27 +429,29 @@ function setupPWAInstall() {
 }
 
 function showInstallButton() {
-  // Create install banner
+  // Create install banner using glass card
   if (document.getElementById('install-banner')) return;
 
   const banner = document.createElement('div');
   banner.id = 'install-banner';
-  banner.className = 'fixed bottom-20 left-4 right-4 md:left-auto md:right-4 md:bottom-24 max-w-sm bg-primary rounded-lg shadow-4 p-4 z-50 animate-slide-up';
+  banner.className = 'fixed bottom-20 left-4 right-4 md:left-auto md:right-4 md:bottom-24 max-w-sm z-50 animate-slide-up';
   banner.innerHTML = `
-    <div class="flex items-start gap-3">
-      <div class="w-10 h-10 rounded-lg bg-brand-100 flex items-center justify-center flex-shrink-0">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-brand-500">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-          <polyline points="7 10 12 15 17 10" />
-          <line x1="12" y1="15" x2="12" y2="3" />
-        </svg>
+    <div class="glass-card glass-card-lg p-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-lg bg-brand-100 flex items-center justify-center flex-shrink-0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-brand-500">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+        </div>
+        <div class="flex-1">
+          <p class="text-label font-medium">Instalar App</p>
+          <p class="text-caption text-secondary">Adicione à tela inicial para usar offline</p>
+        </div>
+        <button id="btn-install" class="btn-glass btn-glass-primary btn-glass-sm">Instalar</button>
+        <button id="btn-dismiss" class="btn-glass btn-glass-ghost btn-glass-sm" aria-label="Dispensar">✕</button>
       </div>
-      <div class="flex-1">
-        <p class="text-label font-medium">Instalar App</p>
-        <p class="text-caption text-secondary">Adicione à tela inicial para usar offline</p>
-      </div>
-      <button id="btn-install" class="btn btn-sm btn-primary">Instalar</button>
-      <button id="btn-dismiss" class="btn btn-sm btn-ghost" aria-label="Dispensar">✕</button>
     </div>
   `;
 
@@ -207,9 +479,9 @@ async function installApp() {
   hideInstallButton();
 }
 
-/**
- * Service Worker Registration
- */
+// ============================================================
+// SERVICE WORKER REGISTRATION
+// ============================================================
 function registerSW() {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js')
