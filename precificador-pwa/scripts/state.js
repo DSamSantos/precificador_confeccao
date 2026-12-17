@@ -223,44 +223,57 @@ const initialState = {
   },
 };
 
-const { state, subscribe, getState, setState } = createReactiveState(initialState);
-
 // ============================================================
 // COMPUTED HELPERS
 // ============================================================
 function recalculate() {
   const { wizard, data } = state;
 
+  // Ensure wizard and data exist
+  if (!wizard || !data) {
+    console.error('Invalid state: wizard or data is undefined');
+    return;
+  }
+
   // Custo materiais
-  const custoMateriais = wizard.step2.materiais.reduce((sum, m) => sum + (m.subtotal || 0), 0);
+  const custoMateriais = Array.isArray(wizard.step2.materiais)
+    ? wizard.step2.materiais.reduce((sum, m) => sum + (m.subtotal || 0), 0)
+    : 0;
 
   // Horas e fator da padronização
   // Capitalize first letter of tipo for padrao lookup (padrao uses "Festa-M", "Ração-PP", etc.)
-  const tipoCapitalized = wizard.step1.tipo.charAt(0).toUpperCase() + wizard.step1.tipo.slice(1);
-  const chave = `${tipoCapitalized}-${wizard.step1.tamanho.toUpperCase()}`;
-  const padrao = data.padronizacao.find((p) => p.chave === chave);
-  const horas = wizard.step3.horas || (padrao?.horas_estimadas || 0);
-  const fator = wizard.step3.fatorDificuldade || (padrao?.fator_dificuldade || 1);
+  const tipo = wizard.step1.tipo || '';
+  const tipoCapitalized = tipo ? tipo.charAt(0).toUpperCase() + tipo.slice(1) : '';
+  const tamanho = typeof wizard.step1.tamanho === 'string' ? wizard.step1.tamanho.toUpperCase() : '';
+  const chave = `${tipoCapitalized}-${tamanho}`;
+  const padrao = data.padronizacao?.find((p) => p.chave === chave) || {};
+
+  const horas = (wizard.step3.horas || 0) || (padrao?.horas_estimadas || 0);
+
+  // Use override factor from difficulty selection if set, otherwise use padrao factor
+  const fator = wizard.step3.fatorDificuldadeOverride ?? wizard.step3.fatorDificuldade ?? (padrao?.fator_dificuldade || 1);
 
   // Mão de obra
-  const maoDeObra = horas * wizard.step3.minhaHora;
+  const maoDeObra = horas * (wizard.step3.minhaHora || 0);
 
   // Subtotal
   const subtotal = (custoMateriais + maoDeObra) * fator;
 
   // Margem de lucro via régua
   let margemLucro = 0;
-  for (const regra of data.reguaMargem) {
-    if (fator <= regra.fatorMax) {
-      margemLucro = regra.margemLucro;
-      break;
+  if (Array.isArray(data.reguaMargem)) {
+    for (const regra of data.reguaMargem) {
+      if (fator <= regra.fatorMax) {
+        margemLucro = regra.margemLucro;
+        break;
+      }
     }
   }
 
   // Preços
-  const precoBase = subtotal * (1 + margemLucro);
-  const precoSugerido = Math.max(precoBase * (1 + wizard.step3.margemExtra), data.config?.valor_min_peca || 0);
-  const total = precoSugerido * wizard.step1.quantidade;
+  const precoBase = subtotal * (1 + (margemLucro || 0));
+  const precoSugerido = Math.max(precoBase * (1 + (wizard.step3.margemExtra || 0)), data.config?.valor_min_peca || 0);
+  const total = (precoSugerido || 0) * (wizard.step1.quantidade || 0);
 
   state.computed = {
     custoMateriais,
