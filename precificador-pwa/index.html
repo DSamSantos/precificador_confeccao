@@ -76,27 +76,27 @@
         <!-- Preencher via JS -->
       </div>
 
-      <!-- Resumo rápido: Carrossel horizontal (scroll snap) -->
+      <!-- Resumo rápido: Grid 2x2 responsivo (sem scroll horizontal) -->
       <!-- R-12/R-14/R-31: Nested boxes - card dentro de card-elevated (documentado, não bloqueador) -->
       <section class="card card-elevated mb-6" aria-labelledby="resumo-label">
         <h2 id="resumo-label" class="text-title-sm text-secondary mb-4">Resumo Rápido</h2>
-        <div class="flex gap-4 overflow-x-auto scroll-snap-x pb-4 px-4" style="scrollbar-width: none; margin-left: calc(-1 * var(--space-4)); margin-right: calc(-1 * var(--space-4));">
-          <article class="flex-shrink-0 w-48 scroll-snap-center card card-elevated" style="padding: var(--space-4); text-align: center;" aria-label="Insumos cadastrados">
+        <div class="grid grid-cols-2 gap-3" style="grid-template-columns: 1fr 1fr;">
+          <article class="card card-elevated" style="padding: var(--space-3); text-align: center;" aria-label="Insumos cadastrados">
             <p class="text-caption text-secondary mb-1">Insumos</p>
             <p id="resumo-insumos" class="text-title-md font-bold" style="color: var(--color-text-brand);">10</p>
             <p class="text-overline text-tertiary">cadastrados</p>
           </article>
-          <article class="flex-shrink-0 w-48 scroll-snap-center card card-elevated" style="padding: var(--space-4); text-align: center;" aria-label="Tipos de roupa">
+          <article class="card card-elevated" style="padding: var(--space-3); text-align: center;" aria-label="Tipos de roupa">
             <p class="text-caption text-secondary mb-1">Tipos</p>
             <p id="resumo-tipos" class="text-title-md font-bold" style="color: var(--color-success-500);">3</p>
             <p class="text-overline text-tertiary">de roupa</p>
           </article>
-          <article class="flex-shrink-0 w-48 scroll-snap-center card card-elevated" style="padding: var(--space-4); text-align: center;" aria-label="Última compra">
+          <article class="card card-elevated" style="padding: var(--space-3); text-align: center;" aria-label="Última compra">
             <p class="text-caption text-secondary mb-1">Última</p>
             <p id="resumo-ultima-compra" class="text-title-md font-bold" style="color: var(--color-warning-500);">02/09/2026</p>
             <p class="text-overline text-tertiary">compra</p>
           </article>
-          <article class="flex-shrink-0 w-48 scroll-snap-center card card-elevated" style="padding: var(--space-4); text-align: center;" aria-label="Peças precificadas">
+          <article class="card card-elevated" style="padding: var(--space-3); text-align: center;" aria-label="Peças precificadas">
             <p class="text-caption text-secondary mb-1">Peças</p>
             <p id="resumo-pecas" class="text-title-md font-bold" style="color: var(--color-info-500);">8</p>
             <p class="text-overline text-tertiary">precificadas</p>
@@ -174,7 +174,7 @@
         <!-- Quantidade: Number Stepper ampliado -->
         <div class="field-wrapper">
           <label for="step-1-qtd" class="field-label">Quantidade</label>
-          <div class="number-stepper" role="group" aria-label="Quantidade de peças">
+          <div class="number-stepper" role="group" aria-label="Quantidade de peças" style="align-self: flex-start;">
             <button type="button" aria-label="Diminuir" data-action="decrement">−</button>
             <input type="number" id="step-1-qtd" value="1" min="1" max="999" aria-label="Quantidade atual" />
             <button type="button" aria-label="Aumentar" data-action="increment">+</button>
