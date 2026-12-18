@@ -1,7 +1,10 @@
 /* ============================================================
    PRECIFICADOR DA DANIELLE — STATE MANAGEMENT
-   Proxy-based reactive state com persistência IndexedDB
+   Estado reativo (Proxy) + persistência IndexedDB + auto-save
    ============================================================ */
+
+import { calcularPreco, encontrarPadrao } from './pricing.js';
+import { showToast } from './components.js';
 
 const DB_NAME = 'PrecificadorDB';
 const DB_VERSION = 1;
@@ -14,6 +17,12 @@ const STORES = {
   CONFIG: 'config',
   REGUA_MARGEM: 'reguaMargem',
   HISTORICO: 'historico',
+};
+
+export const DEFAULT_CONFIG = {
+  valor_hora_base: 15,
+  regra_valor_insumo: 'maior',
+  valor_min_peca: 0,
 };
 
 // ============================================================
@@ -39,7 +48,7 @@ class IDBWrapper {
           if (!db.objectStoreNames.contains(store)) {
             const objectStore = db.createObjectStore(store, { keyPath: 'id' });
             if (store === 'config') {
-              objectStore.createIndex('chave', 'chave', { unique: true });
+              objectStore.createIndex('chave', 'chave', { unique: false });
             }
             if (store === 'compras') {
               objectStore.createIndex('insumo', 'insumo', { unique: false });
@@ -58,10 +67,9 @@ class IDBWrapper {
   }
 
   async ensureReady() {
-    if (!this.db) await this.ready;
+    await this.ready;
   }
 
-  // Generic CRUD
   async getAll(storeName) {
     await this.ensureReady();
     return new Promise((resolve, reject) => {
@@ -117,7 +125,6 @@ class IDBWrapper {
     });
   }
 
-  // Index queries
   async getByIndex(storeName, indexName, value) {
     await this.ensureReady();
     return new Promise((resolve, reject) => {
@@ -131,11 +138,13 @@ class IDBWrapper {
   }
 }
 
-// Singleton
 const idb = new IDBWrapper();
 
 // ============================================================
-// REACTIVE STATE (Proxy-based)
+// REACTIVE STATE (Proxy de topo)
+// Nota: o Proxy observa atribuições de topo (ex.: state.computed = ...,
+// state.wizard = ...). Mutações aninhadas (state.wizard.step1.tipo = ...)
+// precisam chamar notifyChange()/recalculate() explicitamente.
 // ============================================================
 function createReactiveState(initialState) {
   const listeners = new Set();
@@ -143,7 +152,13 @@ function createReactiveState(initialState) {
   const state = new Proxy(initialState, {
     set(target, prop, value) {
       target[prop] = value;
-      listeners.forEach((listener) => listener(prop, value, target));
+      listeners.forEach((listener) => {
+        try {
+          listener(prop, value, target);
+        } catch (err) {
+          console.error('[State] listener error:', err);
+        }
+      });
       return true;
     },
     get(target, prop) {
@@ -164,14 +179,23 @@ function createReactiveState(initialState) {
     Object.assign(state, partial);
   }
 
-  return { state, subscribe, getState, setState };
+  function notifyChange(prop = 'state') {
+    listeners.forEach((listener) => {
+      try {
+        listener(prop, state[prop], state);
+      } catch (err) {
+        console.error('[State] listener error:', err);
+      }
+    });
+  }
+
+  return { state, subscribe, getState, setState, notifyChange };
 }
 
 // ============================================================
 // APP STATE — Estrutura inicial
 // ============================================================
 const initialState = {
-  // Wizard state
   wizard: {
     currentStep: 1,
     step1: {
@@ -183,14 +207,14 @@ const initialState = {
       materiais: [], // [{ insumo, quantidade, unidade, valorUnitario, subtotal }]
     },
     step3: {
-      horas: 5,
+      horas: 0,
       minhaHora: 15,
-      dificuldade: 'medio',
+      dificuldade: '',
+      margemLucroOverride: null,
       margemExtra: 0.10,
     },
   },
 
-  // UI state
   ui: {
     loading: false,
     toast: null,
@@ -198,111 +222,168 @@ const initialState = {
     offline: false,
   },
 
-  // Data (carregado do IndexedDB)
   data: {
     insumos: [],
     compras: [],
     tipos: [],
     tamanhos: [],
     padronizacao: [],
-    config: {},
+    config: { ...DEFAULT_CONFIG },
     reguaMargem: [],
     historico: [],
   },
 
-  // Computed (não persistido)
   computed: {
     custoMateriais: 0,
-    maoDeObra: 0,
+    horas: 0,
     fatorDificuldade: 1,
+    maoDeObra: 0,
     subtotal: 0,
     margemLucro: 0,
+    nivel: '',
     precoBase: 0,
     precoSugerido: 0,
     total: 0,
   },
 };
 
-const { state, subscribe, getState, setState } = createReactiveState(initialState);
+const { state, subscribe, getState, setState, notifyChange } = createReactiveState(initialState);
 
 // ============================================================
-// COMPUTED HELPERS
+// WIZARD HELPERS
 // ============================================================
-function recalculate() {
-  const { wizard, data } = state;
+function collectWizardState() {
+  const { wizard } = state;
+  const step1 = wizard.step1 || {};
+  const step2 = wizard.step2 || {};
+  const step3 = wizard.step3 || {};
+  return {
+    currentStep: wizard.currentStep || 1,
+    step1: {
+      tipo: step1.tipo || '',
+      tamanho: step1.tamanho || '',
+      quantidade: Number(step1.quantidade) || 1,
+    },
+    step2: {
+      materiais: Array.isArray(step2.materiais)
+        ? step2.materiais.map((m) => ({
+            insumo: m.insumo || '',
+            quantidade: Number(m.quantidade) || 0,
+            unidade: m.unidade || 'un',
+            valorUnitario: Number(m.valorUnitario) || 0,
+            subtotal: Number(m.subtotal) || 0,
+          }))
+        : [],
+    },
+    step3: {
+      horas: Number(step3.horas) || 0,
+      minhaHora: Number(step3.minhaHora) || Number(state.data.config?.valor_hora_base) || 15,
+      dificuldade: step3.dificuldade || '',
+      margemLucroOverride: step3.margemLucroOverride != null ? Number(step3.margemLucroOverride) : null,
+      margemExtra: step3.margemExtra != null ? Number(step3.margemExtra) : 0,
+    },
+  };
+}
 
-  // Custo materiais
-  const custoMateriais = wizard.step2.materiais.reduce((sum, m) => sum + (m.subtotal || 0), 0);
+function normalizeWizard(saved) {
+  const base = collectWizardState();
+  if (!saved || typeof saved !== 'object') return base;
+  const s1 = saved.step1 || {};
+  const s2 = saved.step2 || {};
+  const s3 = saved.step3 || {};
+  return {
+    currentStep: saved.currentStep || 1,
+    step1: {
+      tipo: s1.tipo || '',
+      tamanho: s1.tamanho || '',
+      quantidade: Number(s1.quantidade) || 1,
+    },
+    step2: {
+      materiais: Array.isArray(s2.materiais) ? s2.materiais : [],
+    },
+    step3: {
+      horas: Number(s3.horas) || 0,
+      minhaHora: Number(s3.minhaHora) || 15,
+      dificuldade: s3.dificuldade || '',
+      margemLucroOverride: s3.margemLucroOverride != null ? Number(s3.margemLucroOverride) : null,
+      margemExtra: s3.margemExtra != null ? Number(s3.margemExtra) : 0.10,
+    },
+  };
+}
 
-  // Horas e fator da padronização
-  const chave = `${wizard.step1.tipo}-${wizard.step1.tamanho}`;
-  const padrao = data.padronizacao.find((p) => p.chave === chave);
-  const horas = wizard.step3.horas || (padrao?.horas_estimadas || 0);
-  const fator = wizard.step3.fatorDificuldade || (padrao?.fator_dificuldade || 1);
-
-  // Mão de obra
-  const maoDeObra = horas * wizard.step3.minhaHora;
-
-  // Subtotal
-  const subtotal = (custoMateriais + maoDeObra) * fator;
-
-  // Margem de lucro via régua
-  let margemLucro = 0;
-  for (const regra of data.reguaMargem) {
-    if (fator <= regra.fatorMax) {
-      margemLucro = regra.margemLucro;
-      break;
-    }
-  }
-
-  // Preços
-  const precoBase = subtotal * (1 + margemLucro);
-  const precoSugerido = Math.max(precoBase * (1 + wizard.step3.margemExtra), data.config?.valor_min_peca || 0);
-  const total = precoSugerido * wizard.step1.quantidade;
-
-  state.computed = {
-    custoMateriais,
-    horas,
-    fatorDificuldade: fator,
-    maoDeObra,
-    subtotal,
-    margemLucro,
-    precoBase,
-    precoSugerido,
-    total,
+function normalizeConfig(config) {
+  if (!config || typeof config !== 'object') return { ...DEFAULT_CONFIG };
+  // Suporta apenas o formato atual (um único registro com id 'config').
+  const valido = ['valor_hora_base', 'regra_valor_insumo', 'valor_min_peca']
+    .some((k) => config[k] !== undefined);
+  if (!valido) return { ...DEFAULT_CONFIG };
+  return {
+    id: 'config',
+    valor_hora_base: Number(config.valor_hora_base) || DEFAULT_CONFIG.valor_hora_base,
+    regra_valor_insumo: config.regra_valor_insumo === 'ultimo' ? 'ultimo' : 'maior',
+    valor_min_peca: Number(config.valor_min_peca) || 0,
   };
 }
 
 // ============================================================
-// PERSISTÊNCIA — Auto-save no IndexedDB
+// COMPUTED — Recalcula o preço da peça
 // ============================================================
-const STORAGE_KEYS = {
-  WIZARD: 'wizard',
-  CONFIG: 'config',
-};
+function recalculate() {
+  const { wizard, data } = state;
+  if (!wizard || !data) return;
+
+  const padrao = encontrarPadrao(data, wizard.step1.tipo, wizard.step1.tamanho);
+  const horasInformadas = Number(wizard.step3.horas) || 0;
+  const horas = horasInformadas > 0 ? horasInformadas : Number(padrao?.horas_estimadas) || 0;
+  const fator = Number(padrao?.fator_dificuldade) || 1;
+  const minhaHora = Number(wizard.step3.minhaHora) || Number(data.config?.valor_hora_base) || 15;
+
+  const resultado = calcularPreco({
+    materiais: wizard.step2.materiais,
+    horas,
+    minhaHora,
+    fator,
+    margemLucroOverride: wizard.step3.margemLucroOverride,
+    reguaMargem: data.reguaMargem,
+    margemExtra: wizard.step3.margemExtra,
+    valorMinPeca: data.config?.valor_min_peca,
+    quantidade: wizard.step1.quantidade,
+  });
+
+  state.computed = resultado;
+}
+
+// ============================================================
+// PERSISTÊNCIA — Auto-save no IndexedDB (debounce)
+// ============================================================
+let saveTimer = null;
+
+function scheduleSave() {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    saveToIDB();
+  }, 250);
+}
 
 async function saveToIDB() {
   try {
-    // Salva wizard
-    await idb.put(STORES.CONFIG, { id: 'wizard', ...state.wizard });
-    // Salva config
-    await idb.put(STORES.CONFIG, { id: 'config', ...state.data.config });
+    await idb.put(STORES.CONFIG, { id: 'wizard', ...collectWizardState() });
+    await idb.put(STORES.CONFIG, { id: 'config', ...normalizeConfig(state.data.config) });
   } catch (err) {
     console.error('[State] Auto-save failed:', err);
+    showToast('Falha ao salvar automaticamente', 'error');
   }
 }
 
 async function loadFromIDB() {
   try {
-    // Carrega wizard
     const wizard = await idb.get(STORES.CONFIG, 'wizard');
-    if (wizard) state.wizard = wizard;
+    state.wizard = normalizeWizard(wizard);
 
-    // Carrega config
-    const config = await idb.get(STORES.CONFIG, 'config');
-    if (config) state.data.config = config;
+    const config = normalizeConfig(await idb.get(STORES.CONFIG, 'config'));
+    state.data.config = config;
 
-    // Carrega dados de referência
     state.data.insumos = await idb.getAll(STORES.INSUMOS);
     state.data.compras = await idb.getAll(STORES.COMPRAS);
     state.data.tipos = await idb.getAll(STORES.TIPOS);
@@ -315,27 +396,23 @@ async function loadFromIDB() {
   }
 }
 
-// ============================================================
-// SUBSCRIBE AUTO-SAVE + RECALCULATE
-// ============================================================
+// Garante persistência do wizard/config sempre que o cálculo rodar
 subscribe((prop) => {
-  if (prop.startsWith('wizard.') || prop.startsWith('data.config')) {
-    recalculate();
-    saveToIDB();
-  }
+  if (prop === 'computed') scheduleSave();
 });
 
-// ============================================================
-// EXPORTS
-// ============================================================
 export {
   state,
   subscribe,
   getState,
   setState,
+  notifyChange,
   recalculate,
+  scheduleSave,
   loadFromIDB,
   saveToIDB,
+  collectWizardState,
+  normalizeConfig,
   idb,
   STORES,
 };

@@ -2,6 +2,8 @@
 
 **Objetivo:** Transformar o MVP (planilha técnica) em uma ferramenta de uso diário intuitiva para Danielle Corrêa, costureira autônoma sem afinidade tecnológica/matemática avançada.
 
+> **Status (dez/2026):** o plano foi executado no **PWA** (`precificador-pwa/`), produto ativo do projeto. A trilha Excel (`src/`, `tests/`, `Precificador*.xlsx`) foi **congelada como legado** — as menções a abas, macros e `officecli` nas seções 3–6 deste documento são históricas e não devem ser executadas. Estado atual: PWA mobile-first offline (HTML/CSS/JS vanilla + IndexedDB + Service Worker), com Início, wizard de precificação em 3 etapas, Cadastros (Compras, Insumos, Tipos, Tamanhos, Padrões), Histórico com filtros reais/CSV e Configurações.
+
 ---
 
 ## 1. Diagnóstico Atual (Pontos de Dor)
@@ -213,41 +215,45 @@ DataValidation:
 
 ---
 
-## 5. Roadmap de Implementação
+## 5. Roadmap de Implementação — executado no PWA
 
-### Fase 1 — Fundação (Semana 1-2)
-- [ ] Reordenar/renomear abas conforme seção 3.1
-- [ ] Ocultar abas técnicas (`VeryHidden`)
-- [ ] Criar aba `Início` com dashboard e botões de navegação (hyperlinks internos)
-- [ ] Renomear `Precificacao` → `Precificar`, `Precos` → `Histórico`
-- [ ] Proteger workbook + desbloquear apenas células de input
-- [ ] Atualizar `NAMED_RANGES` para nomes amigáveis (seção 4.2)
+> Checklist abaixo reflete a entrega no PWA (`precificador-pwa/`), não mais em abas Excel.
 
-### Fase 2 — Tela de Precificação (Semana 2-3)
-- [ ] Redesenhar layout em 3 etapas (seção 3.3) usando áreas mescladas + formatação condicional
-- [ ] Substituir tabela de 10 linhas por entrada guiada por categoria
-- [ ] Implementar prévia de preço em tempo real (fórmulas em área visível)
-- [ ] Adicionar botão "Salvar no Histórico" com macro simples (ou instrução clara de copiar/colar especial)
-- [ ] Dropdowns com `InputMessage` explicativo
+### Fase 1 — Fundação
+- [x] Navegação única com Início (dashboard + ações), Precificar, Cadastrar, Histórico e Configurações
+- [x] Wizard de precificação em 3 etapas (Tipo/Tamanho/Qtd → Materiais → Trabalho e Lucro)
+- [x] Parâmetros críticos centralizados em Configurações (hora, regra de valor, piso, régua de lucro, tema)
+- [x] Dados locais offline (IndexedDB) + PWA instalável (manifest, ícones, Service Worker)
 
-### Fase 3 — Cadastros Unificados (Semana 3-4)
-- [ ] Criar aba `Cadastros` com 5 seções visualmente separadas (bordas, cores de fundo)
-- [ ] Formulário de Compras simplificado (linha de entrada + botão "Adicionar" via fórmula `HYPERLINK` ou instrução)
-- [ ] Matriz visual de Padrões (Tipo × Tamanho) com edição inline
-- [ ] Cards de Insumos por categoria
+### Fase 2 — Tela de Precificação
+- [x] Seleção por cards acessíveis (Tipo, Tamanho, Dificuldade) e stepper de quantidade
+- [x] Entrada de materiais guiada (insumo, quantidade, valor unitário aplicado automático, subtotal)
+- [x] Prévia do preço em tempo real (custo, mão de obra, subtotal, fator, margem, preço base, sugerido e total)
+- [x] "Salvar no histórico" automático + "Nova peça"
+- [x] Regras puras em `scripts/pricing.js` cobertas por testes (`node --test`)
 
-### Fase 4 — Histórico e Configurações (Semana 4)
-- [ ] Tabela de Histórico limpa com filtros (AutoFilter nativo do Excel)
-- [ ] Botão "Copiar para nova precificação" (fórmulas `HYPERLINK` + instrução)
-- [ ] Aba `Configurações` protegida com campos editáveis
-- [ ] Opção de senha para proteger estrutura
+### Fase 3 — Cadastros
+- [x] Tela Cadastros com 5 seções em sheets: Compras, Insumos, Tipos de Roupa, Tamanhos e Padrões
+- [x] Compras: formulário simplificado (data default hoje, insumo, qtd, valor total, fornecedor) com valor unitário automático e lista com editar/excluir
+- [x] Insumos: criar, editar, desativar/reativar (sem estoque — apenas valor investido)
+- [x] Tipos: cards editáveis; renomear mantém a padronização coerente
+- [x] Tamanhos: faixa etária, ordem de exibição e status
+- [x] Padrões: matriz Tipo × Tamanho editável (horas e fator de dificuldade)
+- [x] Regras puras em `scripts/domain.js` cobertas por testes
 
-### Fase 5 — Polimento e Testes (Semana 5)
-- [ ] Formatação condicional completa (seção 4.3)
-- [ ] Conversão de unidades auxiliar (seção 4.4)
-- [ ] Testes com usuária real (Danielle) — observação de uso
-- [ ] Ajustes baseados em feedback
-- [ ] Documentação de uso embutida (aba `📖 Ajuda` ou comentários em células-chave)
+### Fase 4 — Histórico e Configurações
+- [x] Histórico com filtros reais (Todos, Este Mês, Por Tipo, Faixa de Preço)
+- [x] Ações: editar (reabre no wizard), duplicar e excluir
+- [x] Exportação CSV com escaping (RFC 4180) e proteção contra fórmulas
+- [x] Configurações: minha hora, regra de valor do insumo (maior/último), piso por peça, régua de lucro, tema (Axé original / Raízes Vivas) e restaurar padrões
+
+### Fase 5 — Polimento e Testes
+- [x] Design system (`card`, `btn`, `input-field`, `number-stepper`, `sheet`, `toast`, `data-table`), dark mode e contraste AA
+- [x] Acessibilidade: foco visível, aria em cards de rádio, `prefers-reduced-motion`, alvos ≥44px
+- [x] Testes unitários (`npm test`) e roteiro E2E automatizado (`npm run test:e2e`)
+- [ ] Teste de uso com Danielle e ajustes de feedback
+- [ ] Conversão de unidades auxiliar (ex.: cm ↔ m) — evolução futura
+- [ ] Exportação em PDF/impressão de orçamento — evolução futura
 
 ---
 
@@ -273,31 +279,20 @@ DataValidation:
 
 ---
 
-## 8. Decisões Técnicas Pendentes (Para Alinhar)
+## 8. Decisões Técnicas Tomadas
 
-1. **Macro/VBA para "Salvar no Histórico"** — O MVP evita VBA. Opções:
-   - A) Manter cópia manual + instrução visual clara (zero risco, baixa adesão)
-   - B) `HYPERLINK` que navega para próxima linha vazia do Histórico + "Cole aqui (Ctrl+Shift+V)" (sem VBA, média adesão)
-   - C) Macro simples `Sub SalvarPreco()` assinada/digitally signed (alta adesão, requer habilitar macros)
-   - **Recomendação:** Começar com B; evoluir para C se adesão for baixa.
-
-2. **Navegação por "sub-abas" na aba Cadastros** — Excel não tem sub-abas nativas. Opções:
-   - A) Hyperlinks internos para áreas nomeadas na mesma aba (simples, nativo)
-   - B) Abas separadas mas agrupadas visualmente (cores de aba iguais) + aba `Cadastros` como índice
-   - **Recomendação:** B — mais familiar para usuários de Excel.
-
-3. **Proteção com senha** — Danielle pode esquecer.
-   - **Recomendação:** Proteger estrutura sem senha (apenas `Protect Workbook` sem password) + orientação "não apague abas ocultas". Senha só se ela pedir.
+1. **Salvar no Histórico:** resolvido no PWA — botão "Salvar" grava direto no IndexedDB (sem cópia manual).
+2. **Cadastros:** resolvido no PWA — uma tela `Cadastros` com 5 seções abertas em bottom sheets.
+3. **Proteção/estrutura:** resolvido pela arquitetura do PWA — sem planilha para quebrar; configurações ficam em tela própria.
+4. **Trilha Excel:** congelada como legado (decisão de escopo; não recebe novas builds nem testes).
 
 ---
 
-## 9. Próximos Passos Imediatos
+## 9. Próximos Passos
 
-1. **Alinhar este plano com você** — confirmar prioridades, escopo da Fase 1
-2. **Criar branch `feat/ux-overhaul`** e iniciar Fase 1
-3. **Atualizar `seed.py` e `builder.py`** para gerar nova estrutura
-4. **Testar build primário (officecli) + fallback (openpyxl)** com novas abas
-5. **Validar com Danielle** (sessão de 30 min) após Fase 2
+1. Validar o PWA em uso real com Danielle (sessão guiada) e coletar feedback
+2. Evoluções candidatas: conversão de unidades, exportação PDF/impressão, backup/importação dos dados locais
+3. Manter testes (`npm test`) e E2E (`npm run test:e2e`) verdes a cada entrega
 
 ---
 

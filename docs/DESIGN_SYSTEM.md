@@ -326,6 +326,133 @@
 }
 ```
 
+### 2.12 Glassmorphism — Efeito Frosted Glass (Mobile-First)
+
+```css
+:root {
+  /* Glass blur scales (mobile-first, progressive enhancement) */
+  --glass-blur-sm: 8px;     /* mobile default */
+  --glass-blur-md: 16px;    /* tablet default */
+  --glass-blur-lg: 24px;    /* desktop default */
+  
+  /* Glass saturation - enhances color vibrancy behind glass */
+  --glass-saturate: 180%;
+  
+  /* Glass background - semi-transparent for frosted effect */
+  --glass-bg-light: rgb(250 246 240 / 20%);   /* creme-papel #FAF6F0 / 20% */
+  --glass-bg-dark: rgb(26 22 18 / 20%);       /* #1A1612 / 20% */
+  --glass-bg-hover-light: rgb(250 246 240 / 30%);
+  --glass-bg-hover-dark: rgb(26 22 18 / 30%);
+  
+  /* Glass border - subtle definition */
+  --glass-border-light: rgba(196, 90, 42, 0.3);   /* brand-500 / 30% */
+  --glass-border-dark: rgba(196, 90, 42, 0.35);   /* brand-500 / 35% */
+  --glass-border-hover-light: rgba(196, 90, 42, 0.4);
+  --glass-border-hover-dark: rgba(196, 90, 42, 0.45);
+  
+  /* Glass shadow - layered depth */
+  --glass-shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.05);
+  --glass-shadow-md: 0 8px 32px rgba(0, 0, 0, 0.10), 0 4px 8px rgba(0, 0, 0, 0.07);
+  --glass-shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.08);
+  --glass-shadow-inner: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  --glass-shadow-inner-dark: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Light mode glass (default) */
+@media (prefers-color-scheme: light) {
+  :root {
+    --glass-bg: var(--glass-bg-light);
+    --glass-bg-hover: var(--glass-bg-hover-light);
+    --glass-border: var(--glass-border-light);
+    --glass-border-hover: var(--glass-border-hover-light);
+    --glass-shadow: var(--glass-shadow-md);
+    --glass-shadow-inner: var(--glass-shadow-inner);
+  }
+}
+
+/* Dark mode glass */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --glass-bg: var(--glass-bg-dark);
+    --glass-bg-hover: var(--glass-bg-hover-dark);
+    --glass-border: var(--glass-border-dark);
+    --glass-border-hover: var(--glass-border-hover-dark);
+    --glass-shadow: var(--glass-shadow-md);
+    --glass-shadow-inner: var(--glass-shadow-inner-dark);
+  }
+}
+
+/* Glass base component */
+.glass-card {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glass-shadow), var(--glass-shadow-inner);
+  transition: 
+    background var(--duration-300) var(--easing-standard),
+    border-color var(--duration-300) var(--easing-standard),
+    box-shadow var(--duration-300) var(--easing-standard),
+    backdrop-filter var(--duration-300) var(--easing-standard);
+}
+
+.glass-card:hover {
+  background: var(--glass-bg-hover);
+  border-color: var(--glass-border-hover);
+  box-shadow: var(--glass-shadow-lg), var(--glass-shadow-inner);
+}
+
+.glass-card:active {
+  transform: scale(0.98);
+}
+
+/* Glass variants */
+.glass-card-sm {
+  backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
+}
+
+.glass-card-lg {
+  backdrop-filter: blur(var(--glass-blur-lg)) saturate(var(--glass-saturate));
+}
+
+/* Reduced motion fallback */
+@media (prefers-reduced-motion: reduce) {
+  .glass-card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transition: background var(--duration-300) var(--easing-standard),
+                border-color var(--duration-300) var(--easing-standard);
+  }
+}
+
+/* High contrast fallback */
+@media (prefers-contrast: high) {
+  .glass-card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--color-bg-primary);
+    border: 2px solid var(--color-text-primary);
+  }
+}
+
+/* Fallback for unsupported backdrop-filter */
+@supports not (backdrop-filter: blur(1px)) and not (-webkit-backdrop-filter: blur(1px)) {
+  .glass-card {
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-default);
+    box-shadow: var(--shadow-2);
+  }
+}
+
+/* iOS Safari prefix support */
+@supports (-webkit-backdrop-filter: blur(1px)) {
+  .glass-card {
+    -webkit-backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
+  }
+}
+```
+
 ---
 
 ## 3. Componentes — Especs
@@ -484,7 +611,7 @@
 
 ---
 
-### 3.4 Card — Elevação & Interação
+### 3.4 Card — Elevação & Interação (Legado — usar GlassCard)
 
 | Variante | Sombra | Border | Uso |
 |----------|--------|--------|-----|
@@ -520,6 +647,137 @@
 }
 .card-interactive:active { transform: scale(0.98); box-shadow: var(--shadow-1); }
 .card-interactive:focus-visible { box-shadow: var(--focus-ring); }
+```
+
+---
+
+### 3.5 GlassCard — Componente Glassmorphism (Novo Padrão)
+
+O **GlassCard** substitui as variantes de Card tradicionais, trazendo o efeito "frosted glass" com `backdrop-filter`. É o componente base para toda a interface do PWA.
+
+#### Variantes GlassCard
+
+| Variante | Blur | Saturate | Uso |
+|----------|------|----------|-----|
+| **Default** | 16px (md) | 180% | Cards principais, preview, navegação |
+| **Sm** | 8px | 180% | Mobile compact, nested cards |
+| **Lg** | 24px | 180% | Hero cards, modais, sheets |
+| **Interactive** | 16px | 180% | Cards clicáveis (Início, Cadastros) |
+
+#### Anatomia GlassCard
+```
+┌────────────────────────────────────────────────────────────┐
+│  [Icon?]  Título  [Badge?]  [Action?]                      │  ← gap: 12px
+│  ────────────────────────────────────────────────────────  │  ← divider sutil
+│  Conteúdo (flexível: texto, inputs, grid, etc.)            │
+│                                                            │
+│  [Ações: botões, links]                                    │
+└────────────────────────────────────────────────────────────┘
+  border-radius: 12px (md) / 16px (lg)
+  backdrop-filter: blur(16px) saturate(180%)
+  background: rgba(creme-papel, 0.2)  /  rgba(#1A1612, 0.2)
+  border: 1px solid rgba(terracota, 0.3)
+```
+
+#### Estados GlassCard
+| Estado | Background | Border | Shadow |
+|--------|------------|--------|--------|
+| **Default** | `var(--glass-bg)` | `var(--glass-border)` | `var(--glass-shadow)` |
+| **Hover** | `var(--glass-bg-hover)` | `var(--glass-border-hover)` | elevated |
+| **Active** | scale(0.98) | — | — |
+| **Focus** | — | `var(--focus-ring)` | — |
+| **Reduced Motion** | sólido (sem blur) | — | — |
+| **High Contrast** | sólido (sem blur) | 2px sólido | — |
+
+#### CSS GlassCard
+```css
+/* Base GlassCard — já definido em tokens.css (seção 2.12) */
+.glass-card {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glass-shadow), var(--glass-shadow-inner);
+  transition: background var(--duration-300), border-color var(--duration-300), 
+              box-shadow var(--duration-300), backdrop-filter var(--duration-300);
+}
+
+.glass-card:hover {
+  background: var(--glass-bg-hover);
+  border-color: var(--glass-border-hover);
+  box-shadow: var(--glass-shadow-lg), var(--glass-shadow-inner);
+}
+
+.glass-card:active { transform: scale(0.98); }
+.glass-card:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* Variantes */
+.glass-card-sm {
+  -webkit-backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
+  border-radius: var(--radius-sm);
+}
+
+.glass-card-lg {
+  -webkit-backdrop-filter: blur(var(--glass-blur-lg)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-lg)) saturate(var(--glass-saturate));
+  border-radius: var(--radius-lg);
+}
+
+/* GlassCard interativo (navegação) */
+.glass-card-interactive {
+  cursor: pointer;
+}
+.glass-card-interactive:active { transform: scale(0.98); }
+.glass-card-interactive:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* GlassCard com header (título + divider) */
+.glass-card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--glass-border);
+}
+```
+
+#### Uso JS (scripts/components.js)
+```javascript
+// Cria GlassCard via JS
+function createGlassCard(content, options = {}) {
+  const {
+    title, subtitle, icon, actions, variant = 'default',
+    className = '', style = ''
+  } = options;
+  
+  const variantClasses = {
+    sm: 'glass-card-sm',
+    lg: 'glass-card-lg',
+    interactive: 'glass-card-interactive'
+  }[variant] || '';
+  
+  const header = (title || subtitle) ? `
+    <div class="glass-card-header">
+      <div class="flex items-center gap-2">
+        ${icon ? `<span class="text-xl">${icon}</span>` : ''}
+        <div>
+          ${title ? `<h3 class="text-title-sm">${title}</h3>` : ''}
+          ${subtitle ? `<p class="text-caption text-secondary">${subtitle}</p>` : ''}
+        </div>
+      </div>
+    </div>` : '';
+  
+  const actionsHtml = actions ? `
+    <div class="flex gap-2 mt-4 pt-3 border-t" style="border-color: var(--glass-border)">
+      ${actions}
+    </div>` : '';
+  
+  return `<div class="glass-card ${variantClasses} ${className}" style="${style}">
+    ${header}
+    <div class="glass-card-content">${content}</div>
+    ${actionsHtml}
+  </div>`;
+}
 ```
 
 ---

@@ -1,6 +1,6 @@
 /* ============================================================
-   PRECIFICADOR DA DANIELLE — COMPONENTES ("Axé")
-   Button, Input, Select, Card, Stepper, Sheet, Toast, Table, Stepper, Print
+   PRECIFICADOR DA DANIELLE — COMPONENTES ("Mistral AI")
+   Button, Input, Select, Card, Stepper, Sheet, Toast, Table, Print
    ============================================================ */
 
 /* ============================================================
@@ -11,13 +11,16 @@
 @media print { .no-print { display: none !important; } }
 
 /* ============================================================
-   1. BUTTON — Variantes & Tamanhos
+   1. BUTTON — Variantes Flat (Role: Primary/Secondary/Actions)
    ============================================================ */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-inline-sm);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  cursor: pointer;
   font: var(--text-label);
   font-weight: var(--font-weight-semibold);
   border-radius: var(--radius-sm);
@@ -31,31 +34,32 @@
 .btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
 /* Tamanhos */
-.btn-sm { height: 36px; padding: 0 var(--space-3); font: var(--text-caption); gap: var(--space-inline-xs); }
+.btn-sm { min-height: 44px; height: auto; padding: var(--space-1) var(--space-3); font: var(--text-caption); gap: var(--space-inline-xs); }
 .btn-md { height: 44px; padding: 0 var(--space-4); font: var(--text-label); gap: var(--space-inline-sm); }   /* DEFAULT mobile */
 .btn-lg { height: 52px; padding: 0 var(--space-6); font: var(--text-body-lg); gap: var(--space-inline-md); border-radius: var(--radius-md); }
 .btn-full { width: 100%; }
+.btn-wrap { height: auto; min-height: var(--touch-target-large); padding-top: var(--space-3); padding-bottom: var(--space-3); white-space: normal; line-height: 1.25; }
 
-/* Variantes */
+/* Variantes Flat — baseadas na paleta Mistral */
 .btn-primary {
-  background: var(--color-brand-500);
+  background: var(--color-brand-700);
   color: var(--color-text-inverse);
-  border-color: var(--color-brand-500);
+  border-color: var(--color-brand-700);
 }
 .btn-primary:hover:not(:disabled) { background: var(--color-brand-600); border-color: var(--color-brand-600); }
-.btn-primary:active:not(:disabled) { background: var(--color-brand-700); }
+.btn-primary:active:not(:disabled) { background: var(--color-brand-800); }
 
 .btn-secondary {
   background: transparent;
-  color: var(--color-brand-500);
+  color: var(--color-text-brand, var(--color-brand-500));
   border-color: var(--color-brand-500);
 }
-.btn-secondary:hover:not(:disabled) { background: var(--color-brand-50); }
+.btn-secondary:hover:not(:disabled) { background: var(--color-brand-100); }
 .btn-secondary:active:not(:disabled) { background: var(--color-brand-100); }
 
 .btn-ghost {
   background: transparent;
-  color: var(--color-brand-500);
+  color: var(--color-text-brand, var(--color-brand-500));
   border-color: transparent;
 }
 .btn-ghost:hover:not(:disabled) { background: var(--color-brand-50); }
@@ -75,8 +79,20 @@
 }
 .btn-success:hover:not(:disabled) { background: var(--color-success-600); border-color: var(--color-success-600); }
 
+/* Reduced motion para botões */
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: background-color var(--duration-200), border-color var(--duration-200), color var(--duration-200); }
+}
+
+/* High contrast fallback para botões */
+@media (prefers-contrast: high) {
+  .btn-primary, .btn-secondary, .btn-destructive, .btn-success {
+    border-width: 3px;
+  }
+}
+
 /* ============================================================
-   2. FIELD WRAPPER — Label flutuante base
+   2. FIELD WRAPPER — Label estático acima do campo
    ============================================================ */
 .field-wrapper { position: relative; display: flex; flex-direction: column; gap: var(--space-1); }
 .field-label {
@@ -84,10 +100,8 @@
   color: var(--color-text-secondary);
   transition: color var(--duration-200) var(--easing-standard);
 }
-.field-wrapper:has(:focus) .field-label,
-.field-wrapper:has(:not([value=""]):not(:placeholder-shown)) .field-label {
-  color: var(--color-brand-500);
-}
+.field-wrapper:has(:focus) .field-label { color: var(--color-text-brand); }
+.field-wrapper + .field-wrapper { margin-top: var(--space-4); }
 
 /* ============================================================
    3. INPUT (Text/Number) — Com Label Flutuante
@@ -95,7 +109,7 @@
 .input-field {
   width: 100%;
   min-height: var(--touch-target-comfort);
-  padding: 14px var(--space-4) 8px;  /* espaço extra topo para label flutuante */
+  padding: 12px var(--space-4);
   font: var(--text-body);
   color: var(--color-text-primary);
   background: var(--color-bg-primary);
@@ -103,7 +117,7 @@
   border-radius: var(--radius-sm);
   transition: border-color var(--duration-200), box-shadow var(--duration-200);
 }
-.input-field::placeholder { color: transparent; }  /* label flutuante faz o trabalho */
+.input-field::placeholder { color: var(--color-text-tertiary); }
 
 .input-field:hover { border-color: var(--color-border-strong); }
 .input-field:focus {
@@ -114,30 +128,6 @@
 .input-field:invalid:not(:placeholder-shown) { border-color: var(--color-error-500); }
 .input-field:disabled { background: var(--color-bg-tertiary); opacity: 0.6; cursor: not-allowed; }
 
-/* Label flutuante para input */
-.field-wrapper:has(.input-field) { position: relative; }
-.field-wrapper .input-field + .field-label,
-.field-wrapper .field-label + .input-field {
-  position: absolute;
-  left: var(--space-4); top: 50%;
-  transform: translateY(-50%);
-  font: var(--text-body);
-  color: var(--color-text-tertiary);
-  pointer-events: none;
-  transition: all var(--duration-200) var(--easing-standard);
-  background: var(--color-bg-primary);
-  padding: 0 var(--space-1);
-}
-
-.input-field:focus + .field-label,
-.input-field:not(:placeholder-shown) + .field-label,
-.field-wrapper:has(.input-field:focus) .field-label,
-.field-wrapper:has(.input-field:not(:placeholder-shown)) .field-label {
-  top: 0; transform: translateY(-50%) scale(0.85);
-  font: var(--text-caption);
-  color: var(--color-brand-500);
-}
-
 /* ============================================================
    4. SELECT / DROPDOWN — Mobile-First
    ============================================================ */
@@ -145,7 +135,7 @@
   width: 100%;
   min-height: var(--touch-target-comfort);
   padding: 12px var(--space-4);
-  padding-right: 44px;  /* espaço para chevron */
+  padding-right: 44px;
   font: var(--text-body);
   color: var(--color-text-primary);
   background: var(--color-bg-primary);
@@ -168,10 +158,9 @@
 .select-field:invalid { border-color: var(--color-error-500); }
 .select-field:disabled { opacity: 0.5; cursor: not-allowed; }
 
-/* Label flutuante para select (usa field-wrapper padrão) */
-.field-wrapper:has(.select-field:focus) .field-label,
-.field-wrapper:has(.select-field:not([value=""])) .field-label {
-  color: var(--color-brand-500);
+/* Destaque do label quando o select está em foco */
+.field-wrapper:has(.select-field:focus) .field-label {
+  color: var(--color-text-brand);
 }
 
 /* ============================================================
@@ -180,23 +169,27 @@
 .number-stepper {
   display: inline-flex;
   align-items: center;
-  border: 2px solid var(--color-border-default);
+  background: var(--color-stepper-bg);
+  border: 2px solid var(--color-stepper-bg);
   border-radius: var(--radius-sm);
+  color: var(--color-stepper-text);
   overflow: hidden;
 }
-.number-stepper:focus-within { border-color: var(--color-brand-500); box-shadow: var(--focus-ring); }
+.number-stepper:focus-within { border-color: var(--color-stepper-text); box-shadow: var(--focus-ring); }
 
 .number-stepper button {
   width: 44px; height: 44px;
-  background: var(--color-bg-secondary);
+  background: transparent;
   border: none;
   font: var(--text-title-md);
-  color: var(--color-text-primary);
+  font-family: var(--font-family-base);
+  color: var(--color-stepper-text);
   display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
   transition: background-color var(--duration-200);
 }
-.number-stepper button:hover:not(:disabled) { background: var(--color-bg-tertiary); }
-.number-stepper button:focus-visible { outline: none; box-shadow: var(--focus-ring); background: var(--color-brand-100); }
+.number-stepper button:hover:not(:disabled) { background: var(--color-stepper-hover); }
+.number-stepper button:focus-visible { outline: none; background: var(--color-stepper-hover); box-shadow: inset 0 0 0 2px var(--color-stepper-text); }
 .number-stepper button:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .number-stepper input {
@@ -204,42 +197,57 @@
   border: none;
   text-align: center;
   font: var(--text-body-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-stepper-text);
   background: transparent;
+  caret-color: var(--color-stepper-text);
   -moz-appearance: textfield;
 }
 .number-stepper input::-webkit-outer-spin-button,
-.number-stepper input::-webkit-inner-spin-button {
-  -webkit-appearance: none; margin: 0;
-}
-.number-stepper input:focus { outline: none; }
+.number-stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.number-stepper input:focus-visible { outline: none; }
 
 /* ============================================================
-   6. CARD — Elevação & Interação
+   6. CARD — Elevação & Interação (Flat, baseada em design Mistral)
    ============================================================ */
 .card {
   border-radius: var(--radius-md);
   padding: var(--space-5);
+  min-width: 0;  /* evita que itens de grid estiquem tracks em telas estreitas */
 }
 .card-elevated {
   background: var(--color-bg-primary);
-  box-shadow: var(--shadow-2);
+  border: 1px solid var(--color-border-subtle);
+  box-shadow: var(--card-shadow);
 }
 .card-outlined {
   background: var(--color-bg-primary);
-  border: 2px solid var(--color-border-default);
+  border: 1px solid var(--color-border-default);
 }
 .card-filled {
   background: var(--color-bg-secondary);
 }
 .card-interactive {
   cursor: pointer;
-  transition: transform var(--duration-200), box-shadow var(--duration-200);
+  transition: transform var(--duration-200), border-color var(--duration-200), background-color var(--duration-200), box-shadow var(--duration-200);
 }
-.card-interactive:active { transform: scale(0.98); box-shadow: var(--shadow-1); }
-.card-interactive:focus-visible { box-shadow: var(--focus-ring); }
+.card-interactive:hover {
+  border-color: var(--color-border-strong);
+  background-color: var(--color-brand-50);
+  box-shadow: var(--card-shadow-hover);
+}
+.card-interactive:active {
+  transform: scale(0.98);
+  box-shadow: var(--card-shadow);
+}
+.card-interactive:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-color: var(--color-border-focus);
+}
 
 /* ============================================================
-   7. STEPPER / WIZARD — 3 Etapas
+   7. STEPPER / WIZARD — 3 Etapas (Flat, pill indicators)
    ============================================================ */
 .stepper {
   display: flex;
@@ -252,6 +260,7 @@
 }
 
 .stepper-step {
+  position: relative;
   flex: 1;
   min-width: 80px;
   display: flex;
@@ -267,7 +276,7 @@
   font: var(--text-label);
   font-weight: var(--font-weight-semibold);
   background: var(--color-bg-tertiary);
-  color: var(--color-text-tertiary);
+  color: var(--color-text-secondary);
   border: 2px solid var(--color-border-default);
   position: relative;
   z-index: 1;
@@ -285,19 +294,16 @@
 }
 
 .stepper-step.completed .stepper-indicator {
-  background: var(--color-brand-500);
+  background: var(--color-brand-700);
   color: var(--color-text-inverse);
-  border-color: var(--color-brand-500);
+  border-color: var(--color-brand-700);
 }
 .stepper-step.active .stepper-indicator {
-  background: var(--color-brand-500);
+  background: var(--color-brand-700);
   color: var(--color-text-inverse);
-  border-color: var(--color-brand-500);
-  box-shadow: var(--focus-ring);
+  border-color: var(--color-brand-700);
 }
-.stepper-step.completed:not(:last-child)::after {
-  background: var(--color-brand-500);
-}
+.stepper-step.completed:not(:last-child)::after { background: var(--color-brand-700); }
 
 .stepper-label {
   font: var(--text-caption);
@@ -310,12 +316,12 @@
 }
 .stepper-step.active .stepper-label,
 .stepper-step.completed .stepper-label {
-  color: var(--color-brand-500);
-  font-weight: var(--font-weight-medium);
+  color: var(--color-text-brand);
+  font-weight: var(--font-weight-bold);
 }
 
 /* ============================================================
-   8. BOTTOM SHEET / MODAL — Mobile Native Feel
+   8. BOTTOM SHEET / MODAL — Mobile Native Feel (Flat)
    ============================================================ */
 .sheet-backdrop {
   position: fixed; inset: 0;
@@ -331,7 +337,7 @@
   bottom: 0; left: 0; right: 0;
   background: var(--color-bg-primary);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  box-shadow: var(--shadow-5);
+  box-shadow: var(--shadow-4);
   padding: var(--space-5) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
   transform: translateY(100%);
   transition: transform var(--duration-400) var(--easing-emphasized);
@@ -349,40 +355,40 @@
 }
 
 /* ============================================================
-   9. TOAST / SNACKBAR — Feedback Não-Bloqueante
+   9. TOAST / SNACKBAR — Feedback Não-Bloqueante (Flat)
    ============================================================ */
 .toast-container {
   position: fixed;
-  bottom: 0; left: 0; right: 0;
-  padding: var(--space-4) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
-  display: flex; justify-content: center;
+  bottom: calc(88px + env(safe-area-inset-bottom)); left: 0; right: 0;
+  padding: var(--space-4);
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
   pointer-events: none;
   z-index: var(--z-toast);
 }
 
 .toast {
-  transform: translateX(-50%) translateY(100px);
+  transform: translateY(100px);
   min-width: 280px; max-width: 90vw;
   padding: var(--space-3) var(--space-5);
-  background: var(--color-text-primary);
-  color: var(--color-text-inverse);
+  background: var(--color-bg-inverse);
+  color: var(--color-bg-primary);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-4);
   display: flex; align-items: center; gap: var(--space-3);
   font: var(--text-body-sm);
   opacity: 0;
-  pointer-events: auto;
+  pointer-events: none;
   transition: all var(--duration-300) var(--easing-standard);
 }
 
-.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-.toast.success { background: var(--color-success-600); }
-.toast.error { background: var(--color-error-500); }
-.toast.warning { background: var(--color-warning-600); color: var(--color-text-primary); }
-.toast.info { background: var(--color-info-500); }
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { background: var(--color-success-600); color: var(--color-text-inverse); }
+.toast.error { background: var(--color-error-500); color: var(--color-text-inverse); }
+.toast.warning { background: var(--color-warning-500); color: #1A1612; }
+.toast.info { background: var(--color-info-500); color: var(--color-text-inverse); }
 
 /* ============================================================
-   10. TABLE (Responsiva) — Histórico/Cadastros
+   10. TABLE (Responsiva) — Histórico/Cadastros (Flat)
    ============================================================ */
 .data-table { width: 100%; border-collapse: collapse; font: var(--text-body-sm); }
 .data-table th, .data-table td {
@@ -397,9 +403,8 @@
   position: sticky; top: 0; z-index: 1;
 }
 .data-table tr:hover td { background: var(--color-bg-tertiary); }
-.data-table td[data-label]::before { display: none; }  /* esconde no desktop */
+.data-table td::before { display: none; }  /* esconde no desktop */
 
-/* Mobile card view */
 @media (max-width: 640px) {
   .data-table thead { display: none; }
   .data-table, .data-table tbody, .data-table tr, .data-table td {
@@ -411,18 +416,162 @@
     border-radius: var(--radius-md);
     margin-bottom: var(--space-3);
     padding: var(--space-4);
-    box-shadow: var(--shadow-1);
   }
   .data-table td {
     padding: var(--space-2) 0;
     border: none;
-    display: flex; justify-content: space-between; gap: var(--space-4);
+    display: flex; justify-content: space-between; align-items: center; gap: var(--space-4);
+    text-align: right;
   }
   .data-table td::before {
+    display: block;
     content: attr(data-label);
     font: var(--text-label);
     color: var(--color-text-secondary);
+    text-align: left;
+    flex-shrink: 0;
   }
+}
+
+/* ============================================================
+   10a. COMPONENTES ESPECÍFICOS DO APP
+   ============================================================ */
+.pricing-card-featured {
+  background: var(--color-brand-100);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+  border: 1px solid var(--color-border-default);
+}
+.pricing-card-featured p { overflow-wrap: normal; }
+.pricing-card-featured .grid-cols-3 .text-base {
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+.choice-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: 84px;
+  padding: var(--space-3);
+  background: var(--color-bg-primary);
+  border: 2px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  text-align: center;
+  overflow-wrap: normal;
+}
+#tipo-cards {
+  grid-template-columns: 1fr;
+}
+#tipo-cards .choice-card {
+  align-items: flex-start;
+  text-align: left;
+  min-height: 0;
+  padding: var(--space-3) var(--space-4);
+}
+#tamanho-cards .choice-card {
+  padding: var(--space-1);
+  min-height: 64px;
+}
+#tamanho-cards {
+  gap: var(--space-1);
+}
+#tamanho-cards .text-overline {
+  letter-spacing: 0;
+  font-size: 0.6875rem;
+}
+.choice-card.selected {
+  border-color: var(--color-brand-500);
+  background: var(--color-brand-50);
+  box-shadow: 0 0 0 2px var(--color-brand-200);
+}
+.choice-card:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-default);
+  background: var(--color-bg-primary);
+  color: var(--color-text-secondary);
+  font: var(--text-label);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--duration-200), color var(--duration-200), border-color var(--duration-200);
+}
+.filter-chip:hover { border-color: var(--color-brand-500); color: var(--color-text-brand); }
+.filter-chip.active {
+  background: var(--color-brand-700);
+  border-color: var(--color-brand-700);
+  color: var(--color-text-inverse);
+}
+.filter-chip:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+.sunset-stripe-band {
+  height: 6px;
+  background: var(--stripe-gradient);
+}
+
+/* ============================================================
+   10b. CARD HELPERS / LOADING / SHEET CONTENT
+   ============================================================ */
+.toast-icon { display: inline-flex; align-items: center; flex-shrink: 0; }
+.toast-message { flex: 1; }
+.card-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: var(--space-3); margin-bottom: var(--space-3);
+}
+.card-title { font: var(--text-title-sm); font-weight: var(--font-weight-bold); color: var(--color-text-primary); overflow-wrap: normal; hyphens: none; word-break: normal; white-space: normal; min-width: 0; }
+.card-subtitle { font: var(--text-body-sm); color: var(--color-text-secondary); overflow-wrap: normal; hyphens: none; word-break: normal; white-space: normal; min-width: 0; }
+.card-content { font: var(--text-body-sm); color: var(--color-text-secondary); overflow-wrap: normal; hyphens: none; word-break: normal; white-space: normal; min-width: 0; }
+#screen-cadastrar .card-header { justify-content: flex-start; align-items: flex-start; }
+.card-actions {
+  display: flex; gap: var(--space-3); justify-content: flex-end;
+  margin-top: var(--space-4);
+}
+.card-badge {
+  display: inline-flex; align-items: center;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-brand-100);
+  color: var(--color-text-brand, var(--color-brand-700));
+  font: var(--text-overline);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.sheet-content { font: var(--text-body); color: var(--color-text-primary); }
+.sheet-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--space-3); margin-bottom: var(--space-4);
+}
+.sheet-header h2 { margin: 0; }
+.cadastro-list { display: flex; flex-direction: column; gap: var(--space-3); }
+textarea.input-field { min-height: 88px; resize: vertical; }
+.grid .field-wrapper + .field-wrapper { margin-top: 0; }
+
+.loading-overlay {
+  position: fixed; inset: 0; z-index: var(--z-toast);
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(var(--color-text-primary-rgb), 0.3);
+  padding: var(--space-4);
+}
+.loading-card {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-4);
+  padding: var(--space-6); min-width: 200px; max-width: 90vw;
+}
+.spinner {
+  width: 32px; height: 32px;
+  border: 3px solid var(--color-brand-500);
+  border-top-color: transparent;
+  border-radius: var(--radius-full);
+  animation: spinner-rotate 0.8s linear infinite;
+}
+@keyframes spinner-rotate { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 2s; }
 }
 
 /* ============================================================
@@ -439,5 +588,12 @@
   .card-elevated, .card-outlined, .card-filled { box-shadow: none; border: 1px solid var(--color-border-default); break-inside: avoid; }
   .stepper { display: none; }
   .sheet, .sheet-backdrop, .toast-container { display: none !important; }
+  .app-footer { display: none !important; }
   @page { margin: 2cm; }
+
+/* ==== #acoes-rapidas container ==== */
+#acoes-rapidas {
+  background: var(--color-bg-tertiary);
+  padding: var(--space-4);
+}
 }

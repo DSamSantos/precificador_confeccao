@@ -1,5 +1,5 @@
 /* ============================================================
-   PRECIFICADOR DA DANIELLE — LAYOUT ("Axé")
+   PRECIFICADOR DA DANIELLE — LAYOUT ("Mistral AI")
    Grid, Flex, Container, Safe Area, Utilities
    ============================================================ */
 
@@ -8,11 +8,12 @@
    ============================================================ */
 .container {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 0 var(--space-4);
 }
 @media (min-width: 768px) { .container { padding: 0 var(--space-6); } }
+@media (min-width: 1280px) { .container { padding: 0 var(--space-8); } }
 
 /* ============================================================
    SAFE AREA — iOS/Android notches & home indicator
@@ -50,22 +51,22 @@
 .gap-5 { gap: var(--space-5); }
 .gap-6 { gap: var(--space-6); }
 .gap-8 { gap: var(--space-8); }
+.gap-10 { gap: var(--space-10); }
+.gap-12 { gap: var(--space-12); }
 
 /* ============================================================
    GRID UTILITIES
    ============================================================ */
 .grid { display: grid; }
-.grid-cols-1 { grid-template-columns: repeat(1, 1fr); }
-.grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
-.grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
-.grid-cols-4 { grid-template-columns: repeat(4, 1fr); }
-.gap-1 { gap: var(--space-1); }
-.gap-2 { gap: var(--space-2); }
-.gap-3 { gap: var(--space-3); }
-.gap-4 { gap: var(--space-4); }
-.gap-5 { gap: var(--space-5); }
-.gap-6 { gap: var(--space-6); }
+.grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+.grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
+@media (min-width: 430px) {
+  .md\:grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .md\:grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
+}
 @media (min-width: 430px) {
   .md\:grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
   .md\:grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
@@ -76,8 +77,24 @@
   .lg\:grid-cols-4 { grid-template-columns: repeat(4, 1fr); }
 }
 
+/* Mobile-first grid collapse: < 430px */
+@media (max-width: 429px) {
+  .sm\:grid-cols-1 { grid-template-columns: repeat(1, 1fr); }
+  .sm\:grid-cols-2 { grid-template-columns: repeat(1, 1fr); }
+  .sm\:grid-cols-3 { grid-template-columns: repeat(1, 1fr); }
+  .sm\:grid-cols-4 { grid-template-columns: repeat(1, 1fr); }
+  .sm\:grid-cols-5 { grid-template-columns: repeat(1, 1fr); }
+}
+
+/* Fluid typography: clamp() for mobile breakpoints */
+@media (max-width: 429px) {
+  .text-title-lg { font: clamp(1.5rem, 5vw, 2rem) var(--font-family-display); line-height: var(--line-height-snug); }
+  .text-title-md { font: clamp(1.25rem, 4vw, 1.5rem) var(--font-family-display); line-height: var(--line-height-snug); }
+  .text-title-sm { font: clamp(1rem, 3vw, 1.25rem) var(--font-family-base); line-height: var(--font-line-height-base); }
+}
+
 /* ============================================================
-   SPACING UTILITIES — Margin & Padding
+   SPACING UTILITIES — Margin & Padding (Nova escala 4px base)
    ============================================================ */
 /* Margin */
 .m-0 { margin: var(--space-0); }
@@ -87,6 +104,11 @@
 .m-4 { margin: var(--space-4); }
 .m-5 { margin: var(--space-5); }
 .m-6 { margin: var(--space-6); }
+.m-7 { margin: var(--space-7); }
+.m-8 { margin: var(--space-8); }
+.m-10 { margin: var(--space-10); }
+.m-12 { margin: var(--space-12); }
+.m-16 { margin: var(--space-16); }
 .m-auto { margin: auto; }
 .mx-auto { margin-left: auto; margin-right: auto; }
 .my-auto { margin-top: auto; margin-bottom: auto; }
@@ -96,20 +118,34 @@
 .mt-4 { margin-top: var(--space-4); }
 .mt-5 { margin-top: var(--space-5); }
 .mt-6 { margin-top: var(--space-6); }
+.mt-7 { margin-top: var(--space-7); }
+.mt-8 { margin-top: var(--space-8); }
+.mt-10 { margin-top: var(--space-10); }
+.mt-12 { margin-top: var(--space-12); }
+.mt-16 { margin-top: var(--space-16); }
 .mb-1 { margin-bottom: var(--space-1); }
 .mb-2 { margin-bottom: var(--space-2); }
 .mb-3 { margin-bottom: var(--space-3); }
 .mb-4 { margin-bottom: var(--space-4); }
 .mb-5 { margin-bottom: var(--space-5); }
 .mb-6 { margin-bottom: var(--space-6); }
+.mb-7 { margin-bottom: var(--space-7); }
+.mb-8 { margin-bottom: var(--space-8); }
+.mb-10 { margin-bottom: var(--space-10); }
+.mb-12 { margin-bottom: var(--space-12); }
+.mb-16 { margin-bottom: var(--space-16); }
 .ml-1 { margin-left: var(--space-1); }
 .ml-2 { margin-left: var(--space-2); }
 .ml-3 { margin-left: var(--space-3); }
 .ml-4 { margin-left: var(--space-4); }
+.ml-5 { margin-left: var(--space-5); }
+.ml-6 { margin-left: var(--space-6); }
 .mr-1 { margin-right: var(--space-1); }
 .mr-2 { margin-right: var(--space-2); }
 .mr-3 { margin-right: var(--space-3); }
 .mr-4 { margin-right: var(--space-4); }
+.mr-5 { margin-right: var(--space-5); }
+.mr-6 { margin-right: var(--space-6); }
 
 /* Padding */
 .p-0 { padding: var(--space-0); }
@@ -119,42 +155,65 @@
 .p-4 { padding: var(--space-4); }
 .p-5 { padding: var(--space-5); }
 .p-6 { padding: var(--space-6); }
+.p-7 { padding: var(--space-7); }
+.p-8 { padding: var(--space-8); }
+.p-10 { padding: var(--space-10); }
+.p-12 { padding: var(--space-12); }
+.p-16 { padding: var(--space-16); }
 .px-1 { padding-left: var(--space-1); padding-right: var(--space-1); }
 .px-2 { padding-left: var(--space-2); padding-right: var(--space-2); }
 .px-3 { padding-left: var(--space-3); padding-right: var(--space-3); }
 .px-4 { padding-left: var(--space-4); padding-right: var(--space-4); }
 .px-5 { padding-left: var(--space-5); padding-right: var(--space-5); }
 .px-6 { padding-left: var(--space-6); padding-right: var(--space-6); }
+.px-7 { padding-left: var(--space-7); padding-right: var(--space-7); }
+.px-8 { padding-left: var(--space-8); padding-right: var(--space-8); }
 .py-1 { padding-top: var(--space-1); padding-bottom: var(--space-1); }
 .py-2 { padding-top: var(--space-2); padding-bottom: var(--space-2); }
 .py-3 { padding-top: var(--space-3); padding-bottom: var(--space-3); }
 .py-4 { padding-top: var(--space-4); padding-bottom: var(--space-4); }
 .py-5 { padding-top: var(--space-5); padding-bottom: var(--space-5); }
 .py-6 { padding-top: var(--space-6); padding-bottom: var(--space-6); }
+.py-7 { padding-top: var(--space-7); padding-bottom: var(--space-7); }
+.py-8 { padding-top: var(--space-8); padding-bottom: var(--space-8); }
 .pt-1 { padding-top: var(--space-1); }
 .pt-2 { padding-top: var(--space-2); }
 .pt-3 { padding-top: var(--space-3); }
 .pt-4 { padding-top: var(--space-4); }
 .pt-5 { padding-top: var(--space-5); }
 .pt-6 { padding-top: var(--space-6); }
+.pt-7 { padding-top: var(--space-7); }
+.pt-8 { padding-top: var(--space-8); }
+.pt-10 { padding-top: var(--space-10); }
+.pt-12 { padding-top: var(--space-12); }
 .pb-1 { padding-bottom: var(--space-1); }
 .pb-2 { padding-bottom: var(--space-2); }
 .pb-3 { padding-bottom: var(--space-3); }
 .pb-4 { padding-bottom: var(--space-4); }
 .pb-5 { padding-bottom: var(--space-5); }
 .pb-6 { padding-bottom: var(--space-6); }
+.pb-7 { padding-bottom: var(--space-7); }
+.pb-8 { padding-bottom: var(--space-8); }
+.pb-10 { padding-bottom: var(--space-10); }
+.pb-12 { padding-bottom: var(--space-12); }
 .pl-1 { padding-left: var(--space-1); }
 .pl-2 { padding-left: var(--space-2); }
 .pl-3 { padding-left: var(--space-3); }
 .pl-4 { padding-left: var(--space-4); }
+.pl-5 { padding-left: var(--space-5); }
+.pl-6 { padding-left: var(--space-6); }
 .pr-1 { padding-right: var(--space-1); }
 .pr-2 { padding-right: var(--space-2); }
 .pr-3 { padding-right: var(--space-3); }
 .pr-4 { padding-right: var(--space-4); }
+.pr-5 { padding-right: var(--space-5); }
+.pr-6 { padding-right: var(--space-6); }
 
 /* ============================================================
    TEXT UTILITIES
    ============================================================ */
+[hidden] { display: none !important; }
+
 .text-center { text-align: center; }
 .text-left { text-align: left; }
 .text-right { text-align: right; }
@@ -162,11 +221,12 @@
 .text-secondary { color: var(--color-text-secondary); }
 .text-tertiary { color: var(--color-text-tertiary); }
 .text-inverse { color: var(--color-text-inverse); }
-.text-brand { color: var(--color-brand-500); }
+.text-brand { color: var(--color-text-brand, var(--color-brand-500)); }
 .text-success { color: var(--color-success-500); }
 .text-warning { color: var(--color-warning-500); }
 .text-error { color: var(--color-error-500); }
 .text-info { color: var(--color-info-500); }
+.text-link { color: var(--color-text-link); }
 
 .font-display { font-family: var(--font-family-display); }
 .font-base { font-family: var(--font-family-base); }
@@ -186,10 +246,99 @@
 .text-body-sm { font: var(--text-body-sm); }
 .text-label { font: var(--text-label); }
 .text-caption { font: var(--text-caption); }
-.text-overline { font: var(--text-overline); }
+.text-overline { font: var(--text-overline); letter-spacing: var(--letter-spacing-wide); }
 
 .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.break-words { overflow-wrap: break-word; word-break: break-word; }
+
+/* --- Sílaba segura: proíbem quebra no meio da palavra ---
+    Use estes classes nos títulos dos cards para evitar quebras indesejadas.
+    NUNCA use break-all ou overflow-wrap: anywhere em títulos. --- */
+.syllable-safe {
+  hyphens: none;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+/* --- Fluid typography for card titles (tamanhos definidos em tokens: --card-title-font-size / --card-subtitle-font-size) ---
+    Títulos em serif (display) para identidade cultural; subtítulo/conteúdo em sans para legibilidade. --- */
+@media (max-width: 389px) {
+  .card-title { font-size: var(--card-title-font-size); line-height: var(--card-title-line-height); letter-spacing: var(--card-title-letter-spacing); font-family: var(--font-family-display); }
+  .card-subtitle { font-size: var(--card-subtitle-font-size); line-height: var(--card-subtitle-line-height); font-family: var(--font-family-base); }
+  .card-content { font-size: var(--card-content-font-size); font-family: var(--font-family-base); overflow-wrap: normal; }
+}
+@media (min-width: 390px) and (max-width: 639px) {
+  .card-title { font-size: var(--card-title-font-size); line-height: var(--card-title-line-height); letter-spacing: var(--card-title-letter-spacing); font-family: var(--font-family-display); }
+  .card-subtitle { font-size: var(--card-subtitle-font-size); line-height: var(--card-subtitle-line-height); font-family: var(--font-family-base); }
+  .card-content { font-size: var(--card-content-font-size); font-family: var(--font-family-base); overflow-wrap: normal; }
+}
+@media (min-width: 640px) {
+  .card-title { font-size: var(--card-title-font-size); line-height: var(--card-title-line-height); letter-spacing: var(--card-title-letter-spacing); font-family: var(--font-family-display); }
+  .card-subtitle { font-size: var(--card-subtitle-font-size); line-height: var(--card-subtitle-line-height); font-family: var(--font-family-base); }
+  .card-content { font-size: var(--card-content-font-size); font-family: var(--font-family-base); overflow-wrap: normal; }
+}
+
+/* --- Layout responsivo dos cards da tela inicial --- */
+@media (max-width: 389px) {
+  .grid-home-1col { grid-template-columns: 1fr; }
+  .grid-home-1col > * { margin-bottom: var(--space-4); }
+}
+@media (min-width: 390px) and (max-width: 639px) {
+  .grid-home-2col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-home-2col > * { padding: var(--space-4); gap: var(--space-3); }
+}
+@media (min-width: 640px) {
+  .grid-home-2x2 { grid-template-columns: repeat(2, 1fr); gap: var(--space-4); }
+  .grid-home-2x2 > * { padding: var(--space-5); }
+}
+
+/* --- Telas estreitas (360–479px): grid da home sem estouro + empilhamento vertical dos cards --- */
+@media (max-width: 479px) {
+  /* Grid 2×2 da home: colunas com minmax(0, 1fr) e gap reduzido */
+  #acoes-rapidas.grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3); /* 12px em vez de 20px */
+  }
+  #acoes-rapidas > .card {
+    padding: var(--space-4); /* padding lateral menor em telas estreitas */
+  }
+
+  /* Empilhamento vertical do ícone + texto nos cards da home */
+  .card-header-compact {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+  .card-header-compact .text-title-md {
+    flex-shrink: 0;
+  }
+
+  /* Bloqueio rígido de quebra no meio da palavra nos títulos dos cards */
+  .card-title {
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    hyphens: none !important;
+    white-space: normal !important;
+    min-width: 0;
+  }
+  .card-subtitle,
+  .card-content {
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    hyphens: none !important;
+    white-space: normal !important;
+    min-width: 0;
+  }
+}
+
+/* --- KPI / datas do Resumo Rápido: escala fluida + proteção contra estouro horizontal --- */
+.kpi-date {
+  font-size: clamp(0.95rem, 4.2vw, 1.35rem);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
 
 /* ============================================================
    BACKGROUND UTILITIES
@@ -197,10 +346,10 @@
 .bg-primary { background: var(--color-bg-primary); }
 .bg-secondary { background: var(--color-bg-secondary); }
 .bg-tertiary { background: var(--color-bg-tertiary); }
-.bg-inverse { background: var(--color-bg-inverse); color: var(--color-text-inverse); }
-.bg-brand { background: var(--color-brand-500); color: var(--color-text-inverse); }
+.bg-inverse { background: var(--color-bg-inverse); color: var(--color-bg-primary); }
+.bg-brand { background: var(--color-brand-700); color: var(--color-text-inverse); }
 .bg-brand-light { background: var(--color-brand-50); }
-.bg-success { background: var(--color-success-500); color: var(--color-text-inverse); }
+.bg-success { background: var(--color-success-700); color: var(--color-text-inverse); }
 .bg-success-light { background: var(--color-success-50); }
 .bg-warning { background: var(--color-warning-500); color: var(--color-text-primary); }
 .bg-warning-light { background: var(--color-warning-50); }
@@ -208,6 +357,8 @@
 .bg-error-light { background: var(--color-error-50); }
 .bg-info { background: var(--color-info-500); color: var(--color-text-inverse); }
 .bg-info-light { background: var(--color-info-50); }
+.bg-cream { background: var(--color-brand-100); }  /* warm cream surface */
+.bg-sunset { background: var(--stripe-gradient); }  /* sunset stripe gradient */
 
 /* ============================================================
    BORDER UTILITIES
@@ -235,7 +386,7 @@
 .shadow-2 { box-shadow: var(--shadow-2); }
 .shadow-3 { box-shadow: var(--shadow-3); }
 .shadow-4 { box-shadow: var(--shadow-4); }
-.shadow-5 { box-shadow: var(--shadow-5); }
+.shadow-atmos { box-shadow: var(--shadow-atmos); }
 
 /* ============================================================
    TRANSITION UTILITIES
@@ -309,12 +460,53 @@
   position: fixed;
   bottom: 0; left: 0; right: 0;
   background: var(--color-bg-primary);
-  border-top: 1px solid var(--color-border-subtle);
-  padding: var(--space-3) var(--space-4);
-  padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+  padding: calc(var(--space-2) + 5px) var(--space-2);
+  padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
   display: flex;
   justify-content: space-around;
   z-index: var(--z-sticky);
+}
+.app-footer::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 5px;
+  background: var(--stripe-gradient);
+}
+.app-footer .container { padding: 0; }
+.app-footer nav {
+  gap: var(--space-1);
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.app-footer .btn {
+  flex-direction: column;
+  gap: 2px;
+  height: auto;
+  min-height: 48px;
+  padding: var(--space-1) var(--space-1);
+  font: var(--text-caption);
+  white-space: normal;
+  line-height: 1.1;
+}
+.app-footer .btn svg { margin: 0 !important; }
+.app-footer .btn:focus-visible { box-shadow: var(--focus-ring); }
+
+/* ============================================================
+   SUNSET STRIPE BAND — Assinatura visual Mistral
+   ============================================================ */
+.sunset-stripe {
+  width: 100%;
+  height: var(--stripe-height);
+  background: var(--stripe-gradient);
+  border-radius: 0;
+  flex-shrink: 0;
+}
+
+.sunset-stripe-compact {
+  height: 24px;
+  background: var(--stripe-gradient);
 }
 
 /* ============================================================
@@ -322,6 +514,12 @@
    ============================================================ */
 .screen {
   display: none;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-4);
+  /* Espaço para o footer fixo não cobrir ações no fim da tela */
+  padding-bottom: calc(120px + env(safe-area-inset-bottom));
   animation: slide-in var(--duration-300) var(--easing-emphasized) forwards;
 }
 .screen.active { display: block; }
@@ -364,9 +562,43 @@
 }
 
 /* ============================================================
+   UTILITÁRIOS COMPLEMENTARES (usados nos templates)
+   ============================================================ */
+.grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.w-8 { width: 2rem; }
+.w-10 { width: 2.5rem; }
+.w-12 { width: 3rem; }
+.w-48 { width: 12rem; }
+.h-8 { height: 2rem; }
+.h-10 { height: 2.5rem; }
+.h-12 { height: 3rem; }
+.min-w-0 { min-width: 0; }
+.flex-shrink-0 { flex-shrink: 0; }
+.object-cover { object-fit: cover; }
+.top-0 { top: 0; }
+.left-4 { left: var(--space-4); }
+.right-4 { right: var(--space-4); }
+.bottom-20 { bottom: 5rem; }
+.text-base { font-size: var(--font-size-400); line-height: var(--font-line-height-base); }
+.text-xl { font-size: var(--font-size-600); line-height: var(--line-height-snug); }
+.text-2xl { font-size: var(--font-size-700); line-height: var(--line-height-snug); }
+.icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.scroll-snap-x { scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+.scroll-snap-center { scroll-snap-align: center; }
+
+/* ============================================================
    RESPONSIVE HELPERS
    ============================================================ */
 @media (max-width: 374px) { .sm\:hidden { display: none; } .sm\:block { display: block; } }
 @media (min-width: 375px) and (max-width: 429px) { .md\:hidden { display: none; } .md\:block { display: block; } }
 @media (min-width: 430px) and (max-width: 767px) { .lg\:hidden { display: none; } .lg\:block { display: block; } }
 @media (min-width: 768px) { .xl\:hidden { display: none; } .xl\:block { display: block; } }
+
+/* ============================================================
+   PRINT ADJUSTMENTS
+   ============================================================ */
+@media print {
+  .sunset-stripe { display: none !important; }
+  .app-footer { display: none !important; }
+  .app-header { position: static; }
+}

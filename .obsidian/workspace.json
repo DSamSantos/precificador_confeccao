@@ -4,21 +4,21 @@
     "type": "split",
     "children": [
       {
-        "id": "fb7e628d89c9070f",
+        "id": "1b2f215e87e5d115",
         "type": "tabs",
         "children": [
           {
-            "id": "f4a0061ceea003b7",
+            "id": "315e5cc0d98d32dc",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "AGENTS.md",
+                "file": "Novo Design System.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "AGENTS"
+              "title": "Novo Design System"
             }
           }
         ]
@@ -188,22 +188,32 @@
       "bases:Criar nova base": false
     }
   },
-  "active": "f4a0061ceea003b7",
+  "active": "315e5cc0d98d32dc",
   "lastOpenFiles": [
-    "BB1D3D00",
-    "~$Precificador_fallback.xlsx",
-    "Precificador.xlsx~RF494f894.TMP",
-    "Precificador.xlsx~RF494f3f0.TMP",
-    "Precificador.xlsx~RF494ed49.TMP",
-    "Precificador.xlsx~RF494e8a6.TMP",
-    "Precificador.xlsx~RF494dada.TMP",
-    "Precificador.xlsx",
-    "Precificador.xlsx~RF48c515e.TMP",
-    "Precificador.xlsx~RF48c40f3.TMP",
-    "Precificador.xlsx~RF48c3c40.TMP",
+    "precificador-pwa/scripts/components.js.tmp.2880.dd036bc45ac8",
+    "precificador-pwa/index.html.tmp.2880.9bc5babd4c57",
+    "precificador-pwa/index.html.tmp.2880.a574f2b5c30b",
+    "precificador-pwa/index.html.tmp.2880.83cb784ce310",
+    "precificador-pwa/index.html.tmp.2880.7e631e6ccc4e",
+    "precificador-pwa/index.html.tmp.2880.07f938c7c406",
+    "precificador-pwa/index.html.tmp.2880.924042f243fa",
+    "precificador-pwa/index.html.tmp.2880.20f903ac7bb4",
+    "precificador-pwa/index.html.tmp.2880.36e787abf3d4",
+    "precificador-pwa/index.html.tmp.2880.68f23ce8d0c0",
+    "precificador-pwa/index.html.tmp.2880.9f1d874c1cfc",
+    "docs/DESIGN_SYSTEM.md",
+    "docs/COLOR_SCHEMES.md",
+    "Novo Design System.md",
+    "Sem título 1.md",
+    "precificador-pwa/logo.jpg",
+    "docs/Inspiração extra - tokens.md",
+    "docs/Logo.jpg",
+    "Captura de tela 2026-12-17 - 02.16.04-fullpage 1.png",
+    "Captura de tela 2026-12-17 - 02.16.04-fullpage.png",
+    "precificador-pwa/icons/README.md",
+    "AGENTS.md",
     "chave openrouter.md",
     "docs/PLANO_DE_MELHORIA.md",
-    "AGENTS.md",
     "implementation_plan.md",
     "docs/Contexto geral.md"
   ]

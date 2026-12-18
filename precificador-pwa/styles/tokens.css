@@ -1,13 +1,14 @@
 /* ============================================================
-   PRECIFICADOR DA DANIELLE — DESIGN TOKENS ("Axé")
+   PRECIFICADOR DA DANIELLE — DESIGN TOKENS ("Mistral AI")
    CSS Custom Properties — Single Source of Truth
+   Novo Design System baseado em visual da Mistral AI
+   ============================================================ */
+
+/* ============================================================
+   CORES — Paleta Mistral (sunset gradient, cream, ink)
    ============================================================ */
 
 :root {
-  /* ============================================================
-     CORES — Semânticas + Escalas 50–900 (Polaris/Material 3)
-     ============================================================ */
-
   /* --- Base neutras (Light Mode) --- */
   --color-bg-primary: #FAF6F0;           /* creme-papel: fundo principal */
   --color-bg-secondary: #F0E8DD;         /* card/container */
@@ -16,75 +17,86 @@
 
   --color-text-primary: #1A1612;         /* texto principal */
   --color-text-secondary: #5C4E3D;       /* labels, helper text */
-  --color-text-tertiary: #9D8A74;        /* placeholder, disabled */
+  --color-text-tertiary: #746357;        /* placeholder, disabled (AA em fundo claro) */
   --color-text-inverse: #FAF6F0;         /* texto sobre fundo escuro */
-  --color-text-link: #C45A2A;            /* links */
+  --color-text-link: #B83503;            /* links / primary CTA (AA em fundo claro) */
+  --color-text-brand: #B83503;           /* texto com cor da marca em fundo claro (AA) */
 
-  /* --- Brand / Primária (Terracota — terra, barro, tecido) --- */
-  --color-brand-50: #FDF3F0;
-  --color-brand-100: #F9E0DB;
-  --color-brand-200: #F0B8A8;
-  --color-brand-300: #E48C75;
-  --color-brand-400: #D66648;
-  --color-brand-500: #C45A2A;            /* PRIMARY — botões, CTAs, destaques */
-  --color-brand-600: #A84A22;            /* hover */
-  --color-brand-700: #8C3D1E;            /* pressed/active */
-  --color-brand-800: #6F3018;
-  --color-brand-900: #552411;
+  /* --- Brand Primary: Laranja saturado (CTA dominante) --- */
+  --color-brand-50: #FFFDF5;
+  --color-brand-100: #FFF8F0;
+  --color-brand-200: #FFF0E5;
+  --color-brand-300: #FFE0D6;
+  --color-brand-400: #FFD06A;
+  --color-brand-500: #FA520F;            /* PRIMARY — botões CTAs */
+  --color-brand-600: #CC3A05;            /* hover */
+  --color-brand-700: #B83503;            /* pressed/active */
+  --color-brand-800: #992B02;
+  --color-brand-900: #852601;
 
-  /* --- Success (Verde-folha — Oxóssi, natureza, crescimento) --- */
+  /* --- Success (Verde para indicações positivas) --- */
   --color-success-50: #EBF5ED;
   --color-success-100: #D1E8D8;
-  --color-success-500: #2A6B4F;          /* PRIMARY SUCCESS */
+  --color-success-500: #2A6B4F;          /* secundário positivo */
   --color-success-600: #1F543D;
   --color-success-700: #184230;
 
-  /* --- Warning / Acento (Ocre-dourado — Oxum, riqueza, fio de ouro) --- */
+  /* --- Warning / Atenção --- */
   --color-warning-50: #FDF8EB;
   --color-warning-100: #FAEDD1;
-  --color-warning-500: #D4A537;          /* PRIMARY WARNING */
-  --color-warning-600: #B8902E;
-  --color-warning-700: #9A7626;
+  --color-warning-500: #B8902E;          /* acento óure mais escuro para contraste 3:1 no light */
+  --color-warning-600: #9A7626;
+  --color-warning-700: #7D5E1F;
 
-  /* --- Error (Vermelho-terroso — alerta, não neon) --- */
+  /* --- Error --- */
   --color-error-50: #FDF0EF;
   --color-error-100: #F9D9D6;
-  --color-error-500: #B83B3B;            /* PRIMARY ERROR */
+  --color-error-500: #B83B3B;            /* secundário de erro */
   --color-error-600: #9B2F2F;
   --color-error-700: #7D2626;
 
-  /* --- Info (Azul-índigo — Iemanjá, profundidade, proteção) --- */
+  /* --- Info --- */
   --color-info-50: #EEF0F7;
   --color-info-100: #D5DCEF;
-  --color-info-500: #3B4A7A;             /* PRIMARY INFO */
+  --color-info-500: #3B4A7A;             /* secundário informativo */
   --color-info-600: #303D66;
   --color-info-700: #263052;
 
-  /* --- Bordas --- */
-  --color-border-subtle: #E8DFD4;
-  --color-border-default: #DCCFC0;
-  --color-border-strong: #C4B5A0;
-  --color-border-focus: #C45A2A;         /* ring de foco */
+  /* --- Semânticos adicionais --- */
+  --color-calculated: var(--color-brand-500);       /* valores calculados pelo sistema */
+  --color-calculated-bg: var(--color-brand-50);     /* fundo para valores calculados */
+  --color-user-input: var(--color-text-primary);    /* campos editáveis pelo usuário */
+  --color-user-input-bg: var(--color-bg-primary);   /* fundo para inputs */
+  --color-semantic-success: var(--color-success-500); /* ações confirmadas, salvo */
+  --color-semantic-warning: var(--color-warning-500); /* atenção, opcional, pendente */
+  --color-semantic-info: var(--color-info-500);     /* informativo, ajuda */
 
-  /* ============================================================
-     RGB VARIABLES — Para shadows/focus dinâmicos
-     ============================================================ */
+  /* --- RGB VARIABLES — Para shadows/focus dinâmicos --- */
   --color-text-primary-rgb: 26, 22, 18;
-  --color-brand-500-rgb: 196, 90, 42;
-  --color-brand-300-rgb: 228, 140, 117;
+  --color-brand-500-rgb: 250, 82, 15;
+  --color-brand-300-rgb: 255, 224, 214;
   --color-success-500-rgb: 42, 107, 79;
   --color-error-500-rgb: 184, 59, 59;
-  --color-warning-500-rgb: 212, 165, 55;
+  --color-warning-500-rgb: 184, 144, 46;
   --color-info-500-rgb: 59, 74, 122;
 
-  /* ============================================================
-     TIPOGRAFIA — Display Cultural + System UI
-     ============================================================ */
+  /* --- BORDAS — Hairlines quentes (light mode) --- */
+  --color-border-subtle: #ECE3D7;
+  --color-border-default: #DCCEC6;
+  --color-border-strong: #C2AEA3;
+  --color-border-focus: var(--color-brand-500);
+
+  /* --- NUMBER STEPPER — fundo escuro, valor claro (AA em light/dark) --- */
+  --color-stepper-bg: var(--color-brand-700);
+  --color-stepper-text: var(--color-text-inverse);
+  --color-stepper-hover: rgba(255, 255, 255, 0.16);
+
+  /* --- TIPOGRAFIA — PP Editorial Old (fallback Lora) + Inter + JetBrains Mono --- */
 
   /* Font families */
-  --font-family-display: 'Merriweather', 'Lora', Georgia, serif;     /* Títulos: serif humanista, acolhedora, ancestral */
-  --font-family-base: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;  /* UI: legível, nativa */
-  --font-family-mono: 'Cascadia Code', 'Segoe UI Mono', 'Consolas', monospace;
+  --font-family-display: 'PP Editorial Old', 'Lora', Georgia, 'Times New Roman', serif;     /* Títulos: display editorial */
+  --font-family-base: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;  /* UI: legível, nativa */
+  --font-family-mono: 'JetBrains Mono', 'Cascadia Code', 'Segoe UI Mono', 'Consolas', monospace;
 
   /* Type scale (rem-based, mobile-first) */
   --font-size-100: 0.75rem;    /* 12px — caption, overline */
@@ -115,20 +127,82 @@
   --letter-spacing-wide: 0.02em;
 
   /* Text styles (compostos) — Display usa serif, UI usa sans */
-  --text-display: var(--font-size-900) / var(--line-height-tight) var(--font-weight-bold) var(--font-family-display);
-  --text-title-lg: var(--font-size-800) / var(--line-height-snug) var(--font-weight-semibold) var(--font-family-display);
-  --text-title-md: var(--font-size-700) / var(--line-height-snug) var(--font-weight-semibold) var(--font-family-display);
-  --text-title-sm: var(--font-size-600) / var(--line-height-snug) var(--font-weight-medium) var(--font-family-display);
+  --text-display: var(--font-weight-bold) var(--font-size-900) / var(--line-height-tight) var(--font-family-display);
+  --text-title-lg: var(--font-weight-bold) var(--font-size-800) / var(--line-height-snug) var(--font-family-display);
+  --text-title-md: var(--font-weight-bold) var(--font-size-700) / var(--line-height-snug) var(--font-family-display);
+  --text-title-sm: var(--font-weight-bold) var(--font-size-600) / var(--line-height-snug) var(--font-family-display);
   --text-body-lg: var(--font-size-500) / var(--font-line-height-base) var(--font-family-base);
   --text-body: var(--font-size-400) / var(--font-line-height-base) var(--font-family-base);
   --text-body-sm: var(--font-size-300) / var(--font-line-height-base) var(--font-family-base);
-  --text-label: var(--font-size-300) / var(--line-height-snug) var(--font-weight-medium) var(--font-family-base);
+  --text-label: var(--font-weight-medium) var(--font-size-300) / var(--line-height-snug) var(--font-family-base);
   --text-caption: var(--font-size-200) / var(--line-height-snug) var(--font-family-base);
-  --text-overline: var(--font-size-100) / var(--line-height-snug) var(--font-weight-semibold) var(--letter-spacing-wide) var(--font-family-base);
+  --text-overline: var(--font-weight-semibold) var(--font-size-100) / var(--line-height-snug) var(--font-family-base);
 
-  /* ============================================================
-     ESPAÇAMENTO — Base 4px (8pt grid), mobile-first
-     ============================================================ */
+  /* --- CARDS — Tipografia e elevação (.card / .card-elevated / .card-interactive) --- */
+  --card-title-font-size: clamp(1rem, 4vw, 1.25rem);
+  --card-title-line-height: var(--line-height-snug);
+  --card-title-letter-spacing: 0.02em;
+  --card-subtitle-font-size: clamp(0.75rem, 2.5vw, 0.95rem);
+  --card-subtitle-line-height: var(--font-line-height-base);
+  --card-content-font-size: var(--font-size-300);
+  --card-shadow: var(--shadow-1);
+  --card-shadow-hover: var(--shadow-2);
+
+  /* --- RAIO DE BORDA --- */
+  --radius-none: 0;
+  --radius-xs: 4px;       /* badges, tags */
+  --radius-sm: 8px;       /* inputs, buttons, selects */
+  --radius-md: 12px;      /* cards, modals, sheets */
+  --radius-lg: 16px;      /* hero cards, bottom sheets */
+  --radius-xl: 24px;      /* FAB, prominent */
+  --radius-full: 9999px;  /* pills, avatar, chips — rounded.full */
+
+  /* --- SOMBRAS — Elevação (4 níveis Mistral) --- */
+  --shadow-0: none;
+  --shadow-1: 0 1px 2px rgba(var(--color-text-primary-rgb), 0.05), 0 1px 1px rgba(var(--color-text-primary-rgb), 0.03);
+  --shadow-2: 0 2px 4px rgba(var(--color-text-primary-rgb), 0.07), 0 1px 2px rgba(var(--color-text-primary-rgb), 0.05);
+  --shadow-3: 0 4px 8px rgba(var(--color-text-primary-rgb), 0.08), 0 2px 4px rgba(var(--color-text-primary-rgb), 0.06);
+  --shadow-4: 0 8px 16px rgba(var(--color-text-primary-rgb), 0.10), 0 4px 8px rgba(var(--color-text-primary-rgb), 0.07);
+  /* Shadow para objetos com atmosfera (mockup/modal level) */
+  --shadow-atmos: 0 12px 24px -4px rgba(0,0,0,0.08);
+
+  /* Focus ring — visível sobre creme-papel (WCAG 2.4.7) */
+  --focus-ring: 0 0 0 3px rgba(var(--color-brand-500-rgb), 0.5);
+  --focus-ring-inset: inset 0 0 0 2px var(--color-brand-500);
+
+  /* --- TRANSIÇÕES --- */
+  --duration-100: 50ms;    /* instant feedback */
+  --duration-200: 150ms;   /* hover, tap */
+  --duration-300: 250ms;   /* slide, fade */
+  --duration-400: 350ms;   /* modal, sheet */
+  --duration-500: 500ms;   /* complex orchestrated */
+
+  --easing-standard: cubic-bezier(0.2, 0, 0.38, 0.9);    /* Material standard */
+  --easing-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);  /* slide enter */
+  --easing-decelerated: cubic-bezier(0.3, 0, 0, 1);      /* slide exit */
+
+  /* --- Z-INDEX --- */
+  --z-base: 0;
+  --z-dropdown: 1000;
+  --z-sticky: 1100;
+  --z-modal-backdrop: 1200;
+  --z-modal: 1300;
+  --z-toast: 1400;
+  --z-tooltip: 1500;
+
+  /* --- TOQUE / ACESSIBILIDADE --- */
+  --touch-target-min: 44px;      /* WCAG AA mínimo */
+  --touch-target-comfort: 48px;  /* recomendado */
+  --touch-target-large: 56px;    /* FAB, primary actions */
+
+  /* --- BREAKPOINTS (mobile-first) --- */
+  --bp-sm: 320px;    /* small phones */
+  --bp-md: 375px;    /* standard phones (iPhone SE+) */
+  --bp-lg: 430px;    /* large phones */
+  --bp-xl: 768px;    /* tablets */
+  --bp-2xl: 1024px;  /* desktop */
+
+  /* --- ESPAÇAMENTO — Base 4px (8pt grid), mobile-first --- */
   --space-0: 0;
   --space-1: 0.25rem;   /* 4px */
   --space-2: 0.5rem;    /* 8px */
@@ -141,6 +215,10 @@
   --space-10: 2.5rem;   /* 40px */
   --space-12: 3rem;     /* 48px */
   --space-16: 4rem;     /* 64px */
+  --space-20: 5rem;     /* 80px */
+  --space-24: 6rem;     /* 96px */
+  --space-30: 7.5rem;   /* 120px */
+  --space-32: 8rem;     /* 160px */
 
   /* Semantic spacing aliases */
   --space-inset-xs: var(--space-2);
@@ -158,78 +236,21 @@
   --space-inline-md: var(--space-3);
   --space-inline-lg: var(--space-4);
 
-  /* ============================================================
-     RAIO DE BORDA
-     ============================================================ */
-  --radius-none: 0;
-  --radius-xs: 4px;       /* badges, tags */
-  --radius-sm: 8px;       /* inputs, buttons, selects */
-  --radius-md: 12px;      /* cards, modals, sheets */
-  --radius-lg: 16px;      /* hero cards, bottom sheets */
-  --radius-xl: 24px;      /* FAB, prominent */
-  --radius-full: 999px;   /* pills, avatar, chips */
+  /* Safe-area utilities */
+  --space-safe-bottom: env(safe-area-inset-bottom, 0);
+  --space-safe-top: env(safe-area-inset-top, 0);
+  --space-safe-left: env(safe-area-inset-left, 0);
+  --space-safe-right: env(safe-area-inset-right, 0);
 
-  /* ============================================================
-     SOMBRAS — Elevação (Material 3 style) com RGB variables
-     ============================================================ */
-  --shadow-0: none;
-  --shadow-1: 0 1px 2px rgba(var(--color-text-primary-rgb), 0.06), 0 1px 1px rgba(var(--color-text-primary-rgb), 0.04);
-  --shadow-2: 0 2px 4px rgba(var(--color-text-primary-rgb), 0.07), 0 1px 2px rgba(var(--color-text-primary-rgb), 0.05);
-  --shadow-3: 0 4px 8px rgba(var(--color-text-primary-rgb), 0.08), 0 2px 4px rgba(var(--color-text-primary-rgb), 0.06);
-  --shadow-4: 0 8px 16px rgba(var(--color-text-primary-rgb), 0.10), 0 4px 8px rgba(var(--color-text-primary-rgb), 0.07);
-  --shadow-5: 0 16px 32px rgba(var(--color-text-primary-rgb), 0.12), 0 8px 16px rgba(var(--color-text-primary-rgb), 0.08);
-
-  /* Focus ring — visível sobre creme-papel (WCAG 2.4.7) */
-  --focus-ring: 0 0 0 3px rgba(var(--color-brand-300-rgb), 0.5);
-  --focus-ring-inset: inset 0 0 0 2px var(--color-brand-500);
-
-  /* ============================================================
-     TRANSIÇÕES
-     ============================================================ */
-  --duration-100: 50ms;    /* instant feedback */
-  --duration-200: 150ms;   /* hover, tap */
-  --duration-300: 250ms;   /* slide, fade — DEFAULT */
-  --duration-400: 350ms;   /* modal, sheet */
-  --duration-500: 500ms;   /* complex orchestrated */
-
-  --easing-standard: cubic-bezier(0.2, 0, 0.38, 0.9);    /* Material standard */
-  --easing-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);  /* slide enter */
-  --easing-decelerated: cubic-bezier(0.3, 0, 0, 1);      /* slide exit */
-
-  /* ============================================================
-     Z-INDEX
-     ============================================================ */
-  --z-base: 0;
-  --z-dropdown: 1000;
-  --z-sticky: 1100;
-  --z-modal-backdrop: 1200;
-  --z-modal: 1300;
-  --z-toast: 1400;
-  --z-tooltip: 1500;
-
-  /* ============================================================
-     TOQUE / ACESSIBILIDADE
-     ============================================================ */
-  --touch-target-min: 44px;      /* WCAG AA mínimo */
-  --touch-target-comfort: 48px;  /* recomendado */
-  --touch-target-large: 56px;    /* FAB, primary actions */
-
-  /* ============================================================
-     BREAKPOINTS (mobile-first)
-     ============================================================ */
-  --bp-sm: 320px;    /* small phones */
-  --bp-md: 375px;    /* standard phones (iPhone SE+) */
-  --bp-lg: 430px;    /* large phones */
-  --bp-xl: 768px;    /* tablets */
-  --bp-2xl: 1024px;  /* desktop */
+  /* --- SIGN-STRIPE HORIZONTAL (assinatura visual Mistral) --- */
+  --stripe-height: 60px;    /* altura da sunset stripe */
+  --stripe-gradient: linear-gradient(90deg, var(--color-brand-700) 0%, var(--color-brand-500) 50%, var(--color-brand-300) 100%);
 }
 
-/* ============================================================
-   DARK MODE — prefers-color-scheme
-   ============================================================ */
+/* --- DARK MODE (tema padrão) --- */
 @media (prefers-color-scheme: dark) {
   :root {
-    /* Base neutras invertidas */
+    /* Base neutras invertidas — fundo marrom-profundo, não preto puro */
     --color-bg-primary: #1A1612;
     --color-bg-secondary: #241E18;
     --color-bg-tertiary: #2E261F;
@@ -238,10 +259,38 @@
     --color-text-primary: #FAF6F0;
     --color-text-secondary: #C4B5A0;
     --color-text-tertiary: #9D8A74;
-    --color-text-inverse: #1A1612;
-    --color-text-link: #E48C75;            /* brand-300 mais legível no escuro */
+    --color-text-inverse: #FAF6F0;
+    --color-text-link: #FFB83E;
+    --color-text-brand: #FFB83E;
 
-    /* Brand/success/warning/error/info MANTÊM — são identidade cultural */
+    /* Tons claros da marca viram superfícies escuras tintadas no dark */
+    --color-brand-50: #2A1A13;
+    --color-brand-100: #3A2318;
+    --color-brand-200: #4A2C1E;
+    --color-brand-300: #5C3625;
+
+    /* Semantic colors ajustados para contraste AA no dark mode */
+    --color-success-500: #4FD18B;          /* verde mais claro para contraste 4.5:1 no #1A1612 */
+    --color-success-600: #3DB877;
+    --color-success-700: #2E9D65;
+
+    --color-warning-500: #F5C04B;          /* amarelo mais claro para contraste 3:1 no #1A1612 */
+    --color-warning-600: #E8B03A;
+    --color-warning-700: #D49E2E;
+
+    --color-error-500: #F87171;            /* vermelho mais claro para contraste 4.5:1 no #1A1612 */
+    --color-error-600: #EF4444;
+    --color-error-700: #DC2626;
+
+    --color-info-500: #93A3E8;             /* azul mais claro para contraste 3:1 no #1A1612 */
+    --color-info-600: #7A8CE0;
+    --color-info-700: #6577D6;
+
+    /* RGB VARIABLES para dark mode semantic colors */
+    --color-success-500-rgb: 79, 209, 139;
+    --color-warning-500-rgb: 245, 192, 75;
+    --color-error-500-rgb: 248, 113, 113;
+    --color-info-500-rgb: 147, 163, 232;
 
     /* Bordas mais sutis no escuro */
     --color-border-subtle: #3D332A;
@@ -254,16 +303,127 @@
     --shadow-2: 0 2px 4px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.3);
     --shadow-3: 0 4px 8px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.4);
     --shadow-4: 0 8px 16px rgba(0,0,0,0.6), 0 4px 8px rgba(0,0,0,0.5);
-    --shadow-5: 0 16px 32px rgba(0,0,0,0.7), 0 8px 16px rgba(0,0,0,0.6);
+    --shadow-atmos: 0 12px 24px -4px rgba(0,0,0,0.2);
 
     /* Focus ring no dark */
     --focus-ring: 0 0 0 3px rgba(var(--color-brand-300-rgb), 0.6);
+
+    /* Dark mode stripe colors */
+    --stripe-gradient: linear-gradient(90deg, var(--color-brand-600) 0%, var(--color-brand-500) 50%, var(--color-brand-400) 100%);
   }
 }
 
-/* ============================================================
-   REDUCED MOTION — Respeito à Acessibilidade
-   ============================================================ */
+/* --- EXPLICIT THEME MODE (data-color-mode attribute) --- */
+/* Permite forçar light/dark independentemente do prefers-color-scheme */
+html[data-color-mode="light"] {
+  --color-bg-primary: #FAF6F0;
+  --color-bg-secondary: #F0E8DD;
+  --color-bg-tertiary: #E8DFD4;
+  --color-bg-inverse: #1A1612;
+
+  --color-text-primary: #1A1612;
+  --color-text-secondary: #5C4E3D;
+  --color-text-tertiary: #746357;
+  --color-text-inverse: #FAF6F0;
+  --color-text-link: #B83503;
+  --color-text-brand: #B83503;
+
+  --color-brand-50: #FFFDF5;
+  --color-brand-100: #FFF8F0;
+  --color-brand-200: #FFF0E5;
+  --color-brand-300: #FFE0D6;
+
+  --color-border-subtle: #ECE3D7;
+  --color-border-default: #DCCEC6;
+  --color-border-strong: #C2AEA3;
+  --color-border-focus: var(--color-brand-500);
+
+  --shadow-1: 0 1px 2px rgba(var(--color-text-primary-rgb), 0.05), 0 1px 1px rgba(var(--color-text-primary-rgb), 0.03);
+  --shadow-2: 0 2px 4px rgba(var(--color-text-primary-rgb), 0.07), 0 1px 2px rgba(var(--color-text-primary-rgb), 0.05);
+  --shadow-3: 0 4px 8px rgba(var(--color-text-primary-rgb), 0.08), 0 2px 4px rgba(var(--color-text-primary-rgb), 0.06);
+  --shadow-4: 0 8px 16px rgba(var(--color-text-primary-rgb), 0.10), 0 4px 8px rgba(var(--color-text-primary-rgb), 0.07);
+  --shadow-atmos: 0 12px 24px -4px rgba(0,0,0,0.08);
+
+  --focus-ring: 0 0 0 3px rgba(var(--color-brand-500-rgb), 0.5);
+
+  --stripe-gradient: linear-gradient(90deg, var(--color-brand-700) 0%, var(--color-brand-500) 50%, var(--color-brand-300) 100%);
+  
+  /* Semantic colors light mode overrides */
+  --color-success-500: #2A6B4F;
+  --color-success-600: #1F543D;
+  --color-success-700: #184230;
+  --color-warning-500: #B8902E;
+  --color-warning-600: #9A7626;
+  --color-warning-700: #7D5E1F;
+  --color-error-500: #B83B3B;
+  --color-error-600: #9B2F2F;
+  --color-error-700: #7D2626;
+  --color-info-500: #3B4A7A;
+  --color-info-600: #303D66;
+  --color-info-700: #263052;
+  
+  --color-success-500-rgb: 42, 107, 79;
+  --color-warning-500-rgb: 184, 144, 46;
+  --color-error-500-rgb: 184, 59, 59;
+  --color-info-500-rgb: 59, 74, 122;
+}
+
+html[data-color-mode="dark"] {
+  --color-bg-primary: #1A1612;
+  --color-bg-secondary: #241E18;
+  --color-bg-tertiary: #2E261F;
+  --color-bg-inverse: #FAF6F0;
+
+  --color-text-primary: #FAF6F0;
+  --color-text-secondary: #C4B5A0;
+  --color-text-tertiary: #9D8A74;
+  --color-text-inverse: #FAF6F0;
+  --color-text-link: #FFB83E;
+  --color-text-brand: #FFB83E;
+
+  --color-brand-50: #2A1A13;
+  --color-brand-100: #3A2318;
+  --color-brand-200: #4A2C1E;
+  --color-brand-300: #5C3625;
+
+  --color-success-500: #4FD18B;
+  --color-success-600: #3DB877;
+  --color-success-700: #2E9D65;
+
+  --color-warning-500: #F5C04B;
+  --color-warning-600: #E8B03A;
+  --color-warning-700: #D49E2E;
+
+  --color-error-500: #F87171;
+  --color-error-600: #EF4444;
+  --color-error-700: #DC2626;
+
+  --color-info-500: #93A3E8;
+  --color-info-600: #7A8CE0;
+  --color-info-700: #6577D6;
+
+  --color-border-subtle: #3D332A;
+  --color-border-default: #4D4035;
+  --color-border-strong: #6B5A48;
+  --color-border-focus: var(--color-brand-300);
+
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.3), 0 1px 1px rgba(0,0,0,0.2);
+  --shadow-2: 0 2px 4px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-3: 0 4px 8px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.4);
+  --shadow-4: 0 8px 16px rgba(0,0,0,0.6), 0 4px 8px rgba(0,0,0,0.5);
+  --shadow-atmos: 0 12px 24px -4px rgba(0,0,0,0.2);
+
+  --focus-ring: 0 0 0 3px rgba(var(--color-brand-300-rgb), 0.6);
+
+  --stripe-gradient: linear-gradient(90deg, var(--color-brand-600) 0%, var(--color-brand-500) 50%, var(--color-brand-400) 100%);
+  
+  --color-success-500-rgb: 79, 209, 139;
+  --color-warning-500-rgb: 245, 192, 75;
+  --color-error-500-rgb: 248, 113, 113;
+  --color-info-500-rgb: 147, 163, 232;
+}
+
+/* --- REDUCED MOTION --- */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-100: 0ms;
@@ -281,17 +441,3 @@
     scroll-behavior: auto !important;
   }
 }
-
-/* ============================================================
-   RESET BASE — Normalize mínimo
-   ============================================================ */
-*, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-body { margin: 0; font: var(--text-body); color: var(--color-text-primary); background: var(--color-bg-primary); line-height: var(--font-line-height-base); min-height: 100vh; }
-img, picture, video, canvas, svg { display: block; max-width: 100%; }
-input, button, textarea, select { font: inherit; color: inherit; }
-button { background: none; border: none; cursor: pointer; }
-a { color: var(--color-text-link); text-decoration: none; }
-a:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-xs); }
-:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-xs); }
-::selection { background: var(--color-brand-200); color: var(--color-brand-900); }

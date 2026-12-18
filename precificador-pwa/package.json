@@ -1,0 +1,32 @@
+{
+  "name": "precificador-pwa",
+  "version": "1.0.0",
+  "description": "Precificador da Danielle — PWA mobile-first para precificação de peças de costura",
+  "type": "module",
+  "scripts": {
+    "dev": "npx serve . -p 3000",
+    "build:icons": "npx pwa-asset-generator ./logo.jpg ./icons --icon-only --favicon --apple-touch-icon --manifest ./manifest.json --background \"#FAF6F0\" --theme-color \"#C45A2A\" --padding 0.1",
+    "build": "echo 'No build step needed - vanilla JS/CSS'",
+    "test": "node --test tests/",
+    "test:e2e": "node tests/e2e/fluxo.mjs"
+  },
+  "keywords": [
+    "pwa",
+    "precificador",
+    "costura",
+    "offline-first",
+    "mobile-first"
+  ],
+  "author": "DSamSantos",
+  "license": "MIT",
+  "devDependencies": {
+    "pwa-asset-generator": "^6.0.0",
+    "serve": "^14.2.0",
+    "vite": "^8.4.4"
+  },
+  "browserslist": [
+    "last 2 versions",
+    "not dead",
+    "not ie 11"
+  ]
+}
