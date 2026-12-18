@@ -37,7 +37,7 @@ label[for] { cursor: pointer; }
 /* Títulos: negrito consistente em telas, seções, cards e sheets */
 h1, h2, h3, .card-title, .sheet-header h2 {
   font-weight: var(--font-weight-bold);
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
 
 /* Ajustes finos para o app */

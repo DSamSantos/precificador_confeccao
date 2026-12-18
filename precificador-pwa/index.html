@@ -34,78 +34,100 @@
     <!-- Screen: Início (Dashboard) -->
     <section class="screen active" id="screen-inicio" aria-labelledby="inicio-label">
       <!-- Hero Sticky com Card Preview -->
-      <header class="pricing-card-featured mb-6" style="padding: var(--space-5);">
+      <header class="pricing-card-featured mb-6" style="padding: var(--space-5); background: var(--color-bg-primary); border-radius: 16px;">
         <div class="flex items-center gap-4 min-w-0">
-          <img src="logo.jpg" alt="" width="48" height="48" class="h-12 w-12 rounded-lg object-contain flex-shrink-0" aria-hidden="true" fetchpriority="high" />
+          <img src="logo.jpg" alt="Precificador da Danielle" width="48" height="48" class="h-12 w-12 rounded-lg object-contain flex-shrink-0" aria-hidden="true" fetchpriority="high" />
           <div class="flex-1 min-w-0">
-            <h1 class="text-title-lg font-display" style="color: var(--color-text-brand);">Precificador da Danielle</h1>
-            <p class="text-body text-secondary mt-1">Olá, Danielle! Vamos precificar sua peça hoje?</p>
+            <h1 class="syllable-safe text-title-lg font-display" style="color: var(--color-text-brand);">Precificador da Danielle</h1>
+            <p class="syllable-safe text-body text-secondary mt-1">Olá, Danielle! Vamos precificar sua peça hoje?</p>
           </div>
         </div>
-        <button class="btn btn-primary btn-lg btn-full mt-4" id="btn-nova-peca-inicio" aria-label="Nova peça">
+        <button class="syllable-safe btn btn-primary btn-lg btn-full mt-4" id="btn-nova-peca-inicio" aria-label="Nova peça" style="background: #E58A5E; border-color: #E58A5E; min-height: 48px;">
           Nova Peça
         </button>
       </header>
 
       <!-- Última peça precificada (preview card) -->
-      <section class="card card-elevated mb-6" id="ultima-peca" style="display: none;">
+      <section class="card card-elevated mb-6" id="ultima-peca" style="display: none; border: 1px solid rgba(212, 165, 55, 0.22); border-radius: 16px;">
         <div class="card-header">
-          <div class="flex items-center gap-3 min-w-0">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="icon" style="color: var(--color-brand-500);">
+          <div class="flex flex-col items-center gap-3 min-w-0">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="icon" style="color: #E58A5E;">
               <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
-            <div class="min-w-0">
-              <h3 class="card-title" style="color: var(--color-text-brand);">Última Peça Precificada</h3>
-              <p class="card-subtitle" id="ultima-peca-tipo">Festa · M · 1 un</p>
-            </div>
+            <p class="syllable-safe text-title-sm font-bold" style="font-size: clamp(0.85rem, 3vw, 1.15rem); word-break: normal; overflow-wrap: normal;">Última Peça Precificada</p>
+            <p class="syllable-safe text-caption text-secondary mb-2" id="ultima-peca-tipo">Festa · M · 1 un</p>
           </div>
         </div>
-        <div class="card-content">
+        <div class="card-content" style="padding: var(--space-4);">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-caption text-secondary">Preço Sugerido</p>
-              <p id="ultima-peca-preco" class="text-title-md font-bold" style="color: var(--color-text-brand);">R$ 237,16</p>
+              <p class="syllable-safe text-caption text-secondary">Preço Sugerido</p>
+              <p id="ultima-peca-preco" class="syllable-safe text-title-md font-bold" style="color: #E58A5E;">R$ 237,16</p>
             </div>
-            <button class="btn btn-ghost btn-sm" id="btn-ver-historico" aria-label="Ver no histórico">Ver histórico</button>
+            <button class="syllable-safe btn btn-ghost btn-sm" id="btn-ver-historico" aria-label="Ver no histórico">Ver histórico</button>
           </div>
         </div>
       </section>
 
       <!-- Ações rápidas: Grid 2-col com touch targets ampliados -->
-      <div class="grid grid-cols-2 gap-4 mb-6" id="acoes-rapidas">
-        <!-- Preencher via JS -->
+      <div class="syllable-safe grid grid-cols-2 gap-4 mb-6" id="acoes-rapidas">
+        <!-- Preenchido via JS -->
+        <div>
+          <button class="syllable-safe btn btn-primary btn-sm" aria-label="Precificar peça">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>Precificar</span>
+          </button>
+        </div>
+        <div>
+          <button class="syllable-safe btn btn-secondary btn-sm" aria-label="Ver cadastros">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" /><path d="M1 1l4 4M15 1l4 4M1 15l4 4M15 15l4 4" />
+            </svg>
+            <span>Cadastros</span>
+          </button>
+        </div>
       </div>
 
       <!-- Resumo rápido: Grid 2x2 responsivo (sem scroll horizontal) -->
       <!-- R-12/R-14/R-31: Nested boxes - card dentro de card-elevated (documentado, não bloqueador) -->
       <section class="card card-elevated mb-6" aria-labelledby="resumo-label">
-        <h2 id="resumo-label" class="text-title-sm text-secondary mb-4">Resumo Rápido</h2>
-        <div class="grid grid-cols-2 gap-3" style="grid-template-columns: 1fr 1fr;">
-          <article class="card card-elevated" style="padding: var(--space-3); text-align: center;" aria-label="Insumos cadastrados">
-            <p class="text-caption text-secondary mb-1">Insumos</p>
-            <p id="resumo-insumos" class="text-title-md font-bold" style="color: var(--color-text-brand);">10</p>
-            <p class="text-overline text-tertiary">cadastrados</p>
+        <h2 id="resumo-label" class="syllable-safe text-title-sm text-secondary syllable-safe mb-4">Resumo Rápido</h2>
+        <div class="grid grid-cols-2 gap-3" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);">
+          <article class="card card-elevated" style="overflow: hidden; min-width: 0;">
+            <div class="syllable-safe flex flex-col h-full" style="min-width: 0;">
+              <p class="syllable-safe text-caption text-secondary mb-1">Insumos</p>
+              <p id="resumo-insumos" class="syllable-safe text-title-md font-bold" style="color: var(--color-text-brand);">10</p>
+              <p class="syllable-safe text-overline text-tertiary">cadastrados</p>
+            </div>
           </article>
-          <article class="card card-elevated" style="padding: var(--space-3); text-align: center;" aria-label="Tipos de roupa">
-            <p class="text-caption text-secondary mb-1">Tipos</p>
-            <p id="resumo-tipos" class="text-title-md font-bold" style="color: var(--color-success-500);">3</p>
-            <p class="text-overline text-tertiary">de roupa</p>
+          <article class="card card-elevated" style="overflow: hidden; min-width: 0;">
+            <div class="syllable-safe flex flex-col h-full" style="min-width: 0;">
+              <p class="syllable-safe text-caption text-secondary mb-1">Tipos</p>
+              <p id="resumo-tipos" class="syllable-safe text-title-md font-bold" style="color: var(--color-success-500);">3</p>
+              <p class="syllable-safe text-overline text-tertiary">de roupa</p>
+            </div>
           </article>
-          <article class="card card-elevated" style="padding: var(--space-3); text-align: center;" aria-label="Última compra">
-            <p class="text-caption text-secondary mb-1">Última</p>
-            <p id="resumo-ultima-compra" class="text-title-md font-bold" style="color: var(--color-warning-500);">02/09/2026</p>
-            <p class="text-overline text-tertiary">compra</p>
+          <article class="card card-elevated" style="overflow: hidden; min-width: 0;">
+            <div class="syllable-safe flex flex-col h-full" style="min-width: 0;">
+              <p class="syllable-safe text-caption text-secondary mb-1">Última</p>
+              <p id="resumo-ultima-compra" class="syllable-safe text-title-md font-bold kpi-date" style="color: var(--color-warning-500);">02/09/2026</p>
+              <p class="syllable-safe text-overline text-tertiary">compra</p>
+            </div>
           </article>
-          <article class="card card-elevated" style="padding: var(--space-3); text-align: center;" aria-label="Peças precificadas">
-            <p class="text-caption text-secondary mb-1">Peças</p>
-            <p id="resumo-pecas" class="text-title-md font-bold" style="color: var(--color-info-500);">8</p>
-            <p class="text-overline text-tertiary">precificadas</p>
+          <article class="card card-elevated" style="overflow: hidden; min-width: 0;">
+            <div class="syllable-safe flex flex-col h-full" style="min-width: 0;">
+              <p class="syllable-safe text-caption text-secondary mb-1">Peças</p>
+              <p id="resumo-pecas" class="syllable-safe text-title-md font-bold" style="color: var(--color-info-500);">8</p>
+              <p class="syllable-safe text-overline text-tertiary">precificadas</p>
+            </div>
           </article>
         </div>
       </section>
 
       <!-- Dica -->
-      <p class="text-caption text-secondary text-center" style="padding: var(--space-4);">Dica: Comece cadastrando suas compras de tecidos e linhas no botão "Cadastrar".</p>
+      <p class="syllable-safe text-caption text-secondary text-center" style="padding: var(--space-4);">Dica: Comece cadastrando suas compras de tecidos e linhas no botão "Cadastrar".</p>
 
       <!-- Estado vazio (quando não há última peça) -->
       <section class="card card-elevated text-center mb-6" id="empty-state" style="padding: var(--space-8); display: none;">
@@ -115,9 +137,9 @@
           <circle cx="8" cy="14" r="1" />
           <circle cx="16" cy="14" r="1" />
         </svg>
-        <h3 class="text-title-sm text-secondary mb-2">Sua caixa de tecidos está vazia</h3>
-        <p class="text-body text-secondary mb-4">Cadastre suas compras de tecidos, linhas e aviamentos para começar a precificar com precisão.</p>
-        <button class="btn btn-primary btn-lg" id="btn-ir-cadastrar" style="min-height: var(--touch-target-large);">Ir para Cadastros</button>
+        <h3 class="syllable-safe text-title-sm text-secondary mb-2">Sua caixa de tecidos está vazia</h3>
+        <p class="syllable-safe text-body text-secondary mb-4">Cadastre suas compras de tecidos, linhas e aviamentos para começar a precificar com precisão.</p>
+        <button class="syllable-safe btn btn-primary btn-lg" id="btn-ir-cadastrar" style="min-height: var(--touch-target-large);">Ir para Cadastros</button>
       </section>
     </section>
 
@@ -150,7 +172,7 @@
         <!-- Tipo de Roupa: Card-based selection -->
         <fieldset class="mb-5">
           <legend class="field-label">Tipo de Roupa</legend>
-          <div class="grid grid-cols-3 gap-3" id="tipo-cards" role="radiogroup" aria-label="Tipo de roupa" aria-required="true">
+          <div class="grid sm:grid-cols-1 grid-cols-3 gap-3" id="tipo-cards" role="radiogroup" aria-label="Tipo de roupa" aria-required="true">
             <!-- Preenchido via JS -->
           </div>
           <!-- Hidden select para compatibilidade -->
@@ -162,7 +184,7 @@
         <!-- Tamanho: Card-based selection -->
         <fieldset class="mb-5">
           <legend class="field-label">Tamanho</legend>
-          <div class="grid grid-cols-5 gap-2" id="tamanho-cards" role="radiogroup" aria-label="Tamanho da peça" aria-required="true">
+          <div class="grid sm:grid-cols-1 grid-cols-5 gap-2" id="tamanho-cards" role="radiogroup" aria-label="Tamanho da peça" aria-required="true">
             <!-- Preenchido via JS -->
           </div>
           <!-- Hidden select para compatibilidade -->
@@ -235,7 +257,7 @@
         </table>
       </div>
 
-      <button type="button" id="btn-add-material" class="btn btn-secondary btn-lg btn-full btn-wrap mb-6">
+      <button type="button" id="btn-add-material" class="syllable-safe btn btn-secondary btn-lg btn-full btn-wrap mb-6">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="12" cy="12" r="10" />
           <line x1="12" y1="8" x2="12" y2="16" />
@@ -245,7 +267,7 @@
       </button>
 
       <div class="card card-elevated mb-6" style="padding: var(--space-4); text-align: center;">
-        <button class="btn btn-primary btn-full" id="btn-prox-2" aria-label="Próxima etapa">
+        <button class="syllable-safe btn btn-primary btn-full" id="btn-prox-2" aria-label="Próxima etapa">
           Próximo: Trabalho
         </button>
       </div>
@@ -290,7 +312,7 @@
         <!-- Dificuldade: Radio cards -->
         <fieldset class="mb-5">
           <legend class="field-label">Dificuldade da peça</legend>
-          <div class="grid grid-cols-3 gap-3" id="dificuldade-cards" role="radiogroup" aria-label="Dificuldade da peça" aria-required="true">
+          <div class="grid sm:grid-cols-1 grid-cols-3 gap-3" id="dificuldade-cards" role="radiogroup" aria-label="Dificuldade da peça" aria-required="true">
             <!-- Preenchido via JS -->
           </div>
           <!-- Hidden select para compatibilidade -->
@@ -345,7 +367,7 @@
           <p id="prev-subtotal" class="text-2xl font-bold text-center" style="color: var(--color-text-primary);">R$ 0,00</p>
         </div>
 
-        <div class="grid grid-cols-3 gap-2 mb-4">
+        <div class="grid sm:grid-cols-1 grid-cols-3 gap-2 mb-4">
           <div style="padding: var(--space-2); background: var(--color-brand-50); border-radius: var(--radius-sm); border: 1px solid var(--color-brand-100); text-align: center; min-width: 0;">
             <p class="text-caption text-secondary mb-1">Lucro</p>
             <p id="prev-lucro" class="text-base font-medium" style="color: var(--color-text-brand);">R$ 0,00</p>
@@ -369,10 +391,10 @@
       </section>
 
       <div class="card card-elevated mb-6" style="padding: var(--space-4); text-align: center;">
-        <button class="btn btn-primary btn-full" id="btn-salvar" aria-label="Salvar no histórico">
+        <button class="syllable-safe btn btn-primary btn-full" id="btn-salvar" aria-label="Salvar no histórico">
           Salvar no Histórico
         </button>
-        <button class="btn btn-secondary btn-full mt-3" id="btn-nova" aria-label="Nova peça">
+        <button class="syllable-safe btn btn-secondary btn-full mt-3" id="btn-nova" aria-label="Nova peça">
           Nova Peça
         </button>
       </div>
@@ -393,7 +415,7 @@
               <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             <div>
-              <h3 class="card-title">Insumos</h3>
+              <h3 class="card-title syllable-safe">Insumos</h3>
               <p class="card-subtitle">Tecidos, linhas, aviamentos, elásticos</p>
             </div>
           </div>
@@ -406,7 +428,7 @@
               <path d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4" />
             </svg>
             <div>
-              <h3 class="card-title">Tipos de Roupa</h3>
+              <h3 class="card-title syllable-safe">Tipos de Roupa</h3>
               <p class="card-subtitle">Ração, Festa, Santo</p>
             </div>
           </div>
@@ -430,7 +452,7 @@
               <line x1="1" y1="2" x2="23" y2="2" />
             </svg>
             <div>
-              <h3 class="card-title">Tamanhos</h3>
+              <h3 class="card-title syllable-safe">Tamanhos</h3>
               <p class="card-subtitle">PP, P, M, G, GG com faixas etárias</p>
             </div>
           </div>
@@ -444,7 +466,7 @@
               <polyline points="12 6 12 12 16 14" />
             </svg>
             <div>
-              <h3 class="card-title">Padrões (Horas/Dificuldade)</h3>
+              <h3 class="card-title syllable-safe">Padrões (Horas/Dificuldade)</h3>
               <p class="card-subtitle">Matriz Tipo × Tamanho</p>
             </div>
           </div>
@@ -459,7 +481,7 @@
               <line x1="9" y1="9" x2="15" y2="15" />
             </svg>
             <div>
-              <h3 class="card-title">Compras</h3>
+              <h3 class="card-title syllable-safe">Compras</h3>
               <p class="card-subtitle">Registrar compras de insumos</p>
             </div>
           </div>
@@ -473,7 +495,7 @@
       <div class="card card-elevated mb-6">
         <div class="card-header">
           <h2 id="historico-label" class="text-title-md text-secondary">HISTÓRICO</h2>
-          <button class="btn btn-ghost btn-sm" id="btn-export-historico" aria-label="Exportar histórico">Exportar</button>
+          <button class="syllable-safe btn btn-ghost btn-sm" id="btn-export-historico" aria-label="Exportar histórico">Exportar</button>
         </div>
       </div>
 
@@ -611,7 +633,7 @@
       </div>
 
       <div class="card card-elevated" style="text-align: center;">
-        <button class="btn btn-ghost" id="btn-restaurar-padroes">Restaurar Padrões Originais</button>
+        <button class="syllable-safe btn btn-ghost" id="btn-restaurar-padroes">Restaurar Padrões Originais</button>
       </div>
     </section>
 
@@ -619,14 +641,14 @@
     <footer class="app-footer">
       <div class="container">
         <nav class="flex gap-2" role="navigation" aria-label="Navegação principal">
-          <button class="btn btn-ghost btn-sm flex-1" data-nav="inicio" aria-label="Início">
+          <button class="syllable-safe btn btn-ghost btn-sm flex-1" data-nav="inicio" aria-label="Início">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="inline-block mr-2" style="vertical-align: middle;">
               <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
               <polyline points="9 22 9 12 15 12 15 22" />
             </svg>
             Início
           </button>
-          <button class="btn btn-ghost btn-sm flex-1" data-nav="precificar" aria-label="Precificar">
+          <button class="syllable-safe btn btn-ghost btn-sm flex-1" data-nav="precificar" aria-label="Precificar">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="inline-block mr-2" style="vertical-align: middle;">
               <circle cx="12" cy="12" r="10" />
               <line x1="12" y1="6" x2="12" y2="12" />
@@ -634,13 +656,13 @@
             </svg>
             Precificar
           </button>
-          <button class="btn btn-ghost btn-sm flex-1" data-nav="cadastrar" aria-label="Cadastros">
+          <button class="syllable-safe btn btn-ghost btn-sm flex-1" data-nav="cadastrar" aria-label="Cadastros">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="inline-block mr-2" style="vertical-align: middle;">
               <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             Cadastrar
           </button>
-          <button class="btn btn-ghost btn-sm flex-1" data-nav="historico" aria-label="Histórico">
+          <button class="syllable-safe btn btn-ghost btn-sm flex-1" data-nav="historico" aria-label="Histórico">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="inline-block mr-2" style="vertical-align: middle;">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
               <polyline points="14 2 14 8 20 8" />

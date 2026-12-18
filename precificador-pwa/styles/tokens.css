@@ -138,6 +138,16 @@
   --text-caption: var(--font-size-200) / var(--line-height-snug) var(--font-family-base);
   --text-overline: var(--font-weight-semibold) var(--font-size-100) / var(--line-height-snug) var(--font-family-base);
 
+  /* --- CARDS — Tipografia e elevação (.card / .card-elevated / .card-interactive) --- */
+  --card-title-font-size: clamp(1rem, 4vw, 1.25rem);
+  --card-title-line-height: var(--line-height-snug);
+  --card-title-letter-spacing: 0.02em;
+  --card-subtitle-font-size: clamp(0.75rem, 2.5vw, 0.95rem);
+  --card-subtitle-line-height: var(--font-line-height-base);
+  --card-content-font-size: var(--font-size-300);
+  --card-shadow: var(--shadow-1);
+  --card-shadow-hover: var(--shadow-2);
+
   /* --- RAIO DE BORDA --- */
   --radius-none: 0;
   --radius-xs: 4px;       /* badges, tags */

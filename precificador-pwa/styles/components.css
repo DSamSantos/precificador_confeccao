@@ -213,11 +213,12 @@
 .card {
   border-radius: var(--radius-md);
   padding: var(--space-5);
+  min-width: 0;  /* evita que itens de grid estiquem tracks em telas estreitas */
 }
 .card-elevated {
   background: var(--color-bg-primary);
   border: 1px solid var(--color-border-subtle);
-  box-shadow: none;
+  box-shadow: var(--card-shadow);
 }
 .card-outlined {
   background: var(--color-bg-primary);
@@ -228,11 +229,22 @@
 }
 .card-interactive {
   cursor: pointer;
-  transition: transform var(--duration-200), border-color var(--duration-200), background-color var(--duration-200);
+  transition: transform var(--duration-200), border-color var(--duration-200), background-color var(--duration-200), box-shadow var(--duration-200);
 }
-.card-interactive:hover { border-color: var(--color-border-strong); }
-.card-interactive:active { transform: scale(0.98); }
-.card-interactive:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.card-interactive:hover {
+  border-color: var(--color-border-strong);
+  background-color: var(--color-brand-50);
+  box-shadow: var(--card-shadow-hover);
+}
+.card-interactive:active {
+  transform: scale(0.98);
+  box-shadow: var(--card-shadow);
+}
+.card-interactive:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-color: var(--color-border-focus);
+}
 
 /* ============================================================
    7. STEPPER / WIZARD — 3 Etapas (Flat, pill indicators)
@@ -430,7 +442,7 @@
   box-shadow: none;
   border: 1px solid var(--color-border-default);
 }
-.pricing-card-featured p { overflow-wrap: anywhere; }
+.pricing-card-featured p { overflow-wrap: normal; }
 .pricing-card-featured .grid-cols-3 .text-base {
   font-size: 0.9375rem;
   white-space: nowrap;
@@ -447,7 +459,7 @@
   border: 2px solid var(--color-border-default);
   border-radius: var(--radius-md);
   text-align: center;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
 #tipo-cards {
   grid-template-columns: 1fr;
@@ -512,9 +524,9 @@
   display: flex; align-items: flex-start; justify-content: space-between;
   gap: var(--space-3); margin-bottom: var(--space-3);
 }
-.card-title { font: var(--text-title-sm); font-weight: var(--font-weight-bold); color: var(--color-text-primary); }
-.card-subtitle { font: var(--text-body-sm); color: var(--color-text-secondary); }
-.card-content { font: var(--text-body-sm); color: var(--color-text-secondary); }
+.card-title { font: var(--text-title-sm); font-weight: var(--font-weight-bold); color: var(--color-text-primary); overflow-wrap: normal; hyphens: none; word-break: normal; white-space: normal; min-width: 0; }
+.card-subtitle { font: var(--text-body-sm); color: var(--color-text-secondary); overflow-wrap: normal; hyphens: none; word-break: normal; white-space: normal; min-width: 0; }
+.card-content { font: var(--text-body-sm); color: var(--color-text-secondary); overflow-wrap: normal; hyphens: none; word-break: normal; white-space: normal; min-width: 0; }
 #screen-cadastrar .card-header { justify-content: flex-start; align-items: flex-start; }
 .card-actions {
   display: flex; gap: var(--space-3); justify-content: flex-end;
@@ -578,4 +590,10 @@ textarea.input-field { min-height: 88px; resize: vertical; }
   .sheet, .sheet-backdrop, .toast-container { display: none !important; }
   .app-footer { display: none !important; }
   @page { margin: 2cm; }
+
+/* ==== #acoes-rapidas container ==== */
+#acoes-rapidas {
+  background: var(--color-bg-tertiary);
+  padding: var(--space-4);
+}
 }

@@ -116,8 +116,8 @@ function renderTipoCards() {
                aria-checked="${isSelected}"
                tabindex="0"
                data-tipo-id="${t.id}">
-        <p class="text-title-sm font-bold mb-1">${t.nome}</p>
-        <p class="text-caption text-tertiary">${t.descricao}</p>
+        <h3 class="card-title syllable-safe mb-1">${t.nome}</h3>
+        <p class="card-subtitle text-tertiary">${t.descricao}</p>
       </article>
     `;
   }).join('');
@@ -178,8 +178,8 @@ function renderTamanhoCards() {
                  aria-checked="${isSelected}"
                  tabindex="0"
                  data-tamanho="${t.tamanho}">
-          <p class="text-label font-semibold">${t.tamanho}</p>
-          <p class="text-overline text-tertiary">${t.faixa_etaria}</p>
+          <h3 class="card-title syllable-safe">${t.tamanho}</h3>
+          <p class="card-subtitle text-tertiary">${t.faixa_etaria}</p>
         </article>
       `;
     })
@@ -505,8 +505,8 @@ function renderDificuldadeCards() {
                aria-checked="${isSelected}"
                tabindex="0"
                data-dificuldade="${d.value}">
-        <p class="text-title-sm font-bold mb-1">${d.label}</p>
-        <p class="text-caption text-secondary mb-1">Lucro: ${Math.round(margem * 100)}%</p>
+        <h3 class="card-title syllable-safe mb-1">${d.label}</h3>
+        <p class="card-subtitle text-secondary mb-1">Lucro: ${Math.round(margem * 100)}%</p>
       </article>
     `;
   }).join('');

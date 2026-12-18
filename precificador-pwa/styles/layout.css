@@ -67,10 +67,30 @@
   .md\:grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
   .md\:grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
 }
+@media (min-width: 430px) {
+  .md\:grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .md\:grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
+}
 @media (min-width: 768px) {
   .lg\:grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
   .lg\:grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
   .lg\:grid-cols-4 { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* Mobile-first grid collapse: < 430px */
+@media (max-width: 429px) {
+  .sm\:grid-cols-1 { grid-template-columns: repeat(1, 1fr); }
+  .sm\:grid-cols-2 { grid-template-columns: repeat(1, 1fr); }
+  .sm\:grid-cols-3 { grid-template-columns: repeat(1, 1fr); }
+  .sm\:grid-cols-4 { grid-template-columns: repeat(1, 1fr); }
+  .sm\:grid-cols-5 { grid-template-columns: repeat(1, 1fr); }
+}
+
+/* Fluid typography: clamp() for mobile breakpoints */
+@media (max-width: 429px) {
+  .text-title-lg { font: clamp(1.5rem, 5vw, 2rem) var(--font-family-display); line-height: var(--line-height-snug); }
+  .text-title-md { font: clamp(1.25rem, 4vw, 1.5rem) var(--font-family-display); line-height: var(--line-height-snug); }
+  .text-title-sm { font: clamp(1rem, 3vw, 1.25rem) var(--font-family-base); line-height: var(--font-line-height-base); }
 }
 
 /* ============================================================
@@ -229,7 +249,96 @@
 .text-overline { font: var(--text-overline); letter-spacing: var(--letter-spacing-wide); }
 
 .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.break-words { overflow-wrap: break-word; word-break: break-word; }
+
+/* --- Sílaba segura: proíbem quebra no meio da palavra ---
+    Use estes classes nos títulos dos cards para evitar quebras indesejadas.
+    NUNCA use break-all ou overflow-wrap: anywhere em títulos. --- */
+.syllable-safe {
+  hyphens: none;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+/* --- Fluid typography for card titles (tamanhos definidos em tokens: --card-title-font-size / --card-subtitle-font-size) ---
+    Títulos em serif (display) para identidade cultural; subtítulo/conteúdo em sans para legibilidade. --- */
+@media (max-width: 389px) {
+  .card-title { font-size: var(--card-title-font-size); line-height: var(--card-title-line-height); letter-spacing: var(--card-title-letter-spacing); font-family: var(--font-family-display); }
+  .card-subtitle { font-size: var(--card-subtitle-font-size); line-height: var(--card-subtitle-line-height); font-family: var(--font-family-base); }
+  .card-content { font-size: var(--card-content-font-size); font-family: var(--font-family-base); overflow-wrap: normal; }
+}
+@media (min-width: 390px) and (max-width: 639px) {
+  .card-title { font-size: var(--card-title-font-size); line-height: var(--card-title-line-height); letter-spacing: var(--card-title-letter-spacing); font-family: var(--font-family-display); }
+  .card-subtitle { font-size: var(--card-subtitle-font-size); line-height: var(--card-subtitle-line-height); font-family: var(--font-family-base); }
+  .card-content { font-size: var(--card-content-font-size); font-family: var(--font-family-base); overflow-wrap: normal; }
+}
+@media (min-width: 640px) {
+  .card-title { font-size: var(--card-title-font-size); line-height: var(--card-title-line-height); letter-spacing: var(--card-title-letter-spacing); font-family: var(--font-family-display); }
+  .card-subtitle { font-size: var(--card-subtitle-font-size); line-height: var(--card-subtitle-line-height); font-family: var(--font-family-base); }
+  .card-content { font-size: var(--card-content-font-size); font-family: var(--font-family-base); overflow-wrap: normal; }
+}
+
+/* --- Layout responsivo dos cards da tela inicial --- */
+@media (max-width: 389px) {
+  .grid-home-1col { grid-template-columns: 1fr; }
+  .grid-home-1col > * { margin-bottom: var(--space-4); }
+}
+@media (min-width: 390px) and (max-width: 639px) {
+  .grid-home-2col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-home-2col > * { padding: var(--space-4); gap: var(--space-3); }
+}
+@media (min-width: 640px) {
+  .grid-home-2x2 { grid-template-columns: repeat(2, 1fr); gap: var(--space-4); }
+  .grid-home-2x2 > * { padding: var(--space-5); }
+}
+
+/* --- Telas estreitas (360–479px): grid da home sem estouro + empilhamento vertical dos cards --- */
+@media (max-width: 479px) {
+  /* Grid 2×2 da home: colunas com minmax(0, 1fr) e gap reduzido */
+  #acoes-rapidas.grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3); /* 12px em vez de 20px */
+  }
+  #acoes-rapidas > .card {
+    padding: var(--space-4); /* padding lateral menor em telas estreitas */
+  }
+
+  /* Empilhamento vertical do ícone + texto nos cards da home */
+  .card-header-compact {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+  .card-header-compact .text-title-md {
+    flex-shrink: 0;
+  }
+
+  /* Bloqueio rígido de quebra no meio da palavra nos títulos dos cards */
+  .card-title {
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    hyphens: none !important;
+    white-space: normal !important;
+    min-width: 0;
+  }
+  .card-subtitle,
+  .card-content {
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    hyphens: none !important;
+    white-space: normal !important;
+    min-width: 0;
+  }
+}
+
+/* --- KPI / datas do Resumo Rápido: escala fluida + proteção contra estouro horizontal --- */
+.kpi-date {
+  font-size: clamp(0.95rem, 4.2vw, 1.35rem);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
 
 /* ============================================================
    BACKGROUND UTILITIES

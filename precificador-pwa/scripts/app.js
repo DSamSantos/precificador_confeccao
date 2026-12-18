@@ -220,14 +220,14 @@ function renderHomeActions() {
              tabindex="0" role="button"
              aria-label="${action.title}: ${action.desc}"
              data-action="${action.id}">
-      <div class="flex items-center gap-3 mb-2">
+      <div class="flex items-center gap-3 mb-2 card-header-compact">
         <span class="text-title-md" aria-hidden="true">${action.icon}</span>
-        <div class="flex-1">
-          <h3 class="text-title-sm font-bold">${action.title}</h3>
-          <p class="text-caption text-secondary">${action.subtitle}</p>
+        <div class="flex-1 min-w-0">
+          <h3 class="card-title syllable-safe">${action.title}</h3>
+          <p class="card-subtitle">${action.subtitle}</p>
         </div>
       </div>
-      <p class="text-caption text-secondary mb-2">${action.desc}</p>
+      <p class="card-content text-secondary mb-2">${action.desc}</p>
     </article>
   `).join('');
 
