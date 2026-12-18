@@ -28,6 +28,15 @@ function getScreenElement(screenId) {
 let currentScreen = 'screen-inicio';
 let transitioning = false;
 
+/** Volta ao topo ignorando o scroll-behavior: smooth do CSS. */
+function resetScroll() {
+  const html = document.documentElement;
+  const anterior = html.style.scrollBehavior;
+  html.style.scrollBehavior = 'auto';
+  window.scrollTo(0, 0);
+  html.style.scrollBehavior = anterior;
+}
+
 function showScreen(screenId, direction = 'forward') {
   console.log('[Router] showScreen:', screenId, 'direction:', direction, 'currentScreen:', currentScreen);
   if (transitioning) return Promise.resolve();
@@ -46,9 +55,10 @@ function showScreen(screenId, direction = 'forward') {
   const animationDuration = prefersReducedMotion ? 0 : 300;
 
   return new Promise((resolve) => {
-    // Prepara tela de destino
+    // Prepara tela de destino e volta ao topo (nova tela começa do início)
     targetScreen.classList.remove('exiting', 'exiting-reverse', 'entering-reverse');
     targetScreen.classList.add('active');
+    resetScroll();
 
     const cleanup = () => {
       currentScreenEl.classList.remove('active', 'exiting', 'exiting-reverse');

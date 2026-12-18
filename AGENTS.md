@@ -17,12 +17,17 @@ Guia conciso para agentes de IA que trabalham neste projeto.
 - `precificador-pwa/` — aplicação PWA:
   - `index.html` — telas (Início, wizard 3 etapas, Cadastros, Histórico, Configurações).
   - `scripts/state.js` — estado reativo + IndexedDB + persistência.
+  - `scripts/pricing.js` — regras de preço puras (testadas com `node --test`).
+  - `scripts/domain.js` — regras puras de cadastro (compras, insumos, tipos, tamanhos, padrões).
+  - `scripts/historico.js` — ordenação, filtros e exportação CSV do histórico (puro).
   - `scripts/wizard.js` — lógica das 3 etapas de precificação.
+  - `scripts/cadastros.js` — UI de Compras, Insumos, Tipos, Tamanhos e Padrões (em sheets).
   - `scripts/app.js` — bootstrap, seed data, home, histórico, configurações, PWA/SW.
   - `scripts/router.js` — router por hash com transições de tela.
-  - `scripts/components.js` — toast, sheet, loading, formatadores.
-  - `styles/` — `tokens.css`, `components.css`, `layout.css`, `main.css` (+ `tokens-raizes-vivas.css`, ainda não importado).
+  - `scripts/components.js` — toast, sheet, loading, formatadores, `escapeHtml`.
+  - `styles/` — `tokens.css`, `components.css`, `layout.css`, `main.css`, `tokens-raizes-vivas.css` (tema via `data-theme="raizes-vivas"`).
   - `sw.js`, `manifest.json`, `icons/`.
+  - `tests/` — testes unitários (`pricing`, `domain`, `historico`) + `tests/e2e/fluxo.mjs`.
 - `src/`, `tests/` — **legado Excel congelado** (não alterar).
 - `.obsidian/` — configuração do editor; **não editar**.
 
@@ -40,5 +45,6 @@ Guia conciso para agentes de IA que trabalham neste projeto.
 
 - PWA (dev): `cd precificador-pwa; npm run dev` → `http://localhost:3000` (`npx serve . -p 3000`).
 - PWA (ícones): `cd precificador-pwa; npm run build:icons` (requer Chrome).
-- PWA (testes): ainda não configurados (`npm test` é placeholder; ver plano de recuperação).
+- PWA (testes): `cd precificador-pwa; npm test` (unitários com `node --test`).
+- PWA (E2E): com o dev server rodando, `cd precificador-pwa; npm run test:e2e` (Puppeteer-core + Edge/Chrome; `BROWSER_PATH` opcional).
 - Legado Excel: **não executar**.

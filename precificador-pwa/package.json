@@ -7,7 +7,8 @@
     "dev": "npx serve . -p 3000",
     "build:icons": "npx pwa-asset-generator ./icons/logo.svg ./icons --icon-only --favicon --apple-touch-icon --manifest ./manifest.json --background \"#FAF6F0\" --theme-color \"#C45A2A\" --padding 0.1",
     "build": "echo 'No build step needed - vanilla JS/CSS'",
-    "test": "node --test tests/"
+    "test": "node --test tests/",
+    "test:e2e": "node tests/e2e/fluxo.mjs"
   },
   "keywords": [
     "pwa",

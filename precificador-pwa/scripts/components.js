@@ -332,6 +332,19 @@ export function formatDate(date) {
 }
 
 /**
+ * Escapa texto para inserção segura em HTML
+ */
+export function escapeHtml(valor) {
+  return String(valor ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  }[c]));
+}
+
+/**
  * Gera ID único
  */
 export function generateId(prefix = 'ID') {

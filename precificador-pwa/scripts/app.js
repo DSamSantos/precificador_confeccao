@@ -7,8 +7,16 @@ import { loadFromIDB, recalculate, idb, STORES, state, notifyChange, DEFAULT_CON
 import { initWizard, syncWizardUI, refreshWizardData } from './wizard.js';
 import { initCadastrosScreen } from './cadastros.js';
 import { initRouter, navigate } from './router.js';
-import { showToast, initOnlineListener, vibrate, showLoading, createActionCard, formatCurrency, formatDate } from './components.js';
+import { showToast, initOnlineListener, vibrate, showLoading, createActionCard, formatCurrency, formatDate, escapeHtml } from './components.js';
 import { hojeISO } from './domain.js';
+import {
+  FAIXAS_PRECO,
+  filtrarHistorico,
+  gerarCSVHistorico,
+  mesAtualISO,
+  ordenarHistorico,
+  tiposDisponiveis,
+} from './historico.js';
 
 // ============================================================
 // SEED DATA — Migração do seed.py
@@ -252,8 +260,10 @@ function updateHomeSummary() {
   document.getElementById('resumo-insumos').textContent = data.insumos.filter((i) => i.ativo === 'S').length;
   document.getElementById('resumo-tipos').textContent = data.tipos.filter((t) => t.ativo === 'S').length;
 
-  const ultimaCompra = [...data.compras].sort((a, b) =>
-    String(b.data || '').localeCompare(String(a.data || ''))
+  const ultimaCompra = [...data.compras].sort(
+    (a, b) =>
+      String(b.data || '').localeCompare(String(a.data || '')) ||
+      String(b.id || '').localeCompare(String(a.id || ''))
   )[0];
   document.getElementById('resumo-ultima-compra').textContent = ultimaCompra ? formatDate(ultimaCompra.data) : '—';
 
@@ -269,10 +279,7 @@ function updateUltimaPeca() {
   const emptyStateEl = document.getElementById('empty-state-cultural');
 
   if (data.historico.length > 0) {
-    const ultima = [...data.historico].sort((a, b) =>
-      String(b.data || '').localeCompare(String(a.data || '')) ||
-      String(b.id || '').localeCompare(String(a.id || ''))
-    )[0];
+    const ultima = ordenarHistorico(data.historico)[0];
     document.getElementById('ultima-peca-tipo').textContent = `${ultima.tipo} · ${ultima.tamanho} · ${ultima.qtd} un`;
     document.getElementById('ultima-peca-preco').textContent = formatCurrency(ultima.preco_sugerido);
     if (ultimaPecaEl) ultimaPecaEl.style.display = 'block';
@@ -305,6 +312,8 @@ function initFooterNav() {
 // HISTÓRICO SCREEN — Com Filtros e Ações
 // ============================================================
 let historicoFilter = 'todos';
+let historicoTipo = '';
+let historicoFaixa = '';
 
 function initHistoricoScreen() {
   renderHistorico();
@@ -321,24 +330,68 @@ function initHistoricoFilters() {
   const filterContainer = document.getElementById('historico-filtros');
   if (!filterContainer) return;
 
+  // Preenche as opções de faixa de preço
+  const faixaSelect = document.getElementById('filtro-faixa');
+  if (faixaSelect) {
+    faixaSelect.innerHTML = '<option value="">Todas as faixas</option>' +
+      FAIXAS_PRECO.map((f) => `<option value="${f.id}">${escapeHtml(f.label)}</option>`).join('');
+    faixaSelect.addEventListener('change', () => {
+      historicoFaixa = faixaSelect.value;
+      renderHistorico();
+    });
+  }
+
+  const tipoSelect = document.getElementById('filtro-tipo');
+  if (tipoSelect) {
+    tipoSelect.addEventListener('change', () => {
+      historicoTipo = tipoSelect.value;
+      renderHistorico();
+    });
+  }
+
   filterContainer.querySelectorAll('.filter-chip').forEach((chip) => {
     chip.addEventListener('click', () => {
       historicoFilter = chip.dataset.filter;
       // Update visual state
       filterContainer.querySelectorAll('.filter-chip').forEach((c) => {
         c.classList.toggle('active', c.dataset.filter === historicoFilter);
-        c.setAttribute('aria-pressed', c.dataset.filter === historicoFilter);
+        c.setAttribute('aria-pressed', String(c.dataset.filter === historicoFilter));
       });
+      atualizarFiltrosDetalhe();
       renderHistorico();
     });
   });
+
+  atualizarFiltrosDetalhe();
 }
 
-function ordenarHistorico(historico) {
-  return [...historico].sort((a, b) =>
-    String(b.data || '').localeCompare(String(a.data || '')) ||
-    String(b.id || '').localeCompare(String(a.id || ''))
-  );
+/** Mostra/oculta os selects de Tipo e Faixa conforme o chip ativo. */
+function atualizarFiltrosDetalhe() {
+  const detalhe = document.getElementById('historico-filtros-detalhe');
+  const tipoWrap = document.getElementById('filtro-tipo-wrap');
+  const faixaWrap = document.getElementById('filtro-faixa-wrap');
+  if (!detalhe) return;
+
+  const mostrarTipo = historicoFilter === 'tipo';
+  const mostrarFaixa = historicoFilter === 'faixa';
+  detalhe.hidden = !(mostrarTipo || mostrarFaixa);
+  if (tipoWrap) tipoWrap.hidden = !mostrarTipo;
+  if (faixaWrap) faixaWrap.hidden = !mostrarFaixa;
+}
+
+/** Atualiza as opções do select de Tipo com os tipos presentes no histórico. */
+function atualizarOpcoesTipoHistorico(historico) {
+  const tipoSelect = document.getElementById('filtro-tipo');
+  if (!tipoSelect) return;
+
+  const tipos = tiposDisponiveis(historico);
+  if (historicoTipo && !tipos.some((t) => t.toLowerCase() === historicoTipo.toLowerCase())) {
+    historicoTipo = '';
+  }
+
+  tipoSelect.innerHTML = '<option value="">Todos os tipos</option>' +
+    tipos.map((t) => `<option value="${escapeHtml(t)}" ${t.toLowerCase() === historicoTipo.toLowerCase() ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('');
+  tipoSelect.value = historicoTipo;
 }
 
 function renderHistorico() {
@@ -348,49 +401,47 @@ function renderHistorico() {
 
   if (!tbody) return;
 
-  // Apply filter
-  let filtered = ordenarHistorico(historico);
-  const now = new Date();
-  const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  atualizarOpcoesTipoHistorico(historico);
 
-  switch (historicoFilter) {
-    case 'mes':
-      filtered = filtered.filter((h) => String(h.data || '').startsWith(thisMonth));
-      break;
-    case 'tipo':
-      // Sort by tipo
-      filtered = [...filtered].sort((a, b) => String(a.tipo || '').localeCompare(String(b.tipo || ''), 'pt-BR'));
-      break;
-    case 'faixa':
-      // Sort by total (price range)
-      filtered = [...filtered].sort((a, b) => Number(b.total) - Number(a.total));
-      break;
-    default:
-      break;
-  }
+  const filtered = filtrarHistorico(historico, historicoFilter, {
+    mesAtual: mesAtualISO(),
+    tipo: historicoTipo,
+    faixaId: historicoFaixa,
+  });
 
   if (filtered.length === 0) {
     tbody.innerHTML = '';
-    if (emptyState) emptyState.style.display = 'block';
+    if (emptyState) {
+      const temHistorico = historico.length > 0;
+      const titulo = document.getElementById('historico-vazio-titulo');
+      const texto = document.getElementById('historico-vazio-texto');
+      if (titulo) titulo.textContent = temHistorico ? 'Nenhuma peça encontrada' : 'Nenhum preço salvo ainda';
+      if (texto) {
+        texto.textContent = temHistorico
+          ? 'Ajuste ou limpe os filtros para ver suas peças precificadas.'
+          : 'Sua primeira peça precificada aparecerá aqui automaticamente.';
+      }
+      emptyState.style.display = 'block';
+    }
     return;
   }
 
   if (emptyState) emptyState.style.display = 'none';
 
   tbody.innerHTML = filtered.map((h) => `
-    <tr data-id="${h.id}">
+    <tr data-id="${escapeHtml(h.id)}">
       <td data-label="Data">${formatDate(h.data)}</td>
-      <td data-label="Tipo"><span class="text-caption font-semibold text-brand">${h.tipo}</span></td>
-      <td data-label="Tam" class="text-center">${h.tamanho}</td>
-      <td data-label="Qtd" class="text-center">${h.qtd}</td>
+      <td data-label="Tipo"><span class="text-caption font-semibold text-brand">${escapeHtml(h.tipo)}</span></td>
+      <td data-label="Tam" class="text-center">${escapeHtml(h.tamanho)}</td>
+      <td data-label="Qtd" class="text-center">${escapeHtml(h.qtd)}</td>
       <td data-label="Base" class="text-right">${formatCurrency(h.preco_base)}</td>
       <td data-label="Sugerido" class="text-right">${formatCurrency(h.preco_sugerido)}</td>
       <td data-label="Total" class="text-right"><strong style="color: var(--color-text-brand);">${formatCurrency(h.total)}</strong></td>
       <td data-label="Ações" class="text-center">
         <div class="flex gap-1 justify-center">
-          <button type="button" class="btn btn-ghost btn-sm" data-action="editar" data-id="${h.id}" aria-label="Editar ${h.tipo} ${h.tamanho}">✏️</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-action="duplicar" data-id="${h.id}" aria-label="Duplicar ${h.tipo} ${h.tamanho}">📋</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-action="excluir" data-id="${h.id}" aria-label="Excluir ${h.tipo} ${h.tamanho}" style="color: var(--color-error-500);">🗑️</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-action="editar" data-id="${escapeHtml(h.id)}" aria-label="Editar ${escapeHtml(h.tipo)} ${escapeHtml(h.tamanho)}">✏️</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-action="duplicar" data-id="${escapeHtml(h.id)}" aria-label="Duplicar ${escapeHtml(h.tipo)} ${escapeHtml(h.tamanho)}">📋</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-action="excluir" data-id="${escapeHtml(h.id)}" aria-label="Excluir ${escapeHtml(h.tipo)} ${escapeHtml(h.tamanho)}" style="color: var(--color-error-500);">🗑️</button>
         </div>
       </td>
     </tr>
@@ -423,17 +474,15 @@ async function handleHistoricoAction(action, id) {
       // Criar novo item baseado no histórico
       const novo = { ...item, id: `PRC-${Date.now()}`, data: hojeISO() };
       await idb.put(STORES.HISTORICO, novo);
-      state.data.historico.unshift(novo);
-      renderHistorico();
-      updateHomeSummary();
+      state.data.historico = [novo, ...state.data.historico];
+      window.dispatchEvent(new CustomEvent('precificador:changed'));
       showToast('Peça duplicada! 📋', 'success');
       break;
     case 'excluir':
       if (confirm(`Excluir "${item.tipo} ${item.tamanho}" do histórico?`)) {
         await idb.delete(STORES.HISTORICO, id);
         state.data.historico = state.data.historico.filter((h) => h.id !== id);
-        renderHistorico();
-        updateHomeSummary();
+        window.dispatchEvent(new CustomEvent('precificador:changed'));
         showToast('Peça excluída 🗑️', 'success');
       }
       break;
@@ -487,25 +536,8 @@ async function exportHistorico() {
     return;
   }
 
-  const headers = ['Data', 'Tipo', 'Tamanho', 'Faixa Etária', 'Qtd', 'Custo Insumos', 'Mão de Obra', 'Fator', 'Subtotal', 'Margem Lucro %', 'Preço Base', 'Margem Extra %', 'Preço Sugerido', 'Total'];
-  const rows = historico.map((h) => [
-    h.data,
-    h.tipo,
-    h.tamanho,
-    h.faixa_etaria,
-    h.qtd,
-    formatCurrency(h.custo_insumos),
-    formatCurrency(h.mao_de_obra),
-    h.fator,
-    formatCurrency(h.subtotal),
-    `${(h.margem_lucro * 100).toFixed(0)}%`,
-    formatCurrency(h.preco_base),
-    `${(h.margem_extra * 100).toFixed(0)}%`,
-    formatCurrency(h.preco_sugerido),
-    formatCurrency(h.total),
-  ]);
-
-  const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  // BOM para o Excel reconhecer UTF-8 (acentos e R$)
+  const csv = `\uFEFF${gerarCSVHistorico(historico)}`;
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
 

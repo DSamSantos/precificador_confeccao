@@ -14,8 +14,9 @@ Guia para agentes que trabalham no código deste repositório.
 ```bash
 cd precificador-pwa
 npm run dev          # http://localhost:3000 (npx serve . -p 3000)
+npm test             # testes unitários (node --test tests/) — pricing, domain, historico
+npm run test:e2e     # E2E com Edge/Chrome via puppeteer-core (requer dev server)
 npm run build:icons  # gera ícones PWA a partir de icons/logo.svg (requer Chrome)
-# npm test           # placeholder — testes ainda não configurados
 ```
 
 ## Arquitetura do PWA
@@ -26,17 +27,26 @@ precificador-pwa/
 ├── manifest.json       # PWA (standalone, portrait, shortcuts)
 ├── sw.js               # Service Worker (cache-first estáticos, network-first HTML)
 ├── styles/
-│   ├── tokens.css      # Custom properties (cores, spacing, tipografia)
+│   ├── tokens.css      # Custom properties (cores, spacing, tipografia, dark mode)
 │   ├── components.css  # card, btn, input-field, number-stepper, sheet, toast, data-table
 │   ├── layout.css      # container, utilitários, transições de tela
 │   ├── main.css        # imports + fontes
-│   └── tokens-raizes-vivas.css  # tema alternativo (ainda não importado)
-└── scripts/
-    ├── state.js        # IndexedDB + estado + recalculate + persistência
-    ├── wizard.js       # Lógica das 3 etapas de precificação
-    ├── router.js       # Hash router com transições
-    ├── components.js   # Toast, sheet, loading, formatadores, vibrate
-    └── app.js          # Bootstrap, SEED_DATA, home, histórico, config, PWA
+│   └── tokens-raizes-vivas.css  # tema alternativo via [data-theme="raizes-vivas"]
+├── scripts/
+│   ├── state.js        # IndexedDB + estado + recalculate + persistência
+│   ├── pricing.js      # Regras de preço puras (testável em node --test)
+│   ├── domain.js       # Regras de cadastro puras (compras, insumos, tipos, tamanhos, padrões)
+│   ├── historico.js    # Ordenação, filtros e CSV do histórico (puro)
+│   ├── wizard.js       # Lógica das 3 etapas de precificação
+│   ├── cadastros.js    # UI de Compras/Insumos/Tipos/Tamanhos/Padrões em sheets
+│   ├── router.js       # Hash router com transições
+│   ├── components.js   # Toast, sheet, loading, formatadores, escapeHtml, vibrate
+│   └── app.js          # Bootstrap, SEED_DATA, home, histórico, config, PWA
+└── tests/
+    ├── pricing.test.mjs
+    ├── domain.test.mjs
+    ├── historico.test.mjs
+    └── e2e/fluxo.mjs   # Roteiro E2E automatizado
 ```
 
 **Telas/rotas:** `/inicio`, `/precificar` (etapa 1), `/materiais` (etapa 2), `/trabalho` (etapa 3), `/cadastrar`, `/historico`, `/config`.
@@ -64,20 +74,20 @@ Total                = PS × Quantidade
 - **Direção acordada:** usar o design system existente em `styles/components.css` + `tokens.css` (`card`, `btn`, `input-field`, `number-stepper`, `sheet`, `toast`, `data-table`). **Não** usar classes `glass-*`/`btn-glass*` (redesign glassmorphism abandonado).
 - Paleta "Axé": terracota (`--color-brand-500: #C45A2A`), verde-folha (`--color-success-500`), ocre (`--color-warning-500`), índigo (`--color-info-500`).
 - Mobile-first: alvos de toque ≥44px, foco visível, `prefers-reduced-motion`, safe areas, contraste WCAG AA.
-- Tema alternativo "Raízes Vivas": `styles/tokens-raizes-vivas.css` (precisa de integração via `data-theme`).
+- Tema alternativo "Raízes Vivas": `styles/tokens-raizes-vivas.css`, aplicado via `data-theme="raizes-vivas"` no `<html>` (selecionável em Configurações).
 
 ## Estado atual (dez/2026)
 
 | Item | Status |
 |------|--------|
 | Excel (legado) | 🧊 Congelado/descontinuado |
-| PWA — boot | 🔴 Quebrado (erro de link em `state.js`; plano de recuperação em execução) |
-| PWA — wizard/home/histórico/config | 🟡 Parcial — lógica presente, bugs de integração |
-| PWA — Cadastros/Compras | 🔴 Placeholder ("Em desenvolvimento") |
-| PWA — ícones/manifest | 🟡 Faltam PNGs dos ícones; shortcuts com URL a corrigir |
-| PWA — testes | 🔴 Não configurados |
+| PWA — boot e reatividade | ✅ Funcionando (estado reativo + IndexedDB) |
+| PWA — wizard/home/histórico/config | ✅ Completo (filtros reais no Histórico, CSV escapado) |
+| PWA — Cadastros/Compras | ✅ Compras, Insumos, Tipos, Tamanhos e Padrões em sheets |
+| PWA — UI/tema/ícones/manifest | ✅ Design system, tema Raízes Vivas, dark mode, ícones PNG, shortcuts |
+| PWA — testes | ✅ `npm test` (pricing/domain/histórico) + `npm run test:e2e` |
 
-Plano de recuperação: `C:\Users\santo\.opencode\plan\plano-recuperacao-pwa.md`.
+Plano de recuperação (concluído): `C:\Users\santo\.opencode\plan\plano-recuperacao-pwa.md`.
 
 ## Arquivos-chave
 
@@ -88,7 +98,11 @@ Plano de recuperação: `C:\Users\santo\.opencode\plan\plano-recuperacao-pwa.md`
 | `docs/DESIGN_SYSTEM.md` | Tokens e componentes (inclui seção glassmorphism — fora do escopo atual) |
 | `docs/PLANO_DE_MELHORIA.md` | Roadmap de UX |
 | `precificador-pwa/scripts/state.js` | Estado + IndexedDB |
+| `precificador-pwa/scripts/pricing.js` | Regras de preço puras |
+| `precificador-pwa/scripts/domain.js` | Regras de cadastro puras |
+| `precificador-pwa/scripts/historico.js` | Filtros e CSV do histórico |
 | `precificador-pwa/scripts/wizard.js` | Lógica de precificação |
+| `precificador-pwa/scripts/cadastros.js` | UI dos cadastros |
 | `precificador-pwa/scripts/app.js` | Seed data + telas |
 | `precificador-pwa/index.html` | Markup das telas |
 
