@@ -8,38 +8,37 @@ Guia conciso para agentes de IA que trabalham neste projeto.
 
 - **Precificador**: ferramenta para precificar produtos de costura para **Danielle Corrêa**, costureira autônoma de uma casa de axé.
 - Objetivo: controlar a compra de **insumos**, padronizar as peças (tipos, tamanhos, dificuldade) e formar o **preço** (preço base + preço sugerido).
-- **Estado atual**: MVP implementado como workbook `Precificador.xlsx` gerado por
-  script. `src/precificador_builder/seed.py` é a fonte única (modelo em
-  `model.py`); build primário via officecli (`src/build_workbook.ps1` +
-  `src/emit_officecli_ops.py`); fallback openpyxl (`src/build_workbook.py` +
-  `builder.py`); regras em `docs/Regras de precificação.md`.
+- **Produto ativo**: PWA mobile-first em `precificador-pwa/` (HTML/CSS/JS vanilla, IndexedDB, Service Worker, offline-first). Dados de seed em `precificador-pwa/scripts/app.js` (`SEED_DATA`).
+- **Legado (descontinuado)**: trilha Excel em `src/` + `tests/` + `Precificador*.xlsx`. Não atualizar, não gerar builds, não rodar testes dessa trilha.
 
 ## Estrutura do repositório
 
-- `docs/` — especificação, contexto e regras de negócio (versão da verdade);
-  inclui `docs/Regras de precificação.md` (fórmulas implementadas + checklist).
-- `src/` — geradores do workbook: fonte única em
-  `src/precificador_builder/{model,seed}.py`; primário officecli
-  (`src/build_workbook.ps1`, `src/emit_officecli_ops.py`); fallback openpyxl
-  (`src/build_workbook.py`, `precificador_builder/builder.py`).
-- `tests/` — `tests/test_build_workbook.py` (pytest, 6 testes de estrutura/paridade).
+- `docs/` — contexto e regras de negócio (versão da verdade): `docs/Contexto geral.md`, `docs/Regras de precificação.md`, `docs/DESIGN_SYSTEM.md`, `docs/PLANO_DE_MELHORIA.md`.
+- `precificador-pwa/` — aplicação PWA:
+  - `index.html` — telas (Início, wizard 3 etapas, Cadastros, Histórico, Configurações).
+  - `scripts/state.js` — estado reativo + IndexedDB + persistência.
+  - `scripts/wizard.js` — lógica das 3 etapas de precificação.
+  - `scripts/app.js` — bootstrap, seed data, home, histórico, configurações, PWA/SW.
+  - `scripts/router.js` — router por hash com transições de tela.
+  - `scripts/components.js` — toast, sheet, loading, formatadores.
+  - `styles/` — `tokens.css`, `components.css`, `layout.css`, `main.css` (+ `tokens-raizes-vivas.css`, ainda não importado).
+  - `sw.js`, `manifest.json`, `icons/`.
+- `src/`, `tests/` — **legado Excel congelado** (não alterar).
 - `.obsidian/` — configuração do editor; **não editar**.
 
 ## Regras de trabalho para agentes
 
 1. **Sempre ler `docs/Contexto geral.md` antes de propor mudanças de domínio** — é a fonte das regras de negócio.
 2. **Idioma**: código, documentação e interfaces em **português (pt-BR)**.
-3. Manter o rumo do MVP: dados em planilhas em segundo plano + telas de uso; sem inventar stack não acordada.
-4. **Não** modelar estoque nem saída de produtos no MVP — hoje o controle é apenas do valor investido por item/insumo.
+3. **Dirigir o PWA**, não a planilha. Sem inventar stack não acordada (vanilla JS/CSS + IndexedDB; sem framework).
+4. **Não** modelar estoque nem saída de produtos no MVP — o controle é apenas do valor investido por item/insumo.
 5. Usar a terminologia do domínio: **Insumo**, **Tipo de Roupa** (Ração | Festa | Santo), **Tamanho** (PP, P, M, G, GG; faixas etárias: bebê, criança, adulto), **Dificuldade/Tempo**, **Preço Base**, **Preço Sugerido**, **Margem de Lucro**, **Margem Extra**.
+6. **Direção visual acordada**: design system atual (`card`, `btn`, `input-field`, `number-stepper`, `sheet`, `toast` de `styles/components.css` + `tokens.css`). Não usar classes `glass-*` / `btn-glass*`.
+7. **Regra de preço**: `Valor Unit. Aplicado` = maior preço pago (ou último, conforme config); `MO = horas × valor_hora_base`; `Subtotal = (CI + MO) × fator`; `Margem Lucro %` pela régua (`Fácil ≤1,0: 30%`, `Médio ≤1,5: 40%`, `Alto ≤99: 50%`); `Preço Base = Subtotal × (1 + margem)`; `Preço Sugerido = MAX(PB × (1 + margem extra), valor_min_peca)`; `Total = PS × qtd`. Detalhes em `docs/Regras de precificação.md`.
 
 ## Comandos
 
-- Ambiente: `python -m venv .venv; .venv\Scripts\python -m pip install -r requirements.txt`
-  (openpyxl + pytest).
-- Build primário (officecli): `powershell -ExecutionPolicy Bypass -File .\src\build_workbook.ps1`
-  → gera `Precificador.xlsx` na raiz (+ `officecli validate Precificador.xlsx`).
-- Fallback (openpyxl): `.venv\Scripts\python src\build_workbook.py`
-  → gera `Precificador_fallback.xlsx`.
-- Testes: `$env:PYTHONPATH='src'; .venv\Scripts\python -m pytest tests -q`
-  (6 testes) e `.venv\Scripts\python .build\_parity.py` (paridade primário × fallback).
+- PWA (dev): `cd precificador-pwa; npm run dev` → `http://localhost:3000` (`npx serve . -p 3000`).
+- PWA (ícones): `cd precificador-pwa; npm run build:icons` (requer Chrome).
+- PWA (testes): ainda não configurados (`npm test` é placeholder; ver plano de recuperação).
+- Legado Excel: **não executar**.

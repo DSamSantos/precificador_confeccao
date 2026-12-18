@@ -4,10 +4,8 @@ __pycache__/
 .venv/
 .pytest_cache/
 
-# Node.js (playwright experiment)
+# Node.js
 node_modules/
-package.json
-package-lock.json
 
 # Build temporário do officecli (chunks JSON)
 .build/
@@ -26,5 +24,8 @@ Precificador_fallback.xlsx
 
 # OS
 .DS_Store
-Thumbs.dbreceipts/
+Thumbs.db
+
+# Logs de ferramentas de agente
+receipts/
 review-receipts/
