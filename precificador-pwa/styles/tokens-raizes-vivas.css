@@ -5,7 +5,7 @@
    ========================================================================== */
 
 /* --- Base neutras: papel envelhecido, mais quente --- */
-:root {
+:root[data-theme="raizes-vivas"] {
   --color-bg-primary: #FDF8F3;
   --color-bg-secondary: #F5EDE3;
   --color-bg-tertiary: #ECE3D7;
@@ -13,9 +13,10 @@
 
   --color-text-primary: #2D241E;
   --color-text-secondary: #6D5E55;
-  --color-text-tertiary: #9D8A74;
+  --color-text-tertiary: #746357;
   --color-text-inverse: #FDF8F3;
   --color-text-link: #8D370C;
+  --color-text-brand: #8D370C;
 
   /* --- Brand / Primária: Terracota Profundo (barro queimado, Oxalá) --- */
   --color-brand-50: #FEF3F0;
@@ -99,7 +100,7 @@
    Fundo marrom-profundo (não preto puro), texto creme-quente
    ========================================================================== */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root[data-theme="raizes-vivas"] {
     --color-bg-primary: #2D241E;
     --color-bg-secondary: #3D332A;
     --color-bg-tertiary: #4D4035;
@@ -107,9 +108,16 @@
 
     --color-text-primary: #FDF8F3;
     --color-text-secondary: #C2AEA3;
-    --color-text-tertiary: #9D8A74;
-    --color-text-inverse: #2D241E;
+    --color-text-tertiary: #A8968A;
+    --color-text-inverse: #FDF8F3;
     --color-text-link: #EBB39A;
+    --color-text-brand: #EBB39A;
+
+    /* Tons claros da marca viram superfícies escuras tintadas no dark */
+    --color-brand-50: #32201A;
+    --color-brand-100: #40271F;
+    --color-brand-200: #503126;
+    --color-brand-300: #633C2D;
 
     /* Brand/success/warning/error/info MANTÊM — identidade cultural */
 

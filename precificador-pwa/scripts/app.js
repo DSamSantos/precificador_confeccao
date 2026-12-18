@@ -389,7 +389,7 @@ function renderHistorico() {
       <td data-label="Qtd" class="text-center">${h.qtd}</td>
       <td data-label="Base" class="text-right">${formatCurrency(h.preco_base)}</td>
       <td data-label="Sugerido" class="text-right">${formatCurrency(h.preco_sugerido)}</td>
-      <td data-label="Total" class="text-right"><strong style="color: var(--color-brand-500);">${formatCurrency(h.total)}</strong></td>
+      <td data-label="Total" class="text-right"><strong style="color: var(--color-text-brand);">${formatCurrency(h.total)}</strong></td>
       <td data-label="Ações" class="text-center">
         <div class="flex gap-1 justify-center">
           <button type="button" class="btn btn-ghost btn-sm" data-action="editar" data-id="${h.id}" aria-label="Editar ${h.tipo} ${h.tamanho}">✏️</button>
@@ -642,13 +642,7 @@ function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   // Atualiza meta theme-color para PWA
   const metaThemeColor = document.querySelector('meta[name="theme-color"]');
-  if (metaThemeColor) {
-    if (theme === 'raizes-vivas') {
-      metaThemeColor.setAttribute('content', '#FDF8F3');
-    } else {
-      metaThemeColor.setAttribute('content', '#FAF6F0');
-    }
-  }
+  if (metaThemeColor) metaThemeColor.setAttribute('content', '#C45A2A');
 }
 
 /**

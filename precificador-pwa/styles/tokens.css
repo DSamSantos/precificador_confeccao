@@ -17,9 +17,10 @@
 
   --color-text-primary: #1A1612;         /* texto principal */
   --color-text-secondary: #5C4E3D;       /* labels, helper text */
-  --color-text-tertiary: #9D8A74;        /* placeholder, disabled */
+  --color-text-tertiary: #746357;        /* placeholder, disabled (AA em fundo claro) */
   --color-text-inverse: #FAF6F0;         /* texto sobre fundo escuro */
-  --color-text-link: #FA520F;            /* links / primary CTA */
+  --color-text-link: #B83503;            /* links / primary CTA (AA em fundo claro) */
+  --color-text-brand: #B83503;           /* texto com cor da marca em fundo claro (AA) */
 
   /* --- Brand Primary: Laranja saturado (CTA dominante) --- */
   --color-brand-50: #FFFDF5;
@@ -180,61 +181,6 @@
   --bp-xl: 768px;    /* tablets */
   --bp-2xl: 1024px;  /* desktop */
 
-  /* --- DARK MODE --- */
-  @media (prefers-color-scheme: dark) {
-    :root {
-      /* Base neutras invertidas — fundo marrom-profundo, não preto puro */
-      --color-bg-primary: #1A1612;
-      --color-bg-secondary: #241E18;
-      --color-bg-tertiary: #2E261F;
-      --color-bg-inverse: #FAF6F0;
-
-      --color-text-primary: #FAF6F0;
-      --color-text-secondary: #C4B5A0;
-      --color-text-tertiary: #9D8A74;
-      --color-text-inverse: #1A1612;
-      --color-text-link: #FFB83E;            /* sunshine-500 mais legível no escuro */
-
-      /* Brand/success/warning/error/info MANTÊM — são identidade visual */
-      /* Apenas ajustam backgrounds de containers */
-
-      /* Bordas mais sutis no escuro */
-      --color-border-subtle: #3D332A;
-      --color-border-default: #4D4035;
-      --color-border-strong: #6B5A48;
-      --color-border-focus: var(--color-brand-300);
-
-      /* Sombras mais profundas no dark mode */
-      --shadow-1: 0 1px 2px rgba(0,0,0,0.3), 0 1px 1px rgba(0,0,0,0.2);
-      --shadow-2: 0 2px 4px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.3);
-      --shadow-3: 0 4px 8px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.4);
-      --shadow-4: 0 8px 16px rgba(0,0,0,0.6), 0 4px 8px rgba(0,0,0,0.5);
-      --shadow-atmos: 0 12px 24px -4px rgba(0,0,0,0.2);
-
-      /* Focus ring no dark */
-      --focus-ring: 0 0 0 3px rgba(var(--color-brand-300-rgb), 0.6);
-    }
-  }
-
-  /* --- REDUCED MOTION --- */
-  @media (prefers-reduced-motion: reduce) {
-    :root {
-      --duration-100: 0ms;
-      --duration-200: 0ms;
-      --duration-300: 0ms;
-      --duration-400: 0ms;
-      --duration-500: 0ms;
-    }
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
-  }
-
   /* --- ESPAÇAMENTO — Base 4px (8pt grid), mobile-first --- */
   --space-0: 0;
   --space-1: 0.25rem;   /* 4px */
@@ -280,7 +226,64 @@
   --stripe-gradient: linear-gradient(90deg, var(--color-brand-700) 0%, var(--color-brand-500) 50%, var(--color-brand-300) 100%);
 }
 
-/* Dark mode stripe colors */
+/* --- DARK MODE (tema padrão) --- */
 @media (prefers-color-scheme: dark) {
-  --stripe-gradient: linear-gradient(90deg, var(--color-brand-600) 0%, var(--color-brand-500) 50%, var(--color-brand-400) 100%);
+  :root {
+    /* Base neutras invertidas — fundo marrom-profundo, não preto puro */
+    --color-bg-primary: #1A1612;
+    --color-bg-secondary: #241E18;
+    --color-bg-tertiary: #2E261F;
+    --color-bg-inverse: #FAF6F0;
+
+    --color-text-primary: #FAF6F0;
+    --color-text-secondary: #C4B5A0;
+    --color-text-tertiary: #9D8A74;
+    --color-text-inverse: #FAF6F0;
+    --color-text-link: #FFB83E;
+    --color-text-brand: #FA520F;
+
+    /* Tons claros da marca viram superfícies escuras tintadas no dark */
+    --color-brand-50: #2A1A13;
+    --color-brand-100: #3A2318;
+    --color-brand-200: #4A2C1E;
+    --color-brand-300: #5C3625;
+
+    /* Bordas mais sutis no escuro */
+    --color-border-subtle: #3D332A;
+    --color-border-default: #4D4035;
+    --color-border-strong: #6B5A48;
+    --color-border-focus: var(--color-brand-300);
+
+    /* Sombras mais profundas no dark mode */
+    --shadow-1: 0 1px 2px rgba(0,0,0,0.3), 0 1px 1px rgba(0,0,0,0.2);
+    --shadow-2: 0 2px 4px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.3);
+    --shadow-3: 0 4px 8px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.4);
+    --shadow-4: 0 8px 16px rgba(0,0,0,0.6), 0 4px 8px rgba(0,0,0,0.5);
+    --shadow-atmos: 0 12px 24px -4px rgba(0,0,0,0.2);
+
+    /* Focus ring no dark */
+    --focus-ring: 0 0 0 3px rgba(var(--color-brand-300-rgb), 0.6);
+
+    /* Dark mode stripe colors */
+    --stripe-gradient: linear-gradient(90deg, var(--color-brand-600) 0%, var(--color-brand-500) 50%, var(--color-brand-400) 100%);
+  }
+}
+
+/* --- REDUCED MOTION --- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-100: 0ms;
+    --duration-200: 0ms;
+    --duration-300: 0ms;
+    --duration-400: 0ms;
+    --duration-500: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

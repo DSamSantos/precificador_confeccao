@@ -6,6 +6,8 @@
 @import './tokens.css';
 @import './components.css';
 @import './layout.css';
+/* Tema opcional "Raízes Vivas" (ativado via data-theme="raizes-vivas" no <html>) */
+@import './tokens-raizes-vivas.css';
 
 /* ============================================================
    OVERRIDES / CUSTOMIZAÇÕES ESPECÍFICAS DO APP
@@ -25,6 +27,8 @@ body {
 }
 button, input, select, textarea { font-family: var(--font-family-base); }
 img, svg { max-width: 100%; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+legend { padding: 0; }
 
 /* Ajustes finos para o app */
 html { scroll-behavior: smooth; }
