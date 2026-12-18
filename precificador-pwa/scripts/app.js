@@ -3,8 +3,8 @@
    Inicialização, PWA install, service worker, seed data
    ============================================================ */
 
-import { loadFromIDB, recalculate, idb, STORES, state } from './state.js';
-import { initWizard } from './wizard.js';
+import { loadFromIDB, recalculate, idb, STORES, state, notifyChange, DEFAULT_CONFIG } from './state.js';
+import { initWizard, syncWizardUI } from './wizard.js';
 import { initRouter, navigate } from './router.js';
 import { showToast, initOnlineListener, vibrate, showLoading, createActionCard, formatCurrency, formatDate } from './components.js';
 
@@ -59,9 +59,7 @@ const SEED_DATA = {
     { id: 'COM-003', data: '2026-09-02', insumo: 'Elástico 2cm', quantidade: 5, valor_total: 15, fornecedor: 'Fornecedor B', observacao: '' },
   ],
   [STORES.CONFIG]: [
-    { id: 'config', chave: 'valor_hora_base', valor: 15.0, descricao: 'Valor da hora de mão de obra (R$)' },
-    { id: 'config', chave: 'regra_valor_insumo', valor: 'maior', descricao: 'maior preço pago ou último (maior|ultimo)' },
-    { id: 'config', chave: 'valor_min_peca', valor: 0.0, descricao: 'Piso mínimo por peça (R$)' },
+    { id: 'config', ...DEFAULT_CONFIG },
   ],
   [STORES.REGUA_MARGEM]: [
     { id: 'RM-001', nivel: 'Fácil', fatorMax: 1.0, margemLucro: 0.30 },
@@ -121,8 +119,12 @@ async function initApp() {
     // 11. Online/offline listeners
     initOnlineListener();
 
-    // 12. Vibrate on load (feedback tátil)
-    vibrate([30]);
+    // 12. Atualiza telas quando dados mudam (ex.: salvar precificação)
+    window.addEventListener('precificador:changed', () => {
+      updateHomeSummary();
+      updateUltimaPeca();
+      renderHistorico();
+    });
 
     hideLoading();
     showToast('Bem-vinda, Danielle! ✨', 'success');
@@ -203,22 +205,19 @@ function renderHomeActions() {
   if (!container) return;
 
   container.innerHTML = HOME_ACTIONS.map((action) => `
-    <article class="glass-card glass-card-lg glass-card-interactive"
+    <article class="card card-elevated card-interactive"
              tabindex="0" role="button"
              aria-label="${action.title}: ${action.desc}"
-             data-action="${action.id}"
-             style="min-height: 140px; display: flex; flex-direction: column;">
-      <div class="glass-card-header">
-        <span class="icon" style="font-size: 2.25rem; background: var(--glass-bg-hover-card);">${action.icon}</span>
-        <div class="flex-1 min-w-0">
-          <h3 class="glass-card-title">${action.title}</h3>
-          <p class="glass-card-subtitle">${action.subtitle}</p>
+             data-action="${action.id}">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="text-title-md" aria-hidden="true">${action.icon}</span>
+        <div class="flex-1">
+          <h3 class="text-title-sm font-semibold">${action.title}</h3>
+          <p class="text-caption text-secondary">${action.subtitle}</p>
         </div>
       </div>
-      <p class="glass-card-content text-caption text-secondary flex-1">${action.desc}</p>
-      <div class="glass-card-actions">
-        <span class="glass-card-badge" style="font-size: 0.65rem;">${action.cultural}</span>
-      </div>
+      <p class="text-caption text-secondary mb-2">${action.desc}</p>
+      <span class="text-overline text-tertiary">${action.cultural}</span>
     </article>
   `).join('');
 
@@ -250,7 +249,9 @@ function updateHomeSummary() {
   document.getElementById('resumo-insumos').textContent = data.insumos.filter((i) => i.ativo === 'S').length;
   document.getElementById('resumo-tipos').textContent = data.tipos.filter((t) => t.ativo === 'S').length;
 
-  const ultimaCompra = data.compras[0];
+  const ultimaCompra = [...data.compras].sort((a, b) =>
+    String(b.data || '').localeCompare(String(a.data || ''))
+  )[0];
   document.getElementById('resumo-ultima-compra').textContent = ultimaCompra ? formatDate(ultimaCompra.data) : '—';
 
   document.getElementById('resumo-pecas').textContent = data.historico.length;
@@ -299,11 +300,10 @@ function initFooterNav() {
 // ============================================================
 function initCadastrarScreen() {
   // Cards interativos para navegar para seções específicas
-  const cards = document.querySelectorAll('#screen-cadastrar .glass-card-interactive');
+  const cards = document.querySelectorAll('#screen-cadastrar .card-interactive');
   cards.forEach((card) => {
     card.addEventListener('click', () => {
-      // Por enquanto, só mostra toast indicando que será implementado
-      const title = card.querySelector('.glass-card-title')?.textContent || 'esta seção';
+      const title = card.querySelector('.card-title')?.textContent || 'esta seção';
       showToast(`${title} — Em desenvolvimento 🚧`, 'info');
     });
     card.addEventListener('keydown', (e) => {
@@ -384,7 +384,7 @@ function renderHistorico() {
   tbody.innerHTML = filtered.map((h) => `
     <tr data-id="${h.id}">
       <td data-label="Data">${formatDate(h.data)}</td>
-      <td data-label="Tipo"><span class="glass-card-badge" style="font-size: 0.65rem; background: var(--color-brand-100); color: var(--color-brand-500);">${h.tipo}</span></td>
+      <td data-label="Tipo"><span class="text-caption font-semibold text-brand">${h.tipo}</span></td>
       <td data-label="Tam" class="text-center">${h.tamanho}</td>
       <td data-label="Qtd" class="text-center">${h.qtd}</td>
       <td data-label="Base" class="text-right">${formatCurrency(h.preco_base)}</td>
@@ -392,9 +392,9 @@ function renderHistorico() {
       <td data-label="Total" class="text-right"><strong style="color: var(--color-brand-500);">${formatCurrency(h.total)}</strong></td>
       <td data-label="Ações" class="text-center">
         <div class="flex gap-1 justify-center">
-          <button type="button" class="btn-glass btn-glass-ghost btn-glass-sm" data-action="editar" data-id="${h.id}" aria-label="Editar ${h.tipo} ${h.tamanho}" style="min-width: 36px; min-height: 36px; padding: 0 var(--space-2);">✏️</button>
-          <button type="button" class="btn-glass btn-glass-ghost btn-glass-sm" data-action="duplicar" data-id="${h.id}" aria-label="Duplicar ${h.tipo} ${h.tamanho}" style="min-width: 36px; min-height: 36px; padding: 0 var(--space-2);">📋</button>
-          <button type="button" class="btn-glass btn-glass-ghost btn-glass-sm" data-action="excluir" data-id="${h.id}" aria-label="Excluir ${h.tipo} ${h.tamanho}" style="min-width: 36px; min-height: 36px; padding: 0 var(--space-2); color: var(--color-error-500);">🗑️</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-action="editar" data-id="${h.id}" aria-label="Editar ${h.tipo} ${h.tamanho}">✏️</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-action="duplicar" data-id="${h.id}" aria-label="Duplicar ${h.tipo} ${h.tamanho}">📋</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-action="excluir" data-id="${h.id}" aria-label="Excluir ${h.tipo} ${h.tamanho}" style="color: var(--color-error-500);">🗑️</button>
         </div>
       </td>
     </tr>
@@ -448,11 +448,25 @@ async function handleHistoricoAction(action, id) {
  * Preenche o wizard com dados do histórico para edição
  */
 function populateWizardFromHistorico(item) {
-  // Reset wizard first
+  const minhaHora = state.data.config.valor_hora_base || 15;
+  const dificuldadePorMargem = (margem) => {
+    if (margem <= 0.30) return 'facil';
+    if (margem <= 0.40) return 'medio';
+    return 'alto';
+  };
+
+  // O histórico não guarda a lista de materiais; restaura parâmetros e horas.
   state.wizard = {
-    step1: { tipo: '', tamanho: '', quantidade: 1 },
+    currentStep: 1,
+    step1: { tipo: '', tamanho: '', quantidade: item.qtd || 1 },
     step2: { materiais: [] },
-    step3: { horas: 5, minhaHora: state.data.config.valor_hora_base || 15, dificuldade: 'medio', margemExtra: 0.1 },
+    step3: {
+      horas: minhaHora > 0 ? (Number(item.mao_de_obra) || 0) / minhaHora : 0,
+      minhaHora,
+      dificuldade: dificuldadePorMargem(Number(item.margem_lucro) || 0),
+      margemLucroOverride: Number(item.margem_lucro) || null,
+      margemExtra: Number(item.margem_extra) || 0,
+    },
   };
 
   // Set step 1 values
@@ -460,20 +474,10 @@ function populateWizardFromHistorico(item) {
   const tamanho = state.data.tamanhos.find((t) => t.tamanho === item.tamanho);
   if (tipo) state.wizard.step1.tipo = tipo.id;
   if (tamanho) state.wizard.step1.tamanho = tamanho.tamanho;
-  state.wizard.step1.quantidade = item.qtd;
 
-  // Set step 3 values
-  state.wizard.step3.horas = item.mao_de_obra / (state.data.config.valor_hora_base || 15);
-  state.wizard.step3.minhaHora = state.data.config.valor_hora_base || 15;
-  state.wizard.step3.margemExtra = item.margem_extra;
-  state.wizard.step3.fatorDificuldadeOverride = item.fator;
-
-  // Re-render step 1 cards if visible
-  renderTipoCards();
-  renderTamanhoCards();
-  renderDificuldadeCards();
-
+  syncWizardUI();
   recalculate();
+  notifyChange('wizard');
 }
 
 /**
@@ -536,8 +540,12 @@ function initConfigScreen() {
 
   if (configHora) {
     configHora.addEventListener('change', async () => {
-      await idb.put(STORES.CONFIG, { id: 'config', chave: 'valor_hora_base', valor: parseFloat(configHora.value), descricao: 'Valor da hora de mão de obra (R$)' });
-      state.data.config.valor_hora_base = parseFloat(configHora.value);
+      const valor = parseFloat(configHora.value) || DEFAULT_CONFIG.valor_hora_base;
+      state.data.config.valor_hora_base = valor;
+      state.data.config.id = 'config';
+      await idb.put(STORES.CONFIG, { id: 'config', ...state.data.config });
+      // Atualiza a "minha hora" do wizard se ainda não foi personalizada na peça
+      if (!state.wizard.step3.minhaHora) state.wizard.step3.minhaHora = valor;
       recalculate();
       showToast('Hora atualizada', 'success');
     });
@@ -545,16 +553,18 @@ function initConfigScreen() {
 
   if (configRegra) {
     configRegra.addEventListener('change', async () => {
-      await idb.put(STORES.CONFIG, { id: 'config', chave: 'regra_valor_insumo', valor: configRegra.value, descricao: 'maior preço pago ou último (maior|ultimo)' });
-      state.data.config.regra_valor_insumo = configRegra.value;
+      state.data.config.regra_valor_insumo = configRegra.value === 'ultimo' ? 'ultimo' : 'maior';
+      state.data.config.id = 'config';
+      await idb.put(STORES.CONFIG, { id: 'config', ...state.data.config });
       showToast('Regra atualizada', 'success');
     });
   }
 
   if (configMin) {
     configMin.addEventListener('change', async () => {
-      await idb.put(STORES.CONFIG, { id: 'config', chave: 'valor_min_peca', valor: parseFloat(configMin.value), descricao: 'Piso mínimo por peça (R$)' });
-      state.data.config.valor_min_peca = parseFloat(configMin.value);
+      state.data.config.valor_min_peca = Math.max(0, parseFloat(configMin.value) || 0);
+      state.data.config.id = 'config';
+      await idb.put(STORES.CONFIG, { id: 'config', ...state.data.config });
       recalculate();
       showToast('Piso atualizado', 'success');
     });
@@ -569,9 +579,12 @@ function initConfigScreen() {
 
 function loadConfigValues() {
   const { config } = state.data;
-  document.getElementById('config-hora').value = config.valor_hora_base || 15;
-  document.getElementById('config-regra').value = config.regra_valor_insumo || 'maior';
-  document.getElementById('config-min').value = config.valor_min_peca || 0;
+  const hora = document.getElementById('config-hora');
+  const regra = document.getElementById('config-regra');
+  const min = document.getElementById('config-min');
+  if (hora) hora.value = config.valor_hora_base ?? DEFAULT_CONFIG.valor_hora_base;
+  if (regra) regra.value = config.regra_valor_insumo || 'maior';
+  if (min) min.value = config.valor_min_peca ?? 0;
 }
 
 function renderRegrasLucro() {
@@ -589,10 +602,12 @@ function renderRegrasLucro() {
 }
 
 async function restoreDefaults() {
-  // Deleta config e re-seed
+  // Deleta config e re-seed (somente config é restaurada)
   await idb.delete(STORES.CONFIG, 'config');
   await seedDatabase();
-  await loadFromIDB();
+  state.data.config = { id: 'config', ...DEFAULT_CONFIG };
+  await idb.put(STORES.CONFIG, { id: 'config', ...state.data.config });
+  state.wizard.step3.minhaHora = DEFAULT_CONFIG.valor_hora_base;
   loadConfigValues();
   renderRegrasLucro();
   recalculate();
@@ -665,28 +680,20 @@ function setupPWAInstall() {
 }
 
 function showInstallButton() {
-  // Create install banner using glass card
   if (document.getElementById('install-banner')) return;
 
   const banner = document.createElement('div');
   banner.id = 'install-banner';
-  banner.className = 'fixed bottom-20 left-4 right-4 md:left-auto md:right-4 md:bottom-24 max-w-sm z-50 animate-slide-up';
+  banner.style.cssText = 'position:fixed;left:1rem;right:1rem;bottom:5.5rem;z-index:60;max-width:24rem;margin-left:auto;';
   banner.innerHTML = `
-    <div class="glass-card glass-card-lg p-4">
+    <div class="card card-elevated card-outlined">
       <div class="flex items-start gap-3">
-        <div class="w-10 h-10 rounded-lg bg-brand-100 flex items-center justify-center flex-shrink-0">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-brand-500">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" y1="15" x2="12" y2="3" />
-          </svg>
-        </div>
         <div class="flex-1">
-          <p class="text-label font-medium">Instalar App</p>
+          <p class="text-label font-semibold">Instalar App</p>
           <p class="text-caption text-secondary">Adicione à tela inicial para usar offline</p>
         </div>
-        <button id="btn-install" class="btn-glass btn-glass-primary btn-glass-sm">Instalar</button>
-        <button id="btn-dismiss" class="btn-glass btn-glass-ghost btn-glass-sm" aria-label="Dispensar">✕</button>
+        <button id="btn-install" class="btn btn-primary btn-sm">Instalar</button>
+        <button id="btn-dismiss" class="btn btn-ghost btn-sm" aria-label="Dispensar">✕</button>
       </div>
     </div>
   `;

@@ -15,9 +15,7 @@ let toastId = 0;
 export function showToast(message, type = 'info', duration = 4000) {
   const id = ++toastId;
   const toast = document.createElement('div');
-  const typeClass = type === 'success' ? 'toast-success' :
-                    type === 'error' ? 'toast-error' :
-                    type === 'warning' ? 'toast-warning' : 'toast-info';
+  const typeClass = ['success', 'error', 'warning', 'info'].includes(type) ? type : 'info';
   toast.className = `toast ${typeClass}`;
   toast.id = `toast-${id}`;
   toast.setAttribute('role', 'alert');
@@ -119,18 +117,19 @@ export function vibrate(pattern = [30]) {
 export function showSheet(content, options = {}) {
   return new Promise((resolve) => {
     const backdrop = document.createElement('div');
-    backdrop.className = 'modal-backdrop';
+    backdrop.className = 'sheet-backdrop';
     backdrop.setAttribute('aria-hidden', 'true');
 
     const sheet = document.createElement('div');
-    sheet.className = 'modal';
+    sheet.className = 'sheet';
     sheet.setAttribute('role', 'dialog');
     sheet.setAttribute('aria-modal', 'true');
     sheet.setAttribute('aria-labelledby', options.title ? 'sheet-title' : undefined);
+    const body = typeof content === 'string' ? content : (content?.outerHTML || '');
     sheet.innerHTML = `
       ${options.title ? `<h2 id="sheet-title" class="text-title-md mb-4">${options.title}</h2>` : ''}
-      <div class="modal-content">${content.outerHTML || content}</div>
-      ${options.actions ? `<div class="modal-actions flex gap-3 mt-6">${options.actions}</div>` : ''}
+      <div class="sheet-content">${body}</div>
+      ${options.actions ? `<div class="flex gap-3 mt-6">${options.actions}</div>` : ''}
     `;
 
     document.body.appendChild(backdrop);
@@ -189,7 +188,7 @@ export function showSheet(content, options = {}) {
  */
 export function createCard(options = {}) {
   const {
-    variant = 'base', // 'base' | 'feature' | 'cream' | 'cream-soft' | 'feature-product' | 'photographic' | 'interactive'
+    variant = 'elevated', // 'elevated' | 'outlined' | 'filled' | 'interactive'
     title = '',
     subtitle = '',
     badge = '',
@@ -199,7 +198,8 @@ export function createCard(options = {}) {
   } = options;
 
   const card = document.createElement('article');
-  const classes = ['card', `card-${variant}`];
+  const variantesValidas = ['elevated', 'outlined', 'filled', 'interactive'];
+  const classes = ['card', `card-${variantesValidas.includes(variant) ? variant : 'elevated'}`];
 
   if (className) classes.push(className);
 
@@ -248,7 +248,7 @@ export function createCard(options = {}) {
  */
 export function createSectionHeader(options = {}) {
   return createCard({
-    variant: 'base',
+    variant: 'elevated',
     title: options.title,
     subtitle: options.subtitle,
     badge: options.badge,
@@ -276,10 +276,12 @@ export function createActionCard(options = {}) {
  */
 export function showLoading(message = 'Carregando...') {
   const overlay = document.createElement('div');
-  overlay.className = 'fixed inset-0 bg-black/30 flex items-center justify-center z-[2000]';
+  overlay.className = 'loading-overlay';
+  overlay.setAttribute('role', 'status');
+  overlay.setAttribute('aria-live', 'polite');
   overlay.innerHTML = `
-    <div class="card card-base p-6 flex flex-col items-center gap-4 min-w-[200px]" style="max-width: 90vw;">
-      <div class="w-8 h-8 border-3 border-brand-500 border-t-transparent rounded-full animate-spin"></div>
+    <div class="card card-elevated loading-card">
+      <div class="spinner" aria-hidden="true"></div>
       <p class="text-body">${message}</p>
     </div>
   `;

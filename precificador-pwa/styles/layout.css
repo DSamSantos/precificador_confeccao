@@ -378,6 +378,9 @@
    ============================================================ */
 .screen {
   display: none;
+  padding: var(--space-4);
+  /* Espaço para o footer fixo não cobrir ações no fim da tela */
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
   animation: slide-in var(--duration-300) var(--easing-emphasized) forwards;
 }
 .screen.active { display: block; }

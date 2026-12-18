@@ -1,11 +1,20 @@
 /* ============================================================
-   PRECIFICADOR DA DANIELLE — WIZARD LOGIC (Glassmorphism)
+   PRECIFICADOR DA DANIELLE — WIZARD LOGIC
    Lógica das 3 etapas de precificação
    ============================================================ */
 
-import { state, recalculate, idb, STORES, subscribe } from './state.js';
-import { showToast, formatCurrency } from './components.js';
+import { state, recalculate, idb, STORES, subscribe, notifyChange } from './state.js';
+import { showToast, formatCurrency, vibrate } from './components.js';
 import { navigate } from './router.js';
+import {
+  encontrarPadrao,
+  regraDaMargem,
+  nivelParaDificuldade,
+  margemDoNivel,
+  valorUnitarioAplicado,
+} from './pricing.js';
+
+const DIFICULDADE_FALLBACK = { facil: 0.30, medio: 0.40, alto: 0.50 };
 
 // ============================================================
 // DOM ELEMENTS — Lazy getters
@@ -44,41 +53,46 @@ function getEls() {
 }
 
 // ============================================================
-// STEP 1 — O QUE VOU FAZER (Card-based selection)
+// STEP 1 — O QUE VOU FAZER
 // ============================================================
 function initStep1() {
   const els = getEls();
-  const { data } = state;
 
-  // Render Tipo cards
   renderTipoCards();
-
-  // Render Tamanho cards
   renderTamanhoCards();
 
-  // Number stepper (glassmorphism version)
-  const stepper = els.qtd.closest('.number-stepper-glass');
+  // Number stepper
+  const stepper = els.qtd?.closest('.number-stepper');
   if (stepper) {
-    stepper.querySelector('[data-action="decrement"]').addEventListener('click', () => {
-      const val = parseInt(els.qtd.value) - 1;
-      els.qtd.value = Math.max(1, val);
-      state.wizard.step1.quantidade = parseInt(els.qtd.value);
+    const decrement = stepper.querySelector('[data-action="decrement"]');
+    const increment = stepper.querySelector('[data-action="increment"]');
+    decrement?.addEventListener('click', () => {
+      els.qtd.value = Math.max(1, parseInt(els.qtd.value, 10) - 1);
+      state.wizard.step1.quantidade = parseInt(els.qtd.value, 10);
+      recalculate();
     });
-    stepper.querySelector('[data-action="increment"]').addEventListener('click', () => {
-      const val = parseInt(els.qtd.value) + 1;
-      els.qtd.value = Math.min(999, val);
-      state.wizard.step1.quantidade = parseInt(els.qtd.value);
+    increment?.addEventListener('click', () => {
+      els.qtd.value = Math.min(999, parseInt(els.qtd.value, 10) + 1);
+      state.wizard.step1.quantidade = parseInt(els.qtd.value, 10);
+      recalculate();
     });
   }
-  els.qtd.addEventListener('change', () => {
-    state.wizard.step1.quantidade = parseInt(els.qtd.value) || 1;
+  els.qtd?.addEventListener('change', () => {
+    const qtd = Math.max(1, Math.min(999, parseInt(els.qtd.value, 10) || 1));
+    els.qtd.value = qtd;
+    state.wizard.step1.quantidade = qtd;
+    recalculate();
   });
 
-  // Next button
-  els.btnProx1.addEventListener('click', async () => {
+  els.btnProx1?.addEventListener('click', async () => {
     if (!validateStep1()) return;
+    vibrate([30]);
     await navigate('/materiais');
   });
+}
+
+function getTipoNome(tipoId) {
+  return state.data.tipos.find((t) => t.id === tipoId)?.nome || '';
 }
 
 /**
@@ -91,65 +105,59 @@ function renderTipoCards() {
 
   const { data } = state;
   const currentTipo = state.wizard.step1.tipo;
+  const ativos = data.tipos.filter((t) => t.ativo === 'S');
 
-  container.innerHTML = data.tipos
-    .filter((t) => t.ativo === 'S')
-    .map((t) => {
-      const isSelected = currentTipo === t.id;
-      // Cultural context badge
-      let culturalBadge = '';
-      if (t.nome === 'Ração') culturalBadge = '<span class="glass-card-badge" style="font-size: 0.6rem;">Oxalá</span>';
-      else if (t.nome === 'Festa') culturalBadge = '<span class="glass-card-badge" style="font-size: 0.6rem;">Oxóssi</span>';
-      else if (t.nome === 'Santo') culturalBadge = '<span class="glass-card-badge" style="font-size: 0.6rem;">Iemanjá</span>';
+  container.innerHTML = ativos.map((t) => {
+    const isSelected = currentTipo === t.id;
+    let culturalBadge = '';
+    if (t.nome === 'Ração') culturalBadge = 'Oxalá';
+    else if (t.nome === 'Festa') culturalBadge = 'Oxóssi';
+    else if (t.nome === 'Santo') culturalBadge = 'Iemanjá';
 
-      return `
-        <article class="glass-card-lg glass-card-interactive ${isSelected ? 'selected' : ''}"
-                 role="radio"
-                 aria-checked="${isSelected}"
-                 tabindex="0"
-                 data-tipo-id="${t.id}"
-                 style="padding: var(--space-3); text-align: center; min-height: 120px; display: flex; flex-direction: column; justify-content: center;">
-          <p class="text-title-sm font-semibold mb-1" style="color: var(--color-text-primary);">${t.nome}</p>
-          <p class="text-caption text-secondary mb-2">${culturalBadge}</p>
-          <p class="text-caption text-tertiary text-wrap">${t.descricao}</p>
-        </article>
-      `;
-    })
-    .join('');
+    return `
+      <article class="card card-interactive choice-card ${isSelected ? 'selected' : ''}"
+               role="radio"
+               aria-checked="${isSelected}"
+               tabindex="0"
+               data-tipo-id="${t.id}">
+        <p class="text-title-sm font-semibold mb-1">${t.nome}</p>
+        ${culturalBadge ? `<p class="text-overline text-secondary mb-2">${culturalBadge}</p>` : ''}
+        <p class="text-caption text-tertiary">${t.descricao}</p>
+      </article>
+    `;
+  }).join('');
 
-  // Sync hidden select
-  hiddenSelect.innerHTML = '<option value="" disabled selected>Selecione um tipo</option>' +
-    data.tipos.filter((t) => t.ativo === 'S').map((t) => `<option value="${t.id}">${t.nome} — ${t.descricao}</option>`).join('');
+  hiddenSelect.innerHTML = '<option value="" disabled>Selecione um tipo</option>' +
+    ativos.map((t) => `<option value="${t.id}">${t.nome} — ${t.descricao}</option>`).join('');
+  hiddenSelect.value = currentTipo || '';
 
-  // Event listeners for cards
   container.querySelectorAll('[data-tipo-id]').forEach((card) => {
-    card.addEventListener('click', () => selectTipo(card.dataset.tipoId));
+    const select = () => selectTipo(card.dataset.tipoId);
+    card.addEventListener('click', select);
     card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') selectTipo(card.dataset.tipoId);
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        select();
+      }
     });
   });
 }
 
-/**
- * Select tipo and update UI
- */
 function selectTipo(tipoId) {
   state.wizard.step1.tipo = tipoId;
-  document.getElementById('step-1-tipo').value = tipoId;
+  const hiddenSelect = document.getElementById('step-1-tipo');
+  if (hiddenSelect) hiddenSelect.value = tipoId;
 
-  // Update visual selection
   document.querySelectorAll('#tipo-cards [data-tipo-id]').forEach((card) => {
     const isSelected = card.dataset.tipoId === tipoId;
     card.classList.toggle('selected', isSelected);
-    card.setAttribute('aria-checked', isSelected);
+    card.setAttribute('aria-checked', String(isSelected));
   });
 
-  vibrate([20]); // Haptic feedback
-
-  // Trigger recalculation if both tipo and tamanho selected
-  if (state.wizard.step1.tipo && state.wizard.step1.tamanho) {
-    recalculate();
-  }
+  vibrate([20]);
+  applyPadraoDefaults();
+  recalculate();
+  notifyChange('wizard');
 }
 
 /**
@@ -164,68 +172,88 @@ function renderTamanhoCards() {
   const currentTamanho = state.wizard.step1.tamanho;
 
   container.innerHTML = data.tamanhos
-    .filter((t) => t.ativo !== 'N') // all sizes are active
+    .filter((t) => t.ativo !== 'N')
     .map((t) => {
       const isSelected = currentTamanho === t.tamanho;
       return `
-        <article class="glass-card-sm glass-card-interactive ${isSelected ? 'selected' : ''}"
+        <article class="card card-interactive choice-card ${isSelected ? 'selected' : ''}"
                  role="radio"
                  aria-checked="${isSelected}"
                  tabindex="0"
-                 data-tamanho="${t.tamanho}"
-                 style="padding: var(--space-3) var(--space-2); text-align: center; min-height: 80px; display: flex; flex-direction: column; justify-content: center;">
-          <p class="text-label font-semibold" style="color: var(--color-text-primary);">${t.tamanho}</p>
+                 data-tamanho="${t.tamanho}">
+          <p class="text-label font-semibold">${t.tamanho}</p>
           <p class="text-overline text-tertiary">${t.faixa_etaria}</p>
         </article>
       `;
     })
     .join('');
 
-  // Sync hidden select
-  hiddenSelect.innerHTML = '<option value="" disabled selected>Selecione um tamanho</option>' +
+  hiddenSelect.innerHTML = '<option value="" disabled>Selecione um tamanho</option>' +
     data.tamanhos.map((t) => `<option value="${t.tamanho}">${t.tamanho} (${t.faixa_etaria})</option>`).join('');
+  hiddenSelect.value = currentTamanho || '';
 
-  // Event listeners for cards
   container.querySelectorAll('[data-tamanho]').forEach((card) => {
-    card.addEventListener('click', () => selectTamanho(card.dataset.tamanho));
+    const select = () => selectTamanho(card.dataset.tamanho);
+    card.addEventListener('click', select);
     card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') selectTamanho(card.dataset.tamanho);
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        select();
+      }
     });
   });
 }
 
-/**
- * Select tamanho and update UI
- */
 function selectTamanho(tamanho) {
   state.wizard.step1.tamanho = tamanho;
-  document.getElementById('step-1-tamanho').value = tamanho;
+  const hiddenSelect = document.getElementById('step-1-tamanho');
+  if (hiddenSelect) hiddenSelect.value = tamanho;
 
-  // Update visual selection
   document.querySelectorAll('#tamanho-cards [data-tamanho]').forEach((card) => {
     const isSelected = card.dataset.tamanho === tamanho;
     card.classList.toggle('selected', isSelected);
-    card.setAttribute('aria-checked', isSelected);
+    card.setAttribute('aria-checked', String(isSelected));
   });
 
-  vibrate([20]); // Haptic feedback
+  vibrate([20]);
+  applyPadraoDefaults();
+  recalculate();
+  notifyChange('wizard');
+}
 
-  // Trigger recalculation if both tipo and tamanho selected
-  if (state.wizard.step1.tipo && state.wizard.step1.tamanho) {
-    recalculate();
-  }
+/**
+ * Aplica padrão (horas, fator → nível de dificuldade/margem) para o
+ * Tipo × Tamanho selecionado. O fator sempre vem da Padronizacao;
+ * a dificuldade escolhida pelo usuário só sobrescreve a margem.
+ */
+function applyPadraoDefaults() {
+  const { step1, step3 } = state.wizard;
+  if (!step1.tipo || !step1.tamanho) return;
+
+  const padrao = encontrarPadrao(state.data, step1.tipo, step1.tamanho);
+  if (!padrao) return;
+
+  step3.horas = Number(padrao.horas_estimadas) || step3.horas || 0;
+  step3.margemLucroOverride = null;
+
+  const regra = regraDaMargem(padrao.fator_dificuldade, state.data.reguaMargem);
+  const dificuldade = nivelParaDificuldade(regra.nivel);
+  if (dificuldade) step3.dificuldade = dificuldade;
+
+  const els = getEls();
+  if (els.horas) els.horas.value = step3.horas;
+  renderDificuldadeCards();
 }
 
 function validateStep1() {
-  const els = getEls();
   if (!state.wizard.step1.tipo) {
     showToast('Selecione o tipo de roupa', 'warning');
-    els.tipo.focus();
+    document.querySelector('#tipo-cards [data-tipo-id]')?.focus();
     return false;
   }
   if (!state.wizard.step1.tamanho) {
     showToast('Selecione o tamanho', 'warning');
-    els.tamanho.focus();
+    document.querySelector('#tamanho-cards [data-tamanho]')?.focus();
     return false;
   }
   return true;
@@ -238,22 +266,39 @@ function initStep2() {
   const els = getEls();
   renderMateriais();
 
-  // Add material button (glass card interactive)
   if (els.btnAddMaterial) {
-    els.btnAddMaterial.addEventListener('click', addMaterial);
+    const add = () => {
+      addMaterial();
+      vibrate([20]);
+    };
+    els.btnAddMaterial.addEventListener('click', add);
     els.btnAddMaterial.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') addMaterial();
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        add();
+      }
     });
   }
 
-  // Next button
-  els.btnProx2.addEventListener('click', () => {
-    if (state.wizard.step2.materiais.length === 0) {
+  els.btnProx2?.addEventListener('click', () => {
+    const materiais = state.wizard.step2.materiais;
+    if (materiais.length === 0) {
       showToast('Adicione pelo menos um material', 'warning');
       return;
     }
+    if (materiais.some((m) => !m.insumo)) {
+      showToast('Selecione o insumo de cada material', 'warning');
+      return;
+    }
+    vibrate([30]);
     navigate('/trabalho');
   });
+}
+
+function getValorAplicado(insumo) {
+  if (!insumo) return 0;
+  const regra = state.data.config.regra_valor_insumo === 'ultimo' ? 'ultimo' : 'maior';
+  return valorUnitarioAplicado(insumo, state.data.compras, regra);
 }
 
 function renderMateriais() {
@@ -263,6 +308,14 @@ function renderMateriais() {
 
   if (!els.materiaisBody) return;
 
+  if (materiais.length === 0) {
+    els.materiaisBody.innerHTML = `
+      <tr>
+        <td colspan="5" class="text-center text-secondary">Nenhum material adicionado. Toque em "Adicionar material".</td>
+      </tr>`;
+    return;
+  }
+
   els.materiaisBody.innerHTML = materiais.map((m, idx) => {
     const insumo = insumos.find((i) => i.id === m.insumo);
     const insumoNome = insumo?.nome || m.insumo;
@@ -270,49 +323,64 @@ function renderMateriais() {
     return `
       <tr data-index="${idx}">
         <td data-label="Material">
-          <select class="select-glass" aria-label="Material ${idx + 1}" data-field="insumo" data-index="${idx}">
-            <option value="">Selecione</option>
-            ${insumos.map((i) => `<option value="${i.id}" ${m.insumo === i.id ? 'selected' : ''}>${i.nome}</option>`).join('')}
-          </select>
+          <div class="flex gap-2 items-center">
+            <select class="select-field" aria-label="Material ${idx + 1}" data-field="insumo" data-index="${idx}">
+              <option value="">Selecione</option>
+              ${insumos
+                .filter((i) => i.ativo !== 'N')
+                .map((i) => `<option value="${i.id}" ${m.insumo === i.id ? 'selected' : ''}>${i.nome}</option>`)
+                .join('')}
+            </select>
+            <button type="button" class="btn btn-ghost btn-sm" data-action="remover" data-index="${idx}" aria-label="Remover ${insumoNome}">✕</button>
+          </div>
         </td>
         <td data-label="Qtd">
-          <div class="number-stepper-glass" role="group" aria-label="Quantidade do material ${idx + 1}">
+          <div class="number-stepper" role="group" aria-label="Quantidade do material ${idx + 1}">
             <button type="button" aria-label="Diminuir" data-action="decrement" data-field="quantidade" data-index="${idx}">−</button>
-            <input type="number" value="${m.quantidade}" min="0.01" max="9999" step="0.01" readonly aria-label="Quantidade" data-field="quantidade" data-index="${idx}" />
+            <input type="number" value="${m.quantidade}" min="0.01" max="9999" step="0.01" aria-label="Quantidade" data-field="quantidade" data-index="${idx}" />
             <button type="button" aria-label="Aumentar" data-action="increment" data-field="quantidade" data-index="${idx}">+</button>
           </div>
         </td>
         <td data-label="Unidade">${unidade}</td>
         <td data-label="Valor Unit."><span class="text-body font-medium">${formatCurrency(m.valorUnitario)}</span></td>
-        <td data-label="Subtotal"><span class="text-body font-semibold" style="color: var(--color-brand-500)">${formatCurrency(m.subtotal)}</span></td>
+        <td data-label="Subtotal"><span class="text-body font-semibold">${formatCurrency(m.subtotal)}</span></td>
       </tr>
     `;
   }).join('');
 
-  // Bind events
   els.materiaisBody.querySelectorAll('select[data-field="insumo"]').forEach((el) => {
     el.addEventListener('change', (e) => {
-      const idx = parseInt(e.target.dataset.index);
-      updateMaterial(idx, { insumo: e.target.value });
+      updateMaterial(parseInt(e.target.dataset.index, 10), { insumo: e.target.value });
     });
   });
 
-  els.materiaisBody.querySelectorAll('[data-field="quantidade"]').forEach((el) => {
-    const idx = parseInt(el.dataset.index);
-    const stepper = el.closest('.number-stepper-glass');
-    if (!stepper) return;
-    stepper.querySelector('[data-action="decrement"]').addEventListener('click', () => {
-      const val = parseFloat(el.value) - 0.01;
-      el.value = Math.max(0.01, Math.round(val * 100) / 100);
-      updateMaterial(idx, { quantidade: parseFloat(el.value) });
+  els.materiaisBody.querySelectorAll('.number-stepper').forEach((stepper) => {
+    const input = stepper.querySelector('input[data-field="quantidade"]');
+    if (!input) return;
+    const idx = parseInt(input.dataset.index, 10);
+    stepper.querySelector('[data-action="decrement"]')?.addEventListener('click', () => {
+      const val = Math.max(0.01, Math.round((parseFloat(input.value) - 0.01) * 100) / 100);
+      input.value = val;
+      updateMaterial(idx, { quantidade: val });
     });
-    stepper.querySelector('[data-action="increment"]').addEventListener('click', () => {
-      const val = parseFloat(el.value) + 0.01;
-      el.value = Math.min(9999, Math.round(val * 100) / 100);
-      updateMaterial(idx, { quantidade: parseFloat(el.value) });
+    stepper.querySelector('[data-action="increment"]')?.addEventListener('click', () => {
+      const val = Math.min(9999, Math.round((parseFloat(input.value) + 0.01) * 100) / 100);
+      input.value = val;
+      updateMaterial(idx, { quantidade: val });
     });
-    el.addEventListener('change', () => {
-      updateMaterial(idx, { quantidade: parseFloat(el.value) || 0.01 });
+    input.addEventListener('change', () => {
+      const val = Math.max(0.01, parseFloat(input.value) || 0.01);
+      input.value = val;
+      updateMaterial(idx, { quantidade: val });
+    });
+  });
+
+  els.materiaisBody.querySelectorAll('[data-action="remover"]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.dataset.index, 10);
+      state.wizard.step2.materiais.splice(idx, 1);
+      renderMateriais();
+      recalculate();
     });
   });
 }
@@ -335,101 +403,92 @@ function updateMaterial(idx, changes) {
   Object.assign(material, changes);
 
   // Lookup valor unitário aplicado
-  if (changes.insumo || !material.valorUnitario) {
+  if (changes.insumo !== undefined) {
     const insumo = state.data.insumos.find((i) => i.id === material.insumo);
     if (insumo) {
       material.unidade = insumo.unidade;
-      // Aplicar regra: maior preço pago ou último
-      const compras = state.data.compras.filter((c) => c.insumo === insumo.nome);
-      if (compras.length) {
-        if (state.data.config.regra_valor_insumo === 'ultimo') {
-          material.valorUnitario = compras[compras.length - 1].valor_total / compras[compras.length - 1].quantidade;
-        } else {
-          material.valorUnitario = Math.max(...compras.map((c) => c.valor_total / c.quantidade));
-        }
-      }
+      material.valorUnitario = getValorAplicado(insumo);
+    } else {
+      material.unidade = 'un';
+      material.valorUnitario = 0;
     }
   }
 
-  // Recalculate subtotal
-  material.subtotal = (material.quantidade || 0) * (material.valorUnitario || 0);
+  material.subtotal = (Number(material.quantidade) || 0) * (Number(material.valorUnitario) || 0);
 
   renderMateriais();
   recalculate();
+  notifyChange('wizard');
 }
 
 // ============================================================
-// STEP 3 — TRABALHO E LUCRO (Radio cards for Dificuldade + Recibo preview)
+// STEP 3 — TRABALHO E LUCRO
 // ============================================================
 function initStep3() {
   const els = getEls();
+  const step3 = state.wizard.step3;
 
-  // Render Dificuldade radio cards
-  renderDificuldadeCards();
-
-  // Load config default
-  if (state.data.config.valor_hora_base) {
-    els.minhaHora.value = state.data.config.valor_hora_base;
-    state.wizard.step3.minhaHora = state.data.config.valor_hora_base;
+  // Config default para "minha hora"
+  if (!step3.minhaHora) {
+    step3.minhaHora = Number(state.data.config.valor_hora_base) || 15;
   }
 
-  els.horas.addEventListener('input', () => {
+  renderDificuldadeCards();
+  syncStep3Inputs();
+
+  els.horas?.addEventListener('input', () => {
     state.wizard.step3.horas = parseFloat(els.horas.value) || 0;
     recalculate();
   });
 
-  els.minhaHora.addEventListener('input', () => {
+  els.minhaHora?.addEventListener('input', () => {
     state.wizard.step3.minhaHora = parseFloat(els.minhaHora.value) || 0;
     recalculate();
   });
 
-  // Hidden select for dificuldade sync
   const hiddenDificuldade = document.getElementById('step-3-dificuldade');
   if (hiddenDificuldade) {
     hiddenDificuldade.addEventListener('change', () => {
-      state.wizard.step3.dificuldade = hiddenDificuldade.value;
-      recalculate();
+      selectDificuldade(hiddenDificuldade.value);
     });
   }
 
-  els.margemExtra.addEventListener('input', () => {
-    state.wizard.step3.margemExtra = parseFloat(els.margemExtra.value) || 0;
+  els.margemExtra?.addEventListener('input', () => {
+    // Campo em porcentagem (ex.: 10 = 10%)
+    state.wizard.step3.margemExtra = (parseFloat(els.margemExtra.value) || 0) / 100;
     recalculate();
   });
 
-  // Subscribe to computed changes for preview
   subscribe((prop) => {
-    if (prop === 'computed' || prop.startsWith('computed.')) updatePreview();
+    if (prop === 'computed' || String(prop).startsWith('computed.')) updatePreview();
   });
 
-  // Save button
-  els.btnSalvar.addEventListener('click', () => {
-    vibrate([40, 50, 40]); // Success pattern
+  els.btnSalvar?.addEventListener('click', () => {
+    vibrate([40, 50, 40]);
     savePrecificacao();
   });
 
-  // Nova peça button
-  els.btnNova.addEventListener('click', () => {
+  els.btnNova?.addEventListener('click', () => {
     vibrate([30]);
     resetWizard();
     navigate('/precificar');
   });
 
-  // Next buttons with haptics
-  if (els.btnProx1) {
-    els.btnProx1.addEventListener('click', () => vibrate([30]));
-  }
-  if (els.btnProx2) {
-    els.btnProx2.addEventListener('click', () => vibrate([30]));
-  }
-
-  // Copiar preço button
   const btnCopiar = document.getElementById('btn-copiar-preco');
   if (btnCopiar) {
     btnCopiar.addEventListener('click', copiarPrecoTotal);
   }
 
   updatePreview();
+}
+
+function syncStep3Inputs() {
+  const els = getEls();
+  const step3 = state.wizard.step3;
+  if (els.horas) els.horas.value = step3.horas || '';
+  if (els.minhaHora) els.minhaHora.value = step3.minhaHora || state.data.config.valor_hora_base || 15;
+  if (els.margemExtra) els.margemExtra.value = Math.round((Number(step3.margemExtra) || 0) * 100);
+  renderDificuldadeCards();
 }
 
 /**
@@ -440,96 +499,86 @@ function renderDificuldadeCards() {
   const hiddenSelect = document.getElementById('step-3-dificuldade');
   if (!container || !hiddenSelect) return;
 
-  const currentDificuldade = state.wizard.step3.dificuldade || 'medio';
-
+  const current = state.wizard.step3.dificuldade || 'medio';
   const dificuldades = [
-    { value: 'facil', label: 'Fácil', margem: '30%', cor: 'success', orixa: 'Oxalá' },
-    { value: 'medio', label: 'Médio', margem: '40%', cor: 'warning', orixa: 'Oxóssi' },
-    { value: 'alto', label: 'Alto', margem: '50%', cor: 'error', orixa: 'Xangô' },
+    { value: 'facil', label: 'Fácil', cor: 'success', orixa: 'Oxalá' },
+    { value: 'medio', label: 'Médio', cor: 'warning', orixa: 'Oxóssi' },
+    { value: 'alto', label: 'Alto', cor: 'error', orixa: 'Xangô' },
   ];
 
   container.innerHTML = dificuldades.map((d) => {
-    const isSelected = currentDificuldade === d.value;
+    const isSelected = current === d.value;
+    const margem = margemDoNivel(d.value, state.data.reguaMargem, DIFICULDADE_FALLBACK[d.value]);
     return `
-      <article class="glass-card-lg glass-card-interactive ${isSelected ? 'selected' : ''}"
+      <article class="card card-interactive choice-card ${isSelected ? 'selected' : ''}"
                role="radio"
                aria-checked="${isSelected}"
                tabindex="0"
-               data-dificuldade="${d.value}"
-               style="padding: var(--space-4); text-align: center; min-height: 100px; display: flex; flex-direction: column; justify-content: center;">
-        <p class="text-title-sm font-semibold mb-1" style="color: var(--color-${d.cor}-500);">${d.label}</p>
-        <p class="text-caption text-secondary mb-1">Lucro: ${d.margem}</p>
+               data-dificuldade="${d.value}">
+        <p class="text-title-sm font-semibold mb-1">${d.label}</p>
+        <p class="text-caption text-secondary mb-1">Lucro: ${Math.round(margem * 100)}%</p>
         <p class="text-overline text-tertiary">${d.orixa}</p>
       </article>
     `;
   }).join('');
 
-  // Event listeners for cards
   container.querySelectorAll('[data-dificuldade]').forEach((card) => {
-    card.addEventListener('click', () => selectDificuldade(card.dataset.dificuldade));
+    const select = () => selectDificuldade(card.dataset.dificuldade);
+    card.addEventListener('click', select);
     card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') selectDificuldade(card.dataset.dificuldade);
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        select();
+      }
     });
   });
 
-  // Sync hidden select
-  hiddenSelect.value = currentDificuldade;
+  hiddenSelect.value = current;
 }
 
-/**
- * Map dificuldade to factor for margin lookup
- */
-const DIFICULDADE_FACTOR_MAP = {
-  facil: 1.0,
-  medio: 1.5,
-  alto: 2.0,
-};
-
-/**
- * Select dificuldade and update UI
- */
 function selectDificuldade(dificuldade) {
+  if (!['facil', 'medio', 'alto'].includes(dificuldade)) return;
   state.wizard.step3.dificuldade = dificuldade;
-  // Set factor override for margin lookup based on difficulty
-  state.wizard.step3.fatorDificuldadeOverride = DIFICULDADE_FACTOR_MAP[dificuldade];
-  document.getElementById('step-3-dificuldade').value = dificuldade;
+  // Dificuldade escolhida define a margem de lucro (não altera o fator da padronização)
+  state.wizard.step3.margemLucroOverride = margemDoNivel(
+    dificuldade,
+    state.data.reguaMargem,
+    DIFICULDADE_FALLBACK[dificuldade]
+  );
 
-  // Update visual selection
   document.querySelectorAll('#dificuldade-cards [data-dificuldade]').forEach((card) => {
     const isSelected = card.dataset.dificuldade === dificuldade;
     card.classList.toggle('selected', isSelected);
-    card.setAttribute('aria-checked', isSelected);
+    card.setAttribute('aria-checked', String(isSelected));
   });
+  const hiddenSelect = document.getElementById('step-3-dificuldade');
+  if (hiddenSelect) hiddenSelect.value = dificuldade;
 
-  vibrate([20]); // Haptic feedback
-
+  vibrate([20]);
   recalculate();
+  notifyChange('wizard');
 }
 
 function updatePreview() {
   const els = getEls();
   const c = state.computed;
-  if (!c) return;
+  if (!c || !els.prevMateriais) return;
 
-  // Recibo-style preview elements
   els.prevMateriais.textContent = formatCurrency(c.custoMateriais);
-  els.prevHoras.textContent = `${c.horas.toFixed(1)}h`;
-  els.prevFator.textContent = c.fatorDificuldade.toFixed(1);
-  els.prevMaoObra.textContent = formatCurrency(c.maoDeObra);
-  els.prevSubtotal.textContent = formatCurrency(c.subtotal);
-  els.prevLucro.textContent = formatCurrency(c.subtotal * c.margemLucro);
-  els.prevBase.textContent = formatCurrency(c.precoBase);
-  els.prevTotal.textContent = formatCurrency(c.total);
+  if (els.prevHoras) els.prevHoras.textContent = `${Number(c.horas || 0).toFixed(1)}h`;
+  if (els.prevFator) els.prevFator.textContent = Number(c.fatorDificuldade || 1).toFixed(1);
+  if (els.prevMaoObra) els.prevMaoObra.textContent = formatCurrency(c.maoDeObra);
+  if (els.prevSubtotal) els.prevSubtotal.textContent = formatCurrency(c.subtotal);
+  if (els.prevLucro) els.prevLucro.textContent = formatCurrency(c.subtotal * (c.margemLucro || 0));
+  if (els.prevBase) els.prevBase.textContent = formatCurrency(c.precoBase);
+  if (els.prevTotal) els.prevTotal.textContent = formatCurrency(c.total);
 }
 
-/**
- * Copia o preço total para a área de transferência
- */
 async function copiarPrecoTotal() {
   const c = state.computed;
   if (!c) return;
 
-  const texto = `R$ ${c.total.toFixed(2).replace('.', ',')}`;
+  const texto = `R$ ${Number(c.total || 0).toFixed(2).replace('.', ',')}`;
   try {
     await navigator.clipboard.writeText(texto);
     showToast('Preço copiado! 📋', 'success');
@@ -543,7 +592,7 @@ async function savePrecificacao() {
   const { wizard, data, computed } = state;
 
   if (!wizard.step1.tipo || !wizard.step1.tamanho) {
-    showToast('Dados incompletos', 'error');
+    showToast('Escolha o tipo e o tamanho da peça', 'warning');
     return;
   }
 
@@ -571,10 +620,9 @@ async function savePrecificacao() {
   try {
     await idb.put(STORES.HISTORICO, preco);
     state.data.historico.unshift(preco);
+    notifyChange('data.historico');
+    window.dispatchEvent(new CustomEvent('precificador:changed'));
     showToast('Preço salvo no histórico!', 'success');
-
-    // Trigger print (disabled in preview to avoid blocking)
-    // window.print();
   } catch (err) {
     console.error('Save failed:', err);
     showToast('Erro ao salvar', 'error');
@@ -586,9 +634,35 @@ function resetWizard() {
     currentStep: 1,
     step1: { tipo: '', tamanho: '', quantidade: 1 },
     step2: { materiais: [] },
-    step3: { horas: 5, minhaHora: state.data.config.valor_hora_base || 15, dificuldade: 'medio', margemExtra: 0.10 },
+    step3: {
+      horas: 0,
+      minhaHora: Number(state.data.config.valor_hora_base) || 15,
+      dificuldade: '',
+      margemLucroOverride: null,
+      margemExtra: 0.10,
+    },
   };
+  syncWizardUI();
   recalculate();
+  notifyChange('wizard');
+}
+
+/**
+ * Sincroniza todos os controles do wizard com o estado atual.
+ * Usado ao editar uma peça do histórico.
+ */
+export function syncWizardUI() {
+  const els = getEls();
+  const { step1 } = state.wizard;
+
+  renderTipoCards();
+  renderTamanhoCards();
+  renderDificuldadeCards();
+  renderMateriais();
+  syncStep3Inputs();
+
+  if (els.qtd) els.qtd.value = step1.quantidade || 1;
+  updatePreview();
 }
 
 // ============================================================
