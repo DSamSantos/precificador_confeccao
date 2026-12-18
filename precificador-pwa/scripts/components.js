@@ -127,7 +127,12 @@ export function showSheet(content, options = {}) {
     sheet.setAttribute('aria-labelledby', options.title ? 'sheet-title' : undefined);
     const body = typeof content === 'string' ? content : (content?.outerHTML || '');
     sheet.innerHTML = `
-      ${options.title ? `<h2 id="sheet-title" class="text-title-md mb-4">${options.title}</h2>` : ''}
+      ${options.title ? `
+        <div class="sheet-header">
+          <h2 id="sheet-title" class="text-title-md">${options.title}</h2>
+          <button type="button" class="btn btn-ghost btn-sm" data-close aria-label="Fechar">✕</button>
+        </div>
+      ` : ''}
       <div class="sheet-content">${body}</div>
       ${options.actions ? `<div class="flex gap-3 mt-6">${options.actions}</div>` : ''}
     `;
@@ -151,27 +156,34 @@ export function showSheet(content, options = {}) {
     });
 
     // Close handlers
+    let closed = false;
+    const cleanup = () => {
+      backdrop.remove();
+      sheet.remove();
+      document.body.style.overflow = '';
+    };
+    const escHandler = (e) => {
+      if (e.key === 'Escape') close();
+    };
     const close = () => {
+      if (closed) return;
+      closed = true;
       if (removeFocusTrap) removeFocusTrap();
+      document.removeEventListener('keydown', escHandler);
       backdrop.classList.remove('open');
       sheet.classList.remove('open');
-      backdrop.addEventListener('transitionend', () => {
-        backdrop.remove();
-        sheet.remove();
-        document.body.style.overflow = '';
-      }, { once: true });
+      // Fallback para prefers-reduced-motion (transitionend pode não disparar)
+      backdrop.addEventListener('transitionend', cleanup, { once: true });
+      setTimeout(cleanup, 450);
+      options.onClose?.();
     };
+    sheet.close = close;
 
     backdrop.addEventListener('click', close);
     sheet.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', close));
 
     if (options.closeOnEscape !== false) {
-      document.addEventListener('keydown', function escHandler(e) {
-        if (e.key === 'Escape') {
-          close();
-          document.removeEventListener('keydown', escHandler);
-        }
-      });
+      document.addEventListener('keydown', escHandler);
     }
 
     // Vibrate on open
@@ -311,6 +323,11 @@ export function formatNumber(value, decimals = 2) {
  * Formata data pt-BR
  */
 export function formatDate(date) {
+  // Datas ISO "YYYY-MM-DD" são interpretadas como locais (evita erro de fuso)
+  if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    const [ano, mes, dia] = date.split('-').map(Number);
+    return new Intl.DateTimeFormat('pt-BR').format(new Date(ano, mes - 1, dia));
+  }
   return new Intl.DateTimeFormat('pt-BR').format(new Date(date));
 }
 

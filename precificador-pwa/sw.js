@@ -1,10 +1,10 @@
 /* ============================================================
    PRECIFICADOR DA DANIELLE — SERVICE WORKER
    Offline-first, cache-first strategy para PWA
-   Version: 1.2.0
+   Version: 1.3.0
    ============================================================ */
 
-const CACHE_NAME = 'precificador-v1.2.0';
+const CACHE_NAME = 'precificador-v1.3.0';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -20,6 +20,8 @@ const STATIC_ASSETS = [
   '/scripts/wizard.js',
   '/scripts/components.js',
   '/scripts/pricing.js',
+  '/scripts/domain.js',
+  '/scripts/cadastros.js',
   '/icons/logo.svg',
   '/icons/icon-192.png',
   '/icons/icon-512.png',

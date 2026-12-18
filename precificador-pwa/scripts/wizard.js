@@ -6,6 +6,7 @@
 import { state, recalculate, idb, STORES, subscribe, notifyChange } from './state.js';
 import { showToast, formatCurrency, vibrate } from './components.js';
 import { navigate } from './router.js';
+import { hojeISO } from './domain.js';
 import {
   encontrarPadrao,
   regraDaMargem,
@@ -110,9 +111,9 @@ function renderTipoCards() {
   container.innerHTML = ativos.map((t) => {
     const isSelected = currentTipo === t.id;
     let culturalBadge = '';
-    if (t.nome === 'Ração') culturalBadge = 'Oxalá';
-    else if (t.nome === 'Festa') culturalBadge = 'Oxóssi';
-    else if (t.nome === 'Santo') culturalBadge = 'Iemanjá';
+    if (t.nome === 'Ração' || t.id === 'TIP-001') culturalBadge = 'Oxalá';
+    else if (t.nome === 'Festa' || t.id === 'TIP-002') culturalBadge = 'Oxóssi';
+    else if (t.nome === 'Santo' || t.id === 'TIP-003') culturalBadge = 'Iemanjá';
 
     return `
       <article class="card card-interactive choice-card ${isSelected ? 'selected' : ''}"
@@ -170,9 +171,11 @@ function renderTamanhoCards() {
 
   const { data } = state;
   const currentTamanho = state.wizard.step1.tamanho;
-
-  container.innerHTML = data.tamanhos
+  const tamanhos = [...data.tamanhos]
     .filter((t) => t.ativo !== 'N')
+    .sort((a, b) => (Number(a.ordem) || 0) - (Number(b.ordem) || 0));
+
+  container.innerHTML = tamanhos
     .map((t) => {
       const isSelected = currentTamanho === t.tamanho;
       return `
@@ -189,7 +192,7 @@ function renderTamanhoCards() {
     .join('');
 
   hiddenSelect.innerHTML = '<option value="" disabled>Selecione um tamanho</option>' +
-    data.tamanhos.map((t) => `<option value="${t.tamanho}">${t.tamanho} (${t.faixa_etaria})</option>`).join('');
+    tamanhos.map((t) => `<option value="${t.tamanho}">${t.tamanho} (${t.faixa_etaria})</option>`).join('');
   hiddenSelect.value = currentTamanho || '';
 
   container.querySelectorAll('[data-tamanho]').forEach((card) => {
@@ -327,8 +330,8 @@ function renderMateriais() {
             <select class="select-field" aria-label="Material ${idx + 1}" data-field="insumo" data-index="${idx}">
               <option value="">Selecione</option>
               ${insumos
-                .filter((i) => i.ativo !== 'N')
-                .map((i) => `<option value="${i.id}" ${m.insumo === i.id ? 'selected' : ''}>${i.nome}</option>`)
+                .filter((i) => i.ativo !== 'N' || i.id === m.insumo)
+                .map((i) => `<option value="${i.id}" ${m.insumo === i.id ? 'selected' : ''}>${i.nome}${i.ativo === 'N' ? ' (inativo)' : ''}</option>`)
                 .join('')}
             </select>
             <button type="button" class="btn btn-ghost btn-sm" data-action="remover" data-index="${idx}" aria-label="Remover ${insumoNome}">✕</button>
@@ -601,7 +604,7 @@ async function savePrecificacao() {
 
   const preco = {
     id: `PRC-${Date.now()}`,
-    data: new Date().toISOString().split('T')[0],
+    data: hojeISO(),
     tipo: tipo?.nome || wizard.step1.tipo,
     tamanho: tamanho?.tamanho || wizard.step1.tamanho,
     faixa_etaria: tamanho?.faixa_etaria || '',
@@ -645,6 +648,26 @@ function resetWizard() {
   syncWizardUI();
   recalculate();
   notifyChange('wizard');
+}
+
+/**
+ * Reaplica os valores unitários aplicados aos materiais já adicionados
+ * quando compras, insumos ou a regra do valor mudam.
+ */
+export function refreshWizardData() {
+  const { materiais } = state.wizard.step2;
+  if (Array.isArray(materiais)) {
+    materiais.forEach((material) => {
+      const insumo = state.data.insumos.find((i) => i.id === material.insumo);
+      if (insumo) {
+        material.unidade = insumo.unidade || material.unidade || 'un';
+        material.valorUnitario = getValorAplicado(insumo);
+      }
+      material.subtotal = (Number(material.quantidade) || 0) * (Number(material.valorUnitario) || 0);
+    });
+  }
+  recalculate();
+  syncWizardUI();
 }
 
 /**

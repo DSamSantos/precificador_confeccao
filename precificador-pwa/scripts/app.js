@@ -4,9 +4,11 @@
    ============================================================ */
 
 import { loadFromIDB, recalculate, idb, STORES, state, notifyChange, DEFAULT_CONFIG } from './state.js';
-import { initWizard, syncWizardUI } from './wizard.js';
+import { initWizard, syncWizardUI, refreshWizardData } from './wizard.js';
+import { initCadastrosScreen } from './cadastros.js';
 import { initRouter, navigate } from './router.js';
 import { showToast, initOnlineListener, vibrate, showLoading, createActionCard, formatCurrency, formatDate } from './components.js';
+import { hojeISO } from './domain.js';
 
 // ============================================================
 // SEED DATA — Migração do seed.py
@@ -54,9 +56,9 @@ const SEED_DATA = {
     { id: 'PAD-015', tipo: 'Santo', tamanho: 'GG', horas_estimadas: 11.0, fator_dificuldade: 2.4, observacao: 'Padrão inicial ajustável pela costureira', chave: 'Santo-GG' },
   ],
   [STORES.COMPRAS]: [
-    { id: 'COM-001', data: '2026-09-01', insumo: 'Tecido Voal 100% algodão', quantidade: 10, valor_total: 120, fornecedor: 'Fornecedor A', observacao: '' },
-    { id: 'COM-002', data: '2026-09-01', insumo: 'Linha de Costura', quantidade: 20, valor_total: 40, fornecedor: 'Fornecedor A', observacao: '' },
-    { id: 'COM-003', data: '2026-09-02', insumo: 'Elástico 2cm', quantidade: 5, valor_total: 15, fornecedor: 'Fornecedor B', observacao: '' },
+    { id: 'COM-001', data: '2026-09-01', insumo: 'INS-001', quantidade: 10, valor_total: 120, fornecedor: 'Fornecedor A', observacao: '' },
+    { id: 'COM-002', data: '2026-09-01', insumo: 'INS-005', quantidade: 20, valor_total: 40, fornecedor: 'Fornecedor A', observacao: '' },
+    { id: 'COM-003', data: '2026-09-02', insumo: 'INS-006', quantidade: 5, valor_total: 15, fornecedor: 'Fornecedor B', observacao: '' },
   ],
   [STORES.CONFIG]: [
     { id: 'config', ...DEFAULT_CONFIG },
@@ -106,7 +108,7 @@ async function initApp() {
     initFooterNav();
 
     // 8. Initialize other screens
-    initCadastrarScreen();
+    initCadastrosScreen();
     initHistoricoScreen();
     initConfigScreen();
 
@@ -119,11 +121,12 @@ async function initApp() {
     // 11. Online/offline listeners
     initOnlineListener();
 
-    // 12. Atualiza telas quando dados mudam (ex.: salvar precificação)
+    // 12. Atualiza telas quando dados mudam (ex.: salvar precificação, cadastros)
     window.addEventListener('precificador:changed', () => {
       updateHomeSummary();
       updateUltimaPeca();
       renderHistorico();
+      refreshWizardData();
     });
 
     hideLoading();
@@ -266,7 +269,10 @@ function updateUltimaPeca() {
   const emptyStateEl = document.getElementById('empty-state-cultural');
 
   if (data.historico.length > 0) {
-    const ultima = data.historico[0];
+    const ultima = [...data.historico].sort((a, b) =>
+      String(b.data || '').localeCompare(String(a.data || '')) ||
+      String(b.id || '').localeCompare(String(a.id || ''))
+    )[0];
     document.getElementById('ultima-peca-tipo').textContent = `${ultima.tipo} · ${ultima.tamanho} · ${ultima.qtd} un`;
     document.getElementById('ultima-peca-preco').textContent = formatCurrency(ultima.preco_sugerido);
     if (ultimaPecaEl) ultimaPecaEl.style.display = 'block';
@@ -291,23 +297,6 @@ function initFooterNav() {
         'historico': '/historico',
       };
       if (routes[target]) navigate(routes[target]);
-    });
-  });
-}
-
-// ============================================================
-// CADASTRAR SCREEN
-// ============================================================
-function initCadastrarScreen() {
-  // Cards interativos para navegar para seções específicas
-  const cards = document.querySelectorAll('#screen-cadastrar .card-interactive');
-  cards.forEach((card) => {
-    card.addEventListener('click', () => {
-      const title = card.querySelector('.card-title')?.textContent || 'esta seção';
-      showToast(`${title} — Em desenvolvimento 🚧`, 'info');
-    });
-    card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') card.click();
     });
   });
 }
@@ -345,6 +334,13 @@ function initHistoricoFilters() {
   });
 }
 
+function ordenarHistorico(historico) {
+  return [...historico].sort((a, b) =>
+    String(b.data || '').localeCompare(String(a.data || '')) ||
+    String(b.id || '').localeCompare(String(a.id || ''))
+  );
+}
+
 function renderHistorico() {
   const { historico } = state.data;
   const tbody = document.getElementById('historico-body');
@@ -353,24 +349,24 @@ function renderHistorico() {
   if (!tbody) return;
 
   // Apply filter
-  let filtered = historico;
+  let filtered = ordenarHistorico(historico);
   const now = new Date();
   const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
   switch (historicoFilter) {
     case 'mes':
-      filtered = historico.filter((h) => h.data.startsWith(thisMonth));
+      filtered = filtered.filter((h) => String(h.data || '').startsWith(thisMonth));
       break;
     case 'tipo':
       // Sort by tipo
-      filtered = [...historico].sort((a, b) => a.tipo.localeCompare(b.tipo));
+      filtered = [...filtered].sort((a, b) => String(a.tipo || '').localeCompare(String(b.tipo || ''), 'pt-BR'));
       break;
     case 'faixa':
       // Sort by total (price range)
-      filtered = [...historico].sort((a, b) => b.total - a.total);
+      filtered = [...filtered].sort((a, b) => Number(b.total) - Number(a.total));
       break;
     default:
-      filtered = historico;
+      break;
   }
 
   if (filtered.length === 0) {
@@ -425,7 +421,7 @@ async function handleHistoricoAction(action, id) {
       break;
     case 'duplicar':
       // Criar novo item baseado no histórico
-      const novo = { ...item, id: `PRC-${Date.now()}`, data: new Date().toISOString().split('T')[0] };
+      const novo = { ...item, id: `PRC-${Date.now()}`, data: hojeISO() };
       await idb.put(STORES.HISTORICO, novo);
       state.data.historico.unshift(novo);
       renderHistorico();
@@ -515,7 +511,7 @@ async function exportHistorico() {
 
   const a = document.createElement('a');
   a.href = url;
-  a.download = `historico-precificador-${new Date().toISOString().split('T')[0]}.csv`;
+  a.download = `historico-precificador-${hojeISO()}.csv`;
   a.click();
   URL.revokeObjectURL(url);
 
@@ -544,9 +540,9 @@ function initConfigScreen() {
       state.data.config.valor_hora_base = valor;
       state.data.config.id = 'config';
       await idb.put(STORES.CONFIG, { id: 'config', ...state.data.config });
-      // Atualiza a "minha hora" do wizard se ainda não foi personalizada na peça
-      if (!state.wizard.step3.minhaHora) state.wizard.step3.minhaHora = valor;
+      state.wizard.step3.minhaHora = valor;
       recalculate();
+      window.dispatchEvent(new CustomEvent('precificador:changed'));
       showToast('Hora atualizada', 'success');
     });
   }
@@ -556,6 +552,7 @@ function initConfigScreen() {
       state.data.config.regra_valor_insumo = configRegra.value === 'ultimo' ? 'ultimo' : 'maior';
       state.data.config.id = 'config';
       await idb.put(STORES.CONFIG, { id: 'config', ...state.data.config });
+      window.dispatchEvent(new CustomEvent('precificador:changed'));
       showToast('Regra atualizada', 'success');
     });
   }
@@ -566,6 +563,7 @@ function initConfigScreen() {
       state.data.config.id = 'config';
       await idb.put(STORES.CONFIG, { id: 'config', ...state.data.config });
       recalculate();
+      window.dispatchEvent(new CustomEvent('precificador:changed'));
       showToast('Piso atualizado', 'success');
     });
   }
@@ -611,6 +609,7 @@ async function restoreDefaults() {
   loadConfigValues();
   renderRegrasLucro();
   recalculate();
+  window.dispatchEvent(new CustomEvent('precificador:changed'));
   showToast('Padrões restaurados!', 'success');
 }
 
