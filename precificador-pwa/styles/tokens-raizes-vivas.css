@@ -18,7 +18,7 @@
   --color-text-link: #8D370C;
   --color-text-brand: #8D370C;
 
-  /* --- Brand / Primária: Terracota Profundo (barro queimado, Oxalá) --- */
+  /* --- Brand / Primária: Terracota Profundo (barro queimado) --- */
   --color-brand-50: #FEF3F0;
   --color-brand-100: #FCEAE6;
   --color-brand-200: #F5CFC0;
@@ -30,7 +30,7 @@
   --color-brand-800: #6D2A09;
   --color-brand-900: #4D1D06;
 
-  /* --- Success: Verde-água Vibrante (Oxóssi, mata, renovação) --- */
+  /* --- Success: Verde-água Vibrante (mata, renovação) --- */
   --color-success-50: #E8F8F6;
   --color-success-100: #D1EFEB;
   --color-success-200: #A3DFD7;
@@ -40,7 +40,7 @@
   --color-success-600: #008279;
   --color-success-700: #00665E;
 
-  /* --- Warning: Ocre-Dourado Quente (Oxum, ouro, colheita) --- */
+  /* --- Warning: Ocre-Dourado Quente (ouro, colheita) --- */
   --color-warning-50: #FFF9F0;
   --color-warning-100: #FFF2D6;
   --color-warning-200: #FFE5A3;
@@ -50,7 +50,7 @@
   --color-warning-600: #B8902E;
   --color-warning-700: #9A7626;
 
-  /* --- Error: Rosa-Queimado (Xangô, fogo, paixão controlada) --- */
+  /* --- Error: Rosa-Queimado (fogo, paixão controlada) --- */
   --color-error-50: #FDF0F3;
   --color-error-100: #FBE1E8;
   --color-error-200: #F4B8C4;
@@ -60,7 +60,7 @@
   --color-error-600: #C50000;
   --color-error-700: #9B2D3C;
 
-  /* --- Info: Roxo-Proteção (Iemanjá/Oxumaré, mistério, arco-íris) --- */
+  /* --- Info: Roxo-Profundo (mistério, mar) --- */
   --color-info-50: #F5F0FA;
   --color-info-100: #E8DBF2;
   --color-info-200: #D1B7E5;
@@ -119,7 +119,7 @@
     --color-brand-200: #503126;
     --color-brand-300: #633C2D;
 
-    /* Brand/success/warning/error/info MANTÊM — identidade cultural */
+    /* Brand/success/warning/error/info MANTÊM — identidade visual */
 
     --color-border-subtle: #4D4035;
     --color-border-default: #5D4E42;
@@ -133,55 +133,6 @@
     --shadow-5: 0 16px 32px rgba(0,0,0,0.8), 0 8px 16px rgba(0,0,0,0.7);
 
     --focus-ring: 0 0 0 3px rgba(235, 179, 154, 0.6);
-  }
-}
-
-/* ==========================================================================
-   Glassmorphism — Raízes Vivas
-   Tons terracota quentes no vidro
-   ========================================================================== */
-:root {
-  --glass-blur-sm: 8px;
-  --glass-blur-md: 16px;
-  --glass-blur-lg: 24px;
-  --glass-saturate: 180%;
-
-  --glass-bg-light: rgb(253 248 243 / 25%);
-  --glass-bg-dark: rgb(45 36 30 / 25%);
-  --glass-bg-hover-light: rgb(253 248 243 / 35%);
-  --glass-bg-hover-dark: rgb(45 36 30 / 35%);
-
-  --glass-border-light: rgba(141, 55, 12, 0.3);
-  --glass-border-dark: rgba(235, 179, 154, 0.35);
-  --glass-border-hover-light: rgba(141, 55, 12, 0.4);
-  --glass-border-hover-dark: rgba(235, 179, 154, 0.45);
-
-  --glass-shadow-sm: 0 4px 16px rgba(45, 36, 30, 0.10), 0 2px 4px rgba(45, 36, 30, 0.06);
-  --glass-shadow-md: 0 8px 32px rgba(45, 36, 30, 0.12), 0 4px 8px rgba(45, 36, 30, 0.08);
-  --glass-shadow-lg: 0 16px 48px rgba(45, 36, 30, 0.15), 0 8px 16px rgba(45, 36, 30, 0.10);
-  --glass-shadow-inner: inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  --glass-shadow-inner-dark: inset 0 1px 0 rgba(255, 255, 255, 0.15);
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    --glass-bg: var(--glass-bg-light);
-    --glass-bg-hover: var(--glass-bg-hover-light);
-    --glass-border: var(--glass-border-light);
-    --glass-border-hover: var(--glass-border-hover-light);
-    --glass-shadow: var(--glass-shadow-md);
-    --glass-shadow-inner: var(--glass-shadow-inner);
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --glass-bg: var(--glass-bg-dark);
-    --glass-bg-hover: var(--glass-bg-hover-dark);
-    --glass-border: var(--glass-border-dark);
-    --glass-border-hover: var(--glass-border-hover-dark);
-    --glass-shadow: var(--glass-shadow-md);
-    --glass-shadow-inner: var(--glass-shadow-inner-dark);
   }
 }
 
@@ -208,25 +159,5 @@
   :root {
     --color-border-default: var(--color-text-primary);
     --color-border-strong: var(--color-text-primary);
-  }
-  .glass-card {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background: var(--color-bg-primary);
-    border: 2px solid var(--color-text-primary);
-  }
-}
-
-@supports not (backdrop-filter: blur(1px)) and not (-webkit-backdrop-filter: blur(1px)) {
-  .glass-card {
-    background: var(--color-bg-primary);
-    border: 1px solid var(--color-border-default);
-    box-shadow: var(--shadow-2);
-  }
-}
-
-@supports (-webkit-backdrop-filter: blur(1px)) {
-  .glass-card {
-    -webkit-backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
   }
 }

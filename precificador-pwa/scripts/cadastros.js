@@ -587,7 +587,7 @@ async function abrirPadroes() {
       </p>
       ${tipos.map((tipo) => `
         <section class="mb-6" aria-label="Padrões de ${esc(tipo.nome)}">
-          <h3 class="text-title-sm font-semibold mb-2" style="color: var(--color-text-brand);">${esc(tipo.nome)}</h3>
+          <h3 class="text-title-sm font-bold mb-2" style="color: var(--color-text-brand);">${esc(tipo.nome)}</h3>
           <div class="cadastro-list">
             ${tamanhos.map((tam) => {
               const chave = `${tipo.nome}-${tam.tamanho}`;

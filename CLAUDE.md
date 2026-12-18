@@ -16,7 +16,7 @@ cd precificador-pwa
 npm run dev          # http://localhost:3000 (npx serve . -p 3000)
 npm test             # testes unitários (node --test tests/) — pricing, domain, historico
 npm run test:e2e     # E2E com Edge/Chrome via puppeteer-core (requer dev server)
-npm run build:icons  # gera ícones PWA a partir de icons/logo.svg (requer Chrome)
+npm run build:icons  # gera ícones PWA a partir de logo.jpg (requer Chrome)
 ```
 
 ## Arquitetura do PWA

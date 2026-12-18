@@ -13,11 +13,9 @@
    OVERRIDES / CUSTOMIZAÇÕES ESPECÍFICAS DO APP
    ============================================================ */
 
-/* Forçar carregamento da fonte display (Merriweather) via Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Lora:wght@400;600;700&display=swap');
-
 /* Reset base + tipografia do app */
 *, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   background: var(--color-bg-primary);
@@ -29,6 +27,18 @@ button, input, select, textarea { font-family: var(--font-family-base); }
 img, svg { max-width: 100%; }
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 legend { padding: 0; }
+
+/* Controles interativos: cursor explícito e estado desabilitado */
+button:not(:disabled), a[href], select:not(:disabled), summary,
+[role="button"]:not([aria-disabled="true"]), [role="radio"]:not([aria-disabled="true"]),
+label[for] { cursor: pointer; }
+:disabled, [aria-disabled="true"] { cursor: not-allowed; }
+
+/* Títulos: negrito consistente em telas, seções, cards e sheets */
+h1, h2, h3, .card-title, .sheet-header h2 {
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+}
 
 /* Ajustes finos para o app */
 html { scroll-behavior: smooth; }

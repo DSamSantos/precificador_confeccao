@@ -169,10 +169,10 @@ async function seedDatabase() {
 // HOME SCREEN (Início) — Redesign Mobile-First
 // ============================================================
 const HOME_ACTIONS = [
-  { id: 'precificar', icon: '💰', title: 'PRECIFICAR', subtitle: 'Nova peça', desc: 'Calcule o preço passo a passo', route: '/precificar', cultural: 'Oxalá — simplicidade' },
-  { id: 'cadastrar', icon: '📦', title: 'CADASTRAR', subtitle: 'Compras / Insumos', desc: 'Tecidos, linhas, aviamentos', route: '/cadastrar', cultural: 'Oxóssi — organização' },
-  { id: 'historico', icon: '📋', title: 'HISTÓRICO', subtitle: 'Ver preços anteriores', desc: 'Consulte peças precificadas', route: '/historico', cultural: 'Iemanjá — memória' },
-  { id: 'config', icon: '⚙️', title: 'CONFIG', subtitle: 'Ajustes', desc: 'Hora, margem, regras', route: '/config', cultural: 'Xangô — justiça' },
+  { id: 'precificar', icon: '💰', title: 'PRECIFICAR', subtitle: 'Nova peça', desc: 'Calcule o preço passo a passo', route: '/precificar' },
+  { id: 'cadastrar', icon: '📦', title: 'CADASTRAR', subtitle: 'Compras / Insumos', desc: 'Tecidos, linhas, aviamentos', route: '/cadastrar' },
+  { id: 'historico', icon: '📋', title: 'HISTÓRICO', subtitle: 'Ver preços anteriores', desc: 'Consulte peças precificadas', route: '/historico' },
+  { id: 'config', icon: '⚙️', title: 'CONFIG', subtitle: 'Ajustes', desc: 'Hora, margem, regras', route: '/config' },
 ];
 
 function initHomeScreen() {
@@ -185,7 +185,7 @@ function initHomeScreen() {
     btnNovaPeca.addEventListener('click', () => navigate('/precificar'));
   }
 
-  // Botão ir precificar do estado vazio cultural
+  // Botão ir para cadastros do estado vazio
   const btnIrCadastrar = document.getElementById('btn-ir-cadastrar');
   if (btnIrCadastrar) {
     btnIrCadastrar.addEventListener('click', () => navigate('/cadastrar'));
@@ -209,7 +209,7 @@ function initHomeScreen() {
 }
 
 /**
- * Renderiza grid 2-col de ações rápidas com badges culturais
+ * Renderiza grid 2-col de ações rápidas
  */
 function renderHomeActions() {
   const container = document.getElementById('acoes-rapidas');
@@ -223,12 +223,11 @@ function renderHomeActions() {
       <div class="flex items-center gap-3 mb-2">
         <span class="text-title-md" aria-hidden="true">${action.icon}</span>
         <div class="flex-1">
-          <h3 class="text-title-sm font-semibold">${action.title}</h3>
+          <h3 class="text-title-sm font-bold">${action.title}</h3>
           <p class="text-caption text-secondary">${action.subtitle}</p>
         </div>
       </div>
       <p class="text-caption text-secondary mb-2">${action.desc}</p>
-      <span class="text-overline text-tertiary">${action.cultural}</span>
     </article>
   `).join('');
 
@@ -276,7 +275,7 @@ function updateHomeSummary() {
 function updateUltimaPeca() {
   const { data } = state;
   const ultimaPecaEl = document.getElementById('ultima-peca');
-  const emptyStateEl = document.getElementById('empty-state-cultural');
+  const emptyStateEl = document.getElementById('empty-state');
 
   if (data.historico.length > 0) {
     const ultima = ordenarHistorico(data.historico)[0];

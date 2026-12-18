@@ -16,11 +16,10 @@
     <meta name="msapplication-TileColor" content="#C45A2A">
     <meta name="theme-color" content="#C45A2A" />
 
-    <!-- Fonts: PP Editorial Old (display) + Inter (UI) -->
+    <!-- Fonts: Lora (display; fallback de PP Editorial Old) + Inter (UI) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-    <!-- PP Editorial Old fallback: Georgia/serif -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
     <!-- Design System CSS -->
     <link rel="stylesheet" href="styles/main.css" />
@@ -37,7 +36,7 @@
       <!-- Hero Sticky com Card Preview -->
       <header class="pricing-card-featured mb-6" style="padding: var(--space-5);">
         <div class="flex items-center gap-4 min-w-0">
-          <img src="icons/logo.svg" alt="" class="h-12 w-12 rounded-lg object-cover flex-shrink-0" aria-hidden="true" />
+          <img src="logo.jpg" alt="" width="48" height="48" class="h-12 w-12 rounded-lg object-contain flex-shrink-0" aria-hidden="true" />
           <div class="flex-1 min-w-0">
             <h1 class="text-title-lg font-display" style="color: var(--color-text-brand);">Precificador da Danielle</h1>
             <p class="text-body text-secondary mt-1">Olá, Danielle! Vamos precificar sua peça hoje?</p>
@@ -104,11 +103,11 @@
         </div>
       </section>
 
-      <!-- Dica cultural acolhedora -->
+      <!-- Dica -->
       <p class="text-caption text-secondary text-center" style="padding: var(--space-4);">Dica: Comece cadastrando suas compras de tecidos e linhas no botão "Cadastrar".</p>
 
-      <!-- Estado vazio cultural (quando não há última peça) -->
-      <section class="card card-elevated text-center mb-6" id="empty-state-cultural" style="padding: var(--space-8); display: none;">
+      <!-- Estado vazio (quando não há última peça) -->
+      <section class="card card-elevated text-center mb-6" id="empty-state" style="padding: var(--space-8); display: none;">
         <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="mb-4" style="color: var(--color-brand-300); margin: 0 auto var(--space-4);">
           <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" />
           <path d="M12 6v6l4 2" />
@@ -235,15 +234,14 @@
         </table>
       </div>
 
-      <div class="card card-interactive mb-6" id="btn-add-material" tabindex="0" role="button" aria-label="Adicionar novo material" style="text-align: center; padding: var(--space-6);">
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mb-3" style="color: var(--color-brand-500); margin: 0 auto var(--space-3);">
+      <button type="button" id="btn-add-material" class="btn btn-secondary btn-lg btn-full btn-wrap mb-6">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="12" cy="12" r="10" />
-          <path d="M8 14s1.5 2 4 2 4-2 4-2" />
-          <line x1="9" y1="9" x2="9.01" y2="9" />
+          <line x1="12" y1="8" x2="12" y2="16" />
+          <line x1="8" y1="12" x2="16" y2="12" />
         </svg>
-        <p class="text-caption text-secondary mb-2">Toque aqui para adicionar materiais</p>
-        <p class="text-body">Tecidos, linhas, aviamentos, elásticos</p>
-      </div>
+        Toque aqui para adicionar materiais
+      </button>
 
       <div class="card card-elevated mb-6" style="padding: var(--space-4); text-align: center;">
         <button class="btn btn-primary btn-full" id="btn-prox-2" aria-label="Próxima etapa">
@@ -603,9 +601,6 @@
         <button class="btn btn-ghost" id="btn-restaurar-padroes">Restaurar Padrões Originais</button>
       </div>
     </section>
-
-    <!-- Sunset Stripe Band (Signature Element) -->
-    <div class="sunset-stripe-band" aria-hidden="true"></div>
 
     <!-- Footer navegação bottom -->
     <footer class="app-footer">

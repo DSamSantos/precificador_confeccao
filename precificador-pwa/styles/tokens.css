@@ -80,10 +80,21 @@
   --color-warning-500-rgb: 212, 165, 55;
   --color-info-500-rgb: 59, 74, 122;
 
-  /* --- TIPOGRAFIA — PP Editorial Old + Inter + JetBrains Mono --- */
+  /* --- BORDAS — Hairlines quentes (light mode) --- */
+  --color-border-subtle: #ECE3D7;
+  --color-border-default: #DCCEC6;
+  --color-border-strong: #C2AEA3;
+  --color-border-focus: var(--color-brand-500);
+
+  /* --- NUMBER STEPPER — fundo escuro, valor claro (AA em light/dark) --- */
+  --color-stepper-bg: var(--color-brand-700);
+  --color-stepper-text: var(--color-text-inverse);
+  --color-stepper-hover: rgba(255, 255, 255, 0.16);
+
+  /* --- TIPOGRAFIA — PP Editorial Old (fallback Lora) + Inter + JetBrains Mono --- */
 
   /* Font families */
-  --font-family-display: 'PP Editorial Old', Georgia, serif;     /* Títulos: display cultural, hero, seções */
+  --font-family-display: 'PP Editorial Old', 'Lora', Georgia, 'Times New Roman', serif;     /* Títulos: display editorial */
   --font-family-base: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;  /* UI: legível, nativa */
   --font-family-mono: 'JetBrains Mono', 'Cascadia Code', 'Segoe UI Mono', 'Consolas', monospace;
 
@@ -116,16 +127,16 @@
   --letter-spacing-wide: 0.02em;
 
   /* Text styles (compostos) — Display usa serif, UI usa sans */
-  --text-display: var(--font-size-900) / var(--line-height-tight) var(--font-weight-bold) var(--font-family-display);
-  --text-title-lg: var(--font-size-800) / var(--line-height-snug) var(--font-weight-semibold) var(--font-family-display);
-  --text-title-md: var(--font-size-700) / var(--line-height-snug) var(--font-weight-semibold) var(--font-family-display);
-  --text-title-sm: var(--font-size-600) / var(--line-height-snug) var(--font-weight-medium) var(--font-family-display);
+  --text-display: var(--font-weight-bold) var(--font-size-900) / var(--line-height-tight) var(--font-family-display);
+  --text-title-lg: var(--font-weight-bold) var(--font-size-800) / var(--line-height-snug) var(--font-family-display);
+  --text-title-md: var(--font-weight-bold) var(--font-size-700) / var(--line-height-snug) var(--font-family-display);
+  --text-title-sm: var(--font-weight-bold) var(--font-size-600) / var(--line-height-snug) var(--font-family-display);
   --text-body-lg: var(--font-size-500) / var(--font-line-height-base) var(--font-family-base);
   --text-body: var(--font-size-400) / var(--font-line-height-base) var(--font-family-base);
   --text-body-sm: var(--font-size-300) / var(--font-line-height-base) var(--font-family-base);
-  --text-label: var(--font-size-300) / var(--line-height-snug) var(--font-weight-medium) var(--font-family-base);
+  --text-label: var(--font-weight-medium) var(--font-size-300) / var(--line-height-snug) var(--font-family-base);
   --text-caption: var(--font-size-200) / var(--line-height-snug) var(--font-family-base);
-  --text-overline: var(--font-size-100) / var(--line-height-snug) var(--font-weight-semibold) var(--letter-spacing-wide) var(--font-family-base);
+  --text-overline: var(--font-weight-semibold) var(--font-size-100) / var(--line-height-snug) var(--font-family-base);
 
   /* --- RAIO DE BORDA --- */
   --radius-none: 0;
@@ -146,7 +157,7 @@
   --shadow-atmos: 0 12px 24px -4px rgba(0,0,0,0.08);
 
   /* Focus ring — visível sobre creme-papel (WCAG 2.4.7) */
-  --focus-ring: 0 0 0 3px rgba(var(--color-brand-300-rgb), 0.5);
+  --focus-ring: 0 0 0 3px rgba(var(--color-brand-500-rgb), 0.5);
   --focus-ring-inset: inset 0 0 0 2px var(--color-brand-500);
 
   /* --- TRANSIÇÕES --- */
@@ -240,7 +251,7 @@
     --color-text-tertiary: #9D8A74;
     --color-text-inverse: #FAF6F0;
     --color-text-link: #FFB83E;
-    --color-text-brand: #FA520F;
+    --color-text-brand: #FFB83E;
 
     /* Tons claros da marca viram superfícies escuras tintadas no dark */
     --color-brand-50: #2A1A13;

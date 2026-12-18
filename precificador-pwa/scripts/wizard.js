@@ -110,19 +110,13 @@ function renderTipoCards() {
 
   container.innerHTML = ativos.map((t) => {
     const isSelected = currentTipo === t.id;
-    let culturalBadge = '';
-    if (t.nome === 'Ração' || t.id === 'TIP-001') culturalBadge = 'Oxalá';
-    else if (t.nome === 'Festa' || t.id === 'TIP-002') culturalBadge = 'Oxóssi';
-    else if (t.nome === 'Santo' || t.id === 'TIP-003') culturalBadge = 'Iemanjá';
-
     return `
       <article class="card card-interactive choice-card ${isSelected ? 'selected' : ''}"
                role="radio"
                aria-checked="${isSelected}"
                tabindex="0"
                data-tipo-id="${t.id}">
-        <p class="text-title-sm font-semibold mb-1">${t.nome}</p>
-        ${culturalBadge ? `<p class="text-overline text-secondary mb-2">${culturalBadge}</p>` : ''}
+        <p class="text-title-sm font-bold mb-1">${t.nome}</p>
         <p class="text-caption text-tertiary">${t.descricao}</p>
       </article>
     `;
@@ -270,16 +264,9 @@ function initStep2() {
   renderMateriais();
 
   if (els.btnAddMaterial) {
-    const add = () => {
+    els.btnAddMaterial.addEventListener('click', () => {
       addMaterial();
       vibrate([20]);
-    };
-    els.btnAddMaterial.addEventListener('click', add);
-    els.btnAddMaterial.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        add();
-      }
     });
   }
 
@@ -504,9 +491,9 @@ function renderDificuldadeCards() {
 
   const current = state.wizard.step3.dificuldade || 'medio';
   const dificuldades = [
-    { value: 'facil', label: 'Fácil', cor: 'success', orixa: 'Oxalá' },
-    { value: 'medio', label: 'Médio', cor: 'warning', orixa: 'Oxóssi' },
-    { value: 'alto', label: 'Alto', cor: 'error', orixa: 'Xangô' },
+    { value: 'facil', label: 'Fácil' },
+    { value: 'medio', label: 'Médio' },
+    { value: 'alto', label: 'Alto' },
   ];
 
   container.innerHTML = dificuldades.map((d) => {
@@ -518,9 +505,8 @@ function renderDificuldadeCards() {
                aria-checked="${isSelected}"
                tabindex="0"
                data-dificuldade="${d.value}">
-        <p class="text-title-sm font-semibold mb-1">${d.label}</p>
+        <p class="text-title-sm font-bold mb-1">${d.label}</p>
         <p class="text-caption text-secondary mb-1">Lucro: ${Math.round(margem * 100)}%</p>
-        <p class="text-overline text-tertiary">${d.orixa}</p>
       </article>
     `;
   }).join('');

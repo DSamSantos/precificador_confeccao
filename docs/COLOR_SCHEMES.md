@@ -19,7 +19,7 @@
 --color-text-inverse: #FAF6F0;
 --color-text-link: #C45A2A;
 
-/* Brand / Primária — Terracota (terra, barro, Oxalá) */
+/* Brand / Primária — Terracota (terra, barro) */
 --color-brand-50: #FDF3F0;
 --color-brand-100: #F9E0DB;
 --color-brand-200: #F0B8A8;
@@ -31,28 +31,28 @@
 --color-brand-800: #6F3018;
 --color-brand-900: #552411;
 
-/* Success — Verde-folha (Oxóssi, natureza, caça) */
+/* Success — Verde-folha (natureza, caça) */
 --color-success-50: #EBF5ED;
 --color-success-100: #D1E8D8;
 --color-success-500: #2A6B4F;
 --color-success-600: #1F543D;
 --color-success-700: #184230;
 
-/* Warning — Ocre-dourado (Oxum, riqueza, prosperidade) */
+/* Warning — Ocre-dourado (riqueza, prosperidade) */
 --color-warning-50: #FDF8EB;
 --color-warning-100: #FAEDD1;
 --color-warning-500: #D4A537;
 --color-warning-600: #B8902E;
 --color-warning-700: #9A7626;
 
-/* Error — Vermelho-terroso (sangue, urgência, Xangô) */
+/* Error — Vermelho-terroso (sangue, urgência) */
 --color-error-50: #FDF0EF;
 --color-error-100: #F9D9D6;
 --color-error-500: #B83B3B;
 --color-error-600: #9B2F2F;
 --color-error-700: #7D2626;
 
-/* Info — Azul-índigo (Iemanjá, água, proteção) */
+/* Info — Azul-índigo (água, proteção) */
 --color-info-50: #EEF0F7;
 --color-info-100: #D5DCEF;
 --color-info-500: #3B4A7A;
@@ -79,7 +79,7 @@
 --color-color-text-inverse: #FDF8F3;
 --color-text-link: #8D370C;            /* brown-8 — terracota profundo */
 
-/* Brand / Primária — Terracota Profundo (barro queimado, Oxalá) */
+/* Brand / Primária — Terracota Profundo (barro queimado) */
 --color-brand-50: #FEF3F0;
 --color-brand-100: #FCEAE6;
 --color-brand-200: #F5CFC0;
@@ -91,7 +91,7 @@
 --color-brand-800: #6D2A09;
 --color-brand-900: #4D1D06;
 
-/* Success — Verde-água Vibrante (Oxóssi, mata, renovação) */
+/* Success — Verde-água Vibrante (mata, renovação) */
 --color-success-50: #E8F8F6;
 --color-success-100: #D1EFEB;
 --color-success-200: #A3DFD7;
@@ -101,7 +101,7 @@
 --color-success-600: #008279;
 --color-success-700: #00665E;
 
-/* Warning — Ocre-Dourado Quente (Oxum, ouro, colheita) */
+/* Warning — Ocre-Dourado Quente (ouro, colheita) */
 --color-warning-50: #FFF9F0;
 --color-warning-100: #FFF2D6;
 --color-warning-200: #FFE5A3;
@@ -111,7 +111,7 @@
 --color-warning-600: #B8902E;
 --color-warning-700: #9A7626;
 
-/* Error — Rosa-Queimado (Xangô, fogo, paixão controlada) */
+/* Error — Rosa-Queimado (fogo, paixão controlada) */
 --color-error-50: #FDF0F3;
 --color-error-100: #FBE1E8;
 --color-error-200: #F4B8C4;
@@ -121,7 +121,7 @@
 --color-error-600: #C50000;            /* red-1 do inspiration */
 --color-error-700: #9B2D3C;
 
-/* Info — Roxo-Proteção (Iemanjá mistério, Oxumaré arco-íris) */
+/* Info — Roxo-Profundo (mistério, mar) */
 --color-info-50: #F5F0FA;
 --color-info-100: #E8DBF2;
 --color-info-200: #D1B7E5;
@@ -255,20 +255,20 @@
 
 ---
 
-## Mapeamento Cultural — "Raízes Vivas"
+## Mapeamento de Cores — "Raízes Vivas"
 
-| Cor | Orixá/Conceito | Significado | Token |
-|-----|----------------|-------------|-------|
-| **Terracota profundo** (#8D370C) | Oxalá | Criação, pureza, barro sagrado | `brand-700`, `text-link` |
-| **Terracota vibrante** (#C45A2A) | Oxalá | Ação principal, CTAs | `brand-500` |
-| **Verde-água** (#00A196) | Oxóssi | Mata, caça, conhecimento, renovação | `success-500` |
-| **Ocre-dourado** (#D4A537) | Oxum | Riqueza, água doce, beleza, prosperidade | `warning-500` |
-| **Rosa-queimado** (#E33D6C) | Xangô | Fogo, justiça, paixão, transformação | `error-500` |
-| **Vermelho-sangue** (#C50000) | Xangô | Urgência, poder, raio | `error-600` |
-| **Roxo-profundo** (#663399) | Iemanjá/Oxumaré | Mistério, mar, arco-íris, transformação | `info-500` |
-| **Laranja-vivo** (#FF7020) | Xangô/Oxumaré | Energia criativa, movimento | `accent-laranja` |
-| **Amarelo-sol** (#FFAB3B) | Oxum/Iemanjá | Luz, ouro, alegria | `accent-amarelo` |
-| **Marrom-terra** (#89766C) | Terra/Oxalá | Ancestralidade, raiz, base | `accent-marrom-medio` |
+| Cor | Uso | Token |
+|-----|-----|-------|
+| **Terracota profundo** (#8D370C) | Criação, base, links e ênfase | `brand-700`, `text-link` |
+| **Terracota vibrante** (#C45A2A) | Ação principal, CTAs | `brand-500` |
+| **Verde-água** (#00A196) | Natureza, renovação, sucesso | `success-500` |
+| **Ocre-dourado** (#D4A537) | Riqueza, prosperidade, atenção | `warning-500` |
+| **Rosa-queimado** (#E33D6C) | Fogo, paixão, erro | `error-500` |
+| **Vermelho-sangue** (#C50000) | Urgência, poder | `error-600` |
+| **Roxo-profundo** (#663399) | Mistério, mar, informação | `info-500` |
+| **Laranja-vivo** (#FF7020) | Energia criativa, movimento | `accent-laranja` |
+| **Amarelo-sol** (#FFAB3B) | Luz, alegria | `accent-amarelo` |
+| **Marrom-terra** (#89766C) | Ancestralidade, raiz, base | `accent-marrom-medio` |
 
 ---
 
