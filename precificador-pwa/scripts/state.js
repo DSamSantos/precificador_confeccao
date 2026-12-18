@@ -4,6 +4,7 @@
    ============================================================ */
 
 import { calcularPreco, encontrarPadrao } from './pricing.js';
+import { showToast } from './components.js';
 
 const DB_NAME = 'PrecificadorDB';
 const DB_VERSION = 1;
@@ -371,6 +372,7 @@ async function saveToIDB() {
     await idb.put(STORES.CONFIG, { id: 'config', ...normalizeConfig(state.data.config) });
   } catch (err) {
     console.error('[State] Auto-save failed:', err);
+    showToast('Falha ao salvar automaticamente', 'error');
   }
 }
 

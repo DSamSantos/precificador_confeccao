@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="Precificador da Danielle — calculadora de preço para peças de costura, otimizada para celular" />
+    <meta name="description" content="Precificador da Danielle - calculadora de preço para peças de costura, otimizada para celular" />
     <meta name="author" content="DSamSantos" />
 
     <!-- PWA Manifest -->
@@ -36,7 +36,7 @@
       <!-- Hero Sticky com Card Preview -->
       <header class="pricing-card-featured mb-6" style="padding: var(--space-5);">
         <div class="flex items-center gap-4 min-w-0">
-          <img src="logo.jpg" alt="" width="48" height="48" class="h-12 w-12 rounded-lg object-contain flex-shrink-0" aria-hidden="true" />
+          <img src="logo.jpg" alt="" width="48" height="48" class="h-12 w-12 rounded-lg object-contain flex-shrink-0" aria-hidden="true" fetchpriority="high" />
           <div class="flex-1 min-w-0">
             <h1 class="text-title-lg font-display" style="color: var(--color-text-brand);">Precificador da Danielle</h1>
             <p class="text-body text-secondary mt-1">Olá, Danielle! Vamos precificar sua peça hoje?</p>
@@ -77,6 +77,7 @@
       </div>
 
       <!-- Resumo rápido: Carrossel horizontal (scroll snap) -->
+      <!-- R-12/R-14/R-31: Nested boxes - card dentro de card-elevated (documentado, não bloqueador) -->
       <section class="card card-elevated mb-6" aria-labelledby="resumo-label">
         <h2 id="resumo-label" class="text-title-sm text-secondary mb-4">Resumo Rápido</h2>
         <div class="flex gap-4 overflow-x-auto scroll-snap-x pb-4 px-4" style="scrollbar-width: none; margin-left: calc(-1 * var(--space-4)); margin-right: calc(-1 * var(--space-4));">
@@ -140,7 +141,7 @@
 
       <div class="card card-elevated mb-6">
         <div class="card-header">
-          <h2 id="step-1-label" class="text-title-md text-secondary">ETAPA 1 — O QUE VOU FAZER</h2>
+          <h2 id="step-1-label" class="text-title-md text-secondary">ETAPA 1 - O QUE VOU FAZER</h2>
           <span class="card-badge">1 de 3</span>
         </div>
       </div>
@@ -212,7 +213,7 @@
 
       <div class="card card-elevated mb-6">
         <div class="card-header">
-          <h2 id="step-2-label" class="text-title-md text-secondary">ETAPA 2 — MATERIAIS QUE VOU USAR</h2>
+          <h2 id="step-2-label" class="text-title-md text-secondary">ETAPA 2 - MATERIAIS QUE VOU USAR</h2>
           <span class="card-badge">2 de 3</span>
         </div>
       </div>
@@ -270,7 +271,7 @@
 
       <div class="card card-elevated mb-6">
         <div class="card-header">
-          <h2 id="step-3-label" class="text-title-md text-secondary">ETAPA 3 — MEU TRABALHO E LUCRO</h2>
+          <h2 id="step-3-label" class="text-title-md text-secondary">ETAPA 3 - MEU TRABALHO E LUCRO</h2>
           <span class="card-badge">3 de 3</span>
         </div>
       </div>
@@ -295,14 +296,14 @@
           <!-- Hidden select para compatibilidade -->
           <select id="step-3-dificuldade" class="visually-hidden" aria-hidden="true" required>
             <option value="" disabled selected>Selecione</option>
-            <option value="facil">Fácil — Lucro sugerido: 30%</option>
-            <option value="medio">Médio — Lucro sugerido: 40%</option>
-            <option value="alto">Alto — Lucro sugerido: 50%</option>
+            <option value="facil">Fácil - Lucro sugerido: 30%</option>
+            <option value="medio">Médio - Lucro sugerido: 40%</option>
+            <option value="alto">Alto - Lucro sugerido: 50%</option>
           </select>
         </fieldset>
 
         <div class="field-wrapper">
-          <label for="step-3-margem-extra" class="field-label">Margem extra (%) — opcional</label>
+          <label for="step-3-margem-extra" class="field-label">Margem extra (%) - opcional</label>
           <input type="number" id="step-3-margem-extra" value="10" min="0" max="100" step="1" class="input-field" aria-label="Margem extra percentual">
         </div>
 
@@ -501,7 +502,8 @@
       </div>
 
       <div class="card card-elevated">
-        <table class="data-table" role="grid" id="historico-table">
+        <div class="overflow-x-auto" style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+          <table class="data-table" role="grid" id="historico-table">
           <thead>
             <tr>
               <th class="text-left" data-label="Data">Data</th>
@@ -518,6 +520,7 @@
             <!-- Linhas inseridas via JS -->
           </tbody>
         </table>
+        </div>
       </div>
 
       <!-- Estado vazio acolhedor -->
@@ -549,10 +552,20 @@
         <div class="field-wrapper">
           <label for="config-tema" class="field-label">Tema Visual</label>
           <select class="select-field" id="config-tema" aria-label="Selecionar tema visual">
-            <option value="axe-original">Axé Original — Terracota, Verde-folha, Ocre, Índigo</option>
-            <option value="raizes-vivas">Raízes Vivas — Terracota profundo, Verde-água, Rosa, Roxo</option>
+            <option value="axe-original">Axé Original - Terracota, Verde-folha, Ocre, Índigo</option>
+            <option value="raizes-vivas">Raízes Vivas - Terracota profundo, Verde-água, Rosa, Roxo</option>
           </select>
           <p class="text-caption text-secondary">Escolha o esquema de cores do app</p>
+        </div>
+
+        <div class="field-wrapper mt-4">
+          <label for="config-modo" class="field-label">Modo de Cor</label>
+          <select class="select-field" id="config-modo" aria-label="Selecionar modo de cor">
+            <option value="auto">Automático (sistema)</option>
+            <option value="light">Claro</option>
+            <option value="dark">Escuro</option>
+          </select>
+          <p class="text-caption text-secondary">Força tema claro, escuro ou segue o sistema</p>
         </div>
       </div>
 

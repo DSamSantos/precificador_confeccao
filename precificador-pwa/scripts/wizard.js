@@ -123,7 +123,7 @@ function renderTipoCards() {
   }).join('');
 
   hiddenSelect.innerHTML = '<option value="" disabled>Selecione um tipo</option>' +
-    ativos.map((t) => `<option value="${t.id}">${t.nome} — ${t.descricao}</option>`).join('');
+    ativos.map((t) => `<option value="${t.id}">${t.nome} - ${t.descricao}</option>`).join('');
   hiddenSelect.value = currentTipo || '';
 
   container.querySelectorAll('[data-tipo-id]').forEach((card) => {
@@ -321,7 +321,7 @@ function renderMateriais() {
                 .map((i) => `<option value="${i.id}" ${m.insumo === i.id ? 'selected' : ''}>${i.nome}${i.ativo === 'N' ? ' (inativo)' : ''}</option>`)
                 .join('')}
             </select>
-            <button type="button" class="btn btn-ghost btn-sm" data-action="remover" data-index="${idx}" aria-label="Remover ${insumoNome}">✕</button>
+            <button type="button" class="btn btn-ghost btn-sm touch-comfort" data-action="remover" data-index="${idx}" aria-label="Remover ${insumoNome}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg></button>
           </div>
         </td>
         <td data-label="Qtd">
@@ -570,7 +570,7 @@ async function copiarPrecoTotal() {
   const texto = `R$ ${Number(c.total || 0).toFixed(2).replace('.', ',')}`;
   try {
     await navigator.clipboard.writeText(texto);
-    showToast('Preço copiado! 📋', 'success');
+    showToast('Preço copiado!', 'success');
   } catch (err) {
     console.error('Erro ao copiar:', err);
     showToast('Erro ao copiar', 'error');

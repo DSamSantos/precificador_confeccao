@@ -53,7 +53,7 @@ export function nomeInsumoCompra(compra, insumos = []) {
   const alvo = compra?.insumo;
   const encontrado = (Array.isArray(insumos) ? insumos : [])
     .find((i) => i.id === alvo || i.nome === alvo);
-  return encontrado ? encontrado.nome : texto(alvo) || '—';
+  return encontrado ? encontrado.nome : texto(alvo) || '-';
 }
 
 /**

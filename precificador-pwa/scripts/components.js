@@ -130,7 +130,7 @@ export function showSheet(content, options = {}) {
       ${options.title ? `
         <div class="sheet-header">
           <h2 id="sheet-title" class="text-title-md">${options.title}</h2>
-          <button type="button" class="btn btn-ghost btn-sm" data-close aria-label="Fechar">✕</button>
+          <button type="button" class="btn btn-ghost btn-sm touch-comfort" data-close aria-label="Fechar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg></button>
         </div>
       ` : ''}
       <div class="sheet-content">${body}</div>
@@ -408,7 +408,7 @@ export function initOnlineListener(onOnline, onOffline) {
     onOnline?.();
   });
   window.addEventListener('offline', () => {
-    showToast('Você está offline — dados salvos localmente', 'warning');
+    showToast('Você está offline - dados salvos localmente', 'warning');
     onOffline?.();
   });
 }

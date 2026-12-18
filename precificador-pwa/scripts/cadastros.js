@@ -145,8 +145,8 @@ async function abrirCompras() {
                   <td data-label="Total" class="text-right"><strong>${formatCurrency(c.valor_total)}</strong></td>
                   <td data-label="Ações" class="text-center">
                     <div class="flex gap-1 justify-center">
-                      <button type="button" class="btn btn-ghost btn-sm" data-action="editar" data-id="${esc(c.id)}" aria-label="Editar compra de ${esc(nome)}">✏️</button>
-                      <button type="button" class="btn btn-ghost btn-sm" data-action="excluir" data-id="${esc(c.id)}" aria-label="Excluir compra de ${esc(nome)}" style="color: var(--color-error-500);">🗑️</button>
+                      <button type="button" class="btn btn-ghost btn-sm touch-comfort" data-action="editar" data-id="${esc(c.id)}" aria-label="Editar compra de ${esc(nome)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg></button>
+                      <button type="button" class="btn btn-ghost btn-sm touch-comfort" data-action="excluir" data-id="${esc(c.id)}" aria-label="Excluir compra de ${esc(nome)}" style="color: var(--color-error-500);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg></button>
                     </div>
                   </td>
                 </tr>
@@ -298,12 +298,12 @@ async function abrirInsumos() {
               return `
                 <tr data-id="${esc(i.id)}">
                   <td data-label="Insumo">${esc(i.nome)}</td>
-                  <td data-label="Categoria">${esc(i.categoria || '—')}</td>
+                  <td data-label="Categoria">${esc(i.categoria || '-')}</td>
                   <td data-label="Unid." class="text-center">${esc(i.unidade || 'un')}</td>
                   <td data-label="Status" class="text-center">${ativo ? 'Ativo' : 'Inativo'}</td>
                   <td data-label="Ações" class="text-center">
                     <div class="flex gap-1 justify-center">
-                      <button type="button" class="btn btn-ghost btn-sm" data-action="editar" data-id="${esc(i.id)}" aria-label="Editar ${esc(i.nome)}">✏️</button>
+                      <button type="button" class="btn btn-ghost btn-sm touch-comfort" data-action="editar" data-id="${esc(i.id)}" aria-label="Editar ${esc(i.nome)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg></button>
                       <button type="button" class="btn btn-ghost btn-sm" data-action="toggle" data-id="${esc(i.id)}" aria-label="${ativo ? 'Desativar' : 'Reativar'} ${esc(i.nome)}">${ativo ? 'Desativar' : 'Reativar'}</button>
                     </div>
                   </td>
@@ -583,7 +583,7 @@ async function abrirPadroes() {
 
     setSheetContent(sheet, `
       <p class="text-caption text-secondary mb-4">
-        Horas estimadas e fator de dificuldade por Tipo × Tamanho. Margem pela régua: ${esc(reguaTexto || '—')}
+        Horas estimadas e fator de dificuldade por Tipo × Tamanho. Margem pela régua: ${esc(reguaTexto || '-')}
       </p>
       ${tipos.map((tipo) => `
         <section class="mb-6" aria-label="Padrões de ${esc(tipo.nome)}">
@@ -599,7 +599,7 @@ async function abrirPadroes() {
                 <article class="card card-outlined" data-tipo="${esc(tipo.nome)}" data-tamanho="${esc(tam.tamanho)}">
                   <div class="flex items-center justify-between gap-2 mb-3">
                     <strong class="text-label">${esc(tam.tamanho)} <span class="text-caption text-secondary">· ${esc(tam.faixa_etaria)}</span></strong>
-                    <span class="text-caption text-secondary">${margem ? `Margem: ${Math.round((margem.margemLucro || 0) * 100)}% (${esc(margem.nivel || '—')})` : 'Sem padrão'}</span>
+                    <span class="text-caption text-secondary">${margem ? `Margem: ${Math.round((margem.margemLucro || 0) * 100)}% (${esc(margem.nivel || '-')})` : 'Sem padrão'}</span>
                   </div>
                   <div class="grid grid-cols-2 gap-3">
                     <div class="field-wrapper">
