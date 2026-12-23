@@ -17,7 +17,7 @@ export default function HomeScreen(props) {
       {/* Hero with ReceiptCard */}
       <ReceiptCard className="mb-6" style={{ padding: 'var(--space-5)' }}>
         <div className="flex items-center gap-4 min-w-0">
-          <img src="/logo.jpg" alt="Precificador da Danielle" width="48" height="48" className="h-12 w-12 rounded-lg object-contain flex-shrink-0" aria-hidden="true" fetchpriority="high" />
+          <img src={`${import.meta.env.BASE_URL}logo.jpg`} alt="Precificador da Danielle" width="48" height="48" className="h-12 w-12 rounded-lg object-contain flex-shrink-0" aria-hidden="true" fetchpriority="high" />
           <div className="flex-1 min-w-0">
             <p className="syllable-safe text-body text-secondary mt-1">Olá, Danielle! Vamos precificar sua peça hoje?</p>
           </div>

@@ -3,7 +3,11 @@ import preact from '@preact/preset-vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { resolve } from 'path';
 
+const rawBase = process.env.VITE_BASE || '/';
+const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+
 export default defineConfig({
+  base,
   plugins: [
     preact(),
     VitePWA({
@@ -12,13 +16,13 @@ export default defineConfig({
       manifest: {
         name: 'Precificador da Danielle',
         short_name: 'Precificador',
-        description: 'Calculadora de preço para peças de costura — Ração, Festa, Santo. Funciona offline, no seu celular.',
-        start_url: '/',
+        description: 'Calculadora de preço para peças de costura - Ração, Festa, Santo. Funciona offline, no seu celular.',
+        start_url: base,
         display: 'standalone',
         orientation: 'portrait-primary',
         background_color: '#F5F0EB',
         theme_color: '#E37616',
-        scope: '/',
+        scope: base,
         lang: 'pt-BR',
         dir: 'ltr',
         icons: [
@@ -34,12 +38,12 @@ export default defineConfig({
         ],
         categories: ['productivity', 'business', 'utilities'],
         shortcuts: [
-          { name: 'Nova Peça', short_name: 'Nova', description: 'Iniciar precificação de uma nova peça', url: '/#/precificar', icons: [{ src: 'icons/shortcut-new.png', sizes: '96x96' }] },
-          { name: 'Histórico', short_name: 'Histórico', description: 'Ver preços calculados anteriormente', url: '/#/historico', icons: [{ src: 'icons/shortcut-history.png', sizes: '96x96' }] }
+          { name: 'Nova Peça', short_name: 'Nova', description: 'Iniciar precificação de uma nova peça', url: `${base}#/precificar`, icons: [{ src: 'icons/shortcut-new.png', sizes: '96x96' }] },
+          { name: 'Histórico', short_name: 'Histórico', description: 'Ver preços calculados anteriormente', url: `${base}#/historico`, icons: [{ src: 'icons/shortcut-history.png', sizes: '96x96' }] }
         ],
         prefer_related_applications: false,
         share_target: {
-          action: '/share',
+          action: `${base}share`,
           method: 'POST',
           enctype: 'multipart/form-data',
           params: { title: 'text', text: 'text', url: 'url', files: [{ name: 'file', accept: ['text/csv', 'application/json'] }] }

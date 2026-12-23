@@ -7,7 +7,7 @@ export default function Header() {
     <header class="app-header" role="banner">
       <div class="container flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-          <img src="/logo.jpg" alt="" width="40" height="40" class="rounded-lg object-cover" aria-hidden="true" />
+          <img src={`${import.meta.env.BASE_URL}logo.jpg`} alt="" width="40" height="40" class="rounded-lg object-cover" aria-hidden="true" />
           <h1 class="syllable-safe text-title-lg font-display text-brand">Precificador da Danielle</h1>
         </div>
         {/* Quick stats */}
