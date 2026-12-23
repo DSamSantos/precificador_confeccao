@@ -542,7 +542,7 @@
   white-space: nowrap;
   flex-shrink: 0;
 }
-.sheet-content { font: var(--text-body); color: var(--color-text-primary); }
+.sheet-content { font: var(--text-body); color: var(--color-text-primary); z-index: 1301; }
 .sheet-header {
   display: flex; align-items: center; justify-content: space-between;
   gap: var(--space-3); margin-bottom: var(--space-4);

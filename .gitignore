@@ -6,6 +6,10 @@ __pycache__/
 
 # Node.js
 node_modules/
+dist/
+test-results/
+playwright-report/
+.tmp-*
 
 # Build temporário do officecli (chunks JSON)
 .build/

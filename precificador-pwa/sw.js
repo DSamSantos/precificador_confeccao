@@ -76,6 +76,14 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
+  // DEV MODE: bypass cache entirely when ?dev=1 is present
+  // Usage: http://localhost:3000/?dev=1
+  const isDevMode = url.searchParams.has('dev');
+  if (isDevMode) {
+    console.log('[SW] Dev mode active — bypassing cache for:', request.url);
+    return event.respondWith(fetch(request));
+  }
+
   // Skip non-GET requests
   if (request.method !== 'GET') return;
 

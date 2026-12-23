@@ -1,21 +1,12 @@
-/* ============================================================
-   PRECIFICADOR DA DANIELLE — MAIN STYLESHEET
-   Importa todos os módulos do design system
-   ============================================================ */
-
-@import './tokens.css';
-@import './components.css';
+@import './tokens-furrow.css';
+@import './components-furrow.css';
 @import './layout.css';
-/* Tema opcional "Raízes Vivas" (ativado via data-theme="raizes-vivas" no <html>) */
-@import './tokens-raizes-vivas.css';
 
-/* ============================================================
-   OVERRIDES / CUSTOMIZAÇÕES ESPECÍFICAS DO APP
-   ============================================================ */
-
-/* Reset base + tipografia do app */
+/* Overrides específicos do app */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
 body {
   margin: 0;
   background: var(--color-bg-primary);
@@ -23,56 +14,52 @@ body {
   font: var(--text-body);
   -webkit-font-smoothing: antialiased;
 }
-button, input, select, textarea { font-family: var(--font-family-base); }
+
+button, input, select, textarea { font-family: var(--font-body); }
 img, svg { max-width: 100%; }
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 legend { padding: 0; }
 
-/* Controles interativos: cursor explícito e estado desabilitado */
+/* Interactive cursors */
 button:not(:disabled), a[href], select:not(:disabled), summary,
 [role="button"]:not([aria-disabled="true"]), [role="radio"]:not([aria-disabled="true"]),
 label[for] { cursor: pointer; }
 :disabled, [aria-disabled="true"] { cursor: not-allowed; }
 
-/* Títulos: negrito consistente em telas, seções, cards e sheets */
+/* Headings — display weight, tight line-height */
 h1, h2, h3, .card-title, .sheet-header h2 {
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
   overflow-wrap: normal;
 }
 
-/* Ajustes finos para o app */
-html { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-
-/* Evitar zoom em inputs no iOS */
+/* iOS input zoom prevention */
 @media screen and (max-width: 768px) {
-  .input-field, .select-field { font-size: 1rem; }
+  .field-input, .field-select { font-size: 1rem; }
 }
 
-/* Scrollbar customizada (webkit) */
+/* Scrollbar custom */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: var(--color-bg-secondary); }
-::-webkit-scrollbar-thumb { background: var(--color-border-default); border-radius: var(--radius-full); }
-::-webkit-scrollbar-thumb:hover { background: var(--color-border-strong); }
+::-webkit-scrollbar-track { background: var(--color-paper-2); }
+::-webkit-scrollbar-thumb { background: var(--color-rule); border-radius: var(--radius-pill); }
+::-webkit-scrollbar-thumb:hover { background: var(--color-muted); }
 
-/* Print: forçar cores exatas */
+/* Print */
 @media print {
-  .card-elevated, .card-outlined, .card-filled { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .no-print { display: none !important; }
+  .notebook-card, .entry-card, .receipt-card { 
+    box-shadow: none; 
+    border: var(--rule-hair) solid var(--color-ink); 
+    break-inside: avoid; 
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; 
+  }
+  .stepper, .sheet, .sheet-backdrop, .toast-container, .app-footer { display: none !important; }
+  @page { margin: 2cm; }
 }
 
-/* High contrast mode support */
+/* High contrast */
 @media (prefers-contrast: high) {
-  :root {
-    --color-border-default: var(--color-text-primary);
-    --focus-ring: 0 0 0 4px var(--color-text-primary);
-  }
-  .btn-primary, .btn-secondary, .btn-destructive, .btn-success {
-    border-width: 3px;
-  }
-}
-
-/* Windows High Contrast */
-@media (-ms-high-contrast: active) {
-  .btn { border: 2px solid currentColor; }
-  .input-field, .select-field { border: 2px solid currentColor; }
+  :root { --color-rule: var(--color-ink); --focus-ring: 0 0 0 4px var(--color-ink); }
+  .btn { border-width: 2px; }
+  .field-input, .field-select { border-width: 2px; }
 }

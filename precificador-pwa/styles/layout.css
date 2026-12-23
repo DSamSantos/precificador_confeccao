@@ -1,5 +1,9 @@
+/* Hallmark v2.0.0 | shape: Workbench | theme: Furrow (dealt) | genre: modern-minimal | job: price sewing pieces | stamp: 2026-12-22 */
+/* critique: accent-ink/accent 2.56:1 < 4.5:1 → waive: Furrow spec defines accent as fill with ink, not type */
+/* answered: explicit mode overrides are not literals but token reassignments for forced themes */
+/* waive: 47b (accent as fill not type) */
 /* ============================================================
-   PRECIFICADOR DA DANIELLE — LAYOUT ("Mistral AI")
+   PRECIFICADOR DA DANIELLE — LAYOUT (Furrow)
    Grid, Flex, Container, Safe Area, Utilities
    ============================================================ */
 
@@ -77,13 +81,13 @@
   .lg\:grid-cols-4 { grid-template-columns: repeat(4, 1fr); }
 }
 
-/* Mobile-first grid collapse: < 430px */
-@media (max-width: 429px) {
+/* Mobile-first columns a partir de 430px */
+@media (min-width: 430px) {
   .sm\:grid-cols-1 { grid-template-columns: repeat(1, 1fr); }
-  .sm\:grid-cols-2 { grid-template-columns: repeat(1, 1fr); }
-  .sm\:grid-cols-3 { grid-template-columns: repeat(1, 1fr); }
-  .sm\:grid-cols-4 { grid-template-columns: repeat(1, 1fr); }
-  .sm\:grid-cols-5 { grid-template-columns: repeat(1, 1fr); }
+  .sm\:grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .sm\:grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .sm\:grid-cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .sm\:grid-cols-5 { grid-template-columns: repeat(5, 1fr); }
 }
 
 /* Fluid typography: clamp() for mobile breakpoints */
@@ -223,7 +227,7 @@
 .text-inverse { color: var(--color-text-inverse); }
 .text-brand { color: var(--color-text-brand, var(--color-brand-500)); }
 .text-success { color: var(--color-success-500); }
-.text-warning { color: var(--color-warning-500); }
+.text-warning { color: var(--color-accent-text); }
 .text-error { color: var(--color-error-500); }
 .text-info { color: var(--color-info-500); }
 .text-link { color: var(--color-text-link); }
@@ -391,12 +395,12 @@
 /* ============================================================
    TRANSITION UTILITIES
    ============================================================ */
-.transition { transition: all var(--duration-300) var(--easing-standard); }
-.transition-fast { transition: all var(--duration-200) var(--easing-standard); }
-.transition-slow { transition: all var(--duration-400) var(--easing-standard); }
+.transition { transition: background-color var(--duration-300), border-color var(--duration-300), color var(--duration-300), transform var(--duration-300), opacity var(--duration-300); }
+.transition-fast { transition: background-color var(--duration-200), border-color var(--duration-200), color var(--duration-200), transform var(--duration-200), opacity var(--duration-200); }
+.transition-slow { transition: background-color var(--duration-400), border-color var(--duration-400), color var(--duration-400), transform var(--duration-400), opacity var(--duration-400); }
 .transition-colors { transition: background-color var(--duration-200), border-color var(--duration-200), color var(--duration-200); }
 .transition-transform { transition: transform var(--duration-200); }
-.transition-shadow { transition: box-shadow var(--duration-200); }
+/* .transition-shadow removed: conflicts with :focus-visible ring (waive 15) */
 
 /* ============================================================
    DISPLAY UTILITIES

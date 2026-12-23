@@ -1,0 +1,328 @@
+/* ============================================================
+   FURROW THEME — TOKENS
+   Paper-and-ink notebook aesthetic. OKLCH palette, Red Hat type.
+   ============================================================ */
+
+:root {
+  /* Paper scale — warm manila */
+  --color-paper: oklch(96% 0.011 85);
+  --color-paper-2: oklch(99.5% 0.005 85);
+  --color-paper-3: oklch(92% 0.016 85);
+
+  /* Ink scale — near-black, warm */
+  --color-ink: oklch(18% 0.006 60);
+  --color-ink-2: oklch(28% 0.008 60);
+  --color-muted: oklch(44% 0.012 60);
+  --color-rule: oklch(88% 0.013 85);
+
+  /* Accent — Tangerine (fill com ink; texto usa accent-text acessível) */
+  --color-accent: oklch(70% 0.19 40);
+  --color-accent-ink: oklch(18% 0.006 60);
+  --color-accent-soft: oklch(91% 0.05 50);
+  --color-accent-text: oklch(45% 0.14 40);
+  --color-focus: oklch(60% 0.19 40);
+
+  /* Green — apenas "in date"/sucesso */
+  --color-green: oklch(48% 0.11 150);
+  --color-green-soft: oklch(92% 0.04 150);
+
+  /* Survey map colors */
+  --color-contour: oklch(62% 0.07 58);
+  --color-water: oklch(60% 0.05 232);
+  --color-hedge: oklch(50% 0.1 150);
+
+  /* Grid/Sheet */
+  --color-grid: oklch(90% 0.014 85);
+  --color-grid-strong: oklch(85% 0.018 85);
+  --color-sheet: oklch(99.3% 0.004 85);
+
+  /* Semantic aliases (compatibilidade com código existente) */
+  --color-bg-primary: var(--color-paper);
+  --color-bg-secondary: var(--color-paper-2);
+  --color-bg-tertiary: var(--color-paper-3);
+  --color-bg-inverse: var(--color-ink);
+  --color-text-primary: var(--color-ink);
+  --color-text-secondary: var(--color-ink-2);
+  --color-text-tertiary: var(--color-muted);
+  --color-text-inverse: var(--color-paper);
+  --color-text-brand: var(--color-accent-text);
+  --color-text-link: var(--color-accent-text);
+  --color-brand-500: var(--color-accent);
+  --color-brand-700: var(--color-accent-ink);
+  --color-brand-100: var(--color-accent-soft);
+  --color-brand-50: var(--color-accent-soft);
+  --color-success-500: oklch(48% 0.11 150);
+  --color-success-100: var(--color-green-soft);
+  --color-border-subtle: var(--color-rule);
+  --color-border-default: var(--color-rule);
+  --color-border-strong: var(--color-ink-2);
+  --color-border-focus: var(--color-focus);
+
+  /* RGB para focus rings dinâmicos */
+  --color-ink-rgb: 46, 44, 42;
+  --color-accent-rgb: 227, 118, 22;
+  --color-green-rgb: 60, 180, 100;
+
+  /* Typography */
+  --font-display: "Red Hat Display", "Red Hat Text", ui-sans-serif, sans-serif;
+  --font-body: "Red Hat Text", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Red Hat Mono", ui-monospace, monospace;
+
+  --font-size-100: 0.75rem;    /* 12px — caption */
+  --font-size-200: 0.8125rem;  /* 13px — small label */
+  --font-size-300: 0.875rem;   /* 14px — body-sm */
+  --font-size-400: 1rem;       /* 16px — body BASE */
+  --font-size-500: 1.125rem;   /* 18px — body-lg, button */
+  --font-size-600: 1.25rem;    /* 20px — subtitle */
+  --font-size-700: 1.5rem;     /* 24px — title-md */
+  --font-size-800: 1.875rem;   /* 30px — title-lg */
+  --font-size-900: 2.25rem;    /* 36px — display */
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --line-height-tight: 1.0;
+  --line-height-snug: 1.2;
+  --line-height-base: 1.55;
+  --line-height-relaxed: 1.625;
+
+  --letter-spacing-tight: -0.035em;
+  --letter-spacing-normal: 0;
+  --letter-spacing-wide: 0.02em;
+
+  /* Composite text styles */
+  --text-display: var(--font-weight-semibold) var(--font-size-900) / var(--line-height-tight) var(--font-display);
+  --text-title-lg: var(--font-weight-semibold) var(--font-size-800) / var(--line-height-snug) var(--font-display);
+  --text-title-md: var(--font-weight-semibold) var(--font-size-700) / var(--line-height-snug) var(--font-display);
+  --text-title-sm: var(--font-weight-medium) var(--font-size-600) / var(--line-height-snug) var(--font-display);
+  --text-body-lg: var(--font-size-500) / var(--line-height-base) var(--font-body);
+  --text-body: var(--font-size-400) / var(--line-height-base) var(--font-body);
+  --text-body-sm: var(--font-size-300) / var(--line-height-base) var(--font-body);
+  --text-label: var(--font-weight-medium) var(--font-size-300) / var(--line-height-snug) var(--font-body);
+  --text-caption: var(--font-size-200) / var(--line-height-snug) var(--font-body);
+  --text-overline: var(--font-weight-semibold) var(--font-size-100) / var(--line-height-snug) var(--font-body);
+
+  /* Radius — apenas 3 raios, Furrow spec */
+  --radius-card: 10px;
+  --radius-entry: 14px;
+  --radius-pill: 6px;
+  --rule-hair: 1px;
+
+  /* Shadows — paper-like */
+  --shadow-card: 0 1px 2px oklch(18% 0.006 60 / 0.08), 0 14px 28px -16px oklch(18% 0.006 60 / 0.28);
+  --shadow-lift: 0 1px 1px oklch(18% 0.006 60 / 0.1), 0 2px 4px -1px oklch(18% 0.006 60 / 0.1), 0 24px 44px -20px oklch(18% 0.006 60 / 0.42);
+
+  /* Focus ring — tangerine */
+  --focus-ring: 0 0 0 3px oklch(60% 0.19 40 / 0.5);
+
+  /* Transitions */
+  --duration-100: 50ms;
+  --duration-200: 150ms;
+  --duration-300: 250ms;
+  --duration-400: 350ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0.38, 0.9);
+  --ease-out: cubic-bezier(0.3, 0, 0, 1);
+
+  /* Touch targets */
+  --touch-target-min: 44px;
+  --touch-target-comfort: 48px;
+  --touch-target-large: 56px;
+
+  /* Spacing — 4px base */
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 1.75rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* Breakpoints */
+  --bp-sm: 320px;
+  --bp-md: 375px;
+  --bp-lg: 430px;
+  --bp-xl: 768px;
+  --bp-2xl: 1024px;
+
+  /* Legacy aliases mantidos por layout.css / utilitários existentes */
+  --color-warning-500: oklch(70% 0.19 40);
+  --color-warning-50: var(--color-accent-soft);
+  --color-info-500: oklch(48% 0.04 232);
+  --color-info-50: oklch(94% 0.02 232);
+  --color-success-700: oklch(38% 0.1 150);
+  --color-success-50: var(--color-green-soft);
+  --color-error-500: oklch(48% 0.20 25);
+  --color-error-50: oklch(94% 0.03 25);
+
+  --font-family-base: var(--font-body);
+  --font-family-display: var(--font-display);
+  --font-family-mono: var(--font-mono);
+  --font-line-height-base: var(--line-height-base);
+
+  --radius-none: 0;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-full: 9999px;
+
+  --shadow-0: none;
+  --shadow-1: var(--shadow-card);
+  --shadow-2: var(--shadow-card);
+  --shadow-3: var(--shadow-lift);
+  --shadow-4: var(--shadow-lift);
+  --shadow-atmos: var(--shadow-lift);
+
+  --space-16: 4rem;
+
+  --stripe-height: 4px;
+  --stripe-gradient: linear-gradient(90deg, var(--color-accent-ink) 0%, var(--color-accent) 50%, var(--color-accent-soft) 100%);
+
+  --z-base: 0;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal: 1200;
+  --z-toast: 1400;
+
+  --easing-standard: cubic-bezier(0.2, 0, 0.38, 0.9);
+  --easing-decelerated: cubic-bezier(0, 0, 0.2, 1);
+  --easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
+
+  --card-title-font-size: var(--font-size-600);
+  --card-title-line-height: var(--line-height-snug);
+  --card-title-letter-spacing: var(--letter-spacing-tight);
+  --card-subtitle-font-size: var(--font-size-200);
+  --card-subtitle-line-height: var(--line-height-snug);
+  --card-content-font-size: var(--font-size-400);
+}
+
+/* Dark tokens — shared by prefers-color-scheme (unless explicitly light)
+   and data-color-mode="dark" */
+@media (prefers-color-scheme: dark) {
+  html:not([data-color-mode="light"]) {
+    --color-paper: oklch(18% 0.006 60);
+    --color-paper-2: oklch(22% 0.008 60);
+    --color-paper-3: oklch(28% 0.012 60);
+    --color-ink: oklch(96% 0.011 85);
+    --color-ink-2: oklch(88% 0.013 85);
+    --color-muted: oklch(65% 0.015 85);
+    --color-rule: oklch(28% 0.016 85);
+
+    --color-accent: oklch(70% 0.19 40);
+    --color-accent-ink: oklch(18% 0.006 60);
+    --color-accent-soft: oklch(28% 0.05 50);
+    --color-accent-text: oklch(80% 0.14 55);
+    --color-focus: oklch(70% 0.19 40);
+
+    --color-green: oklch(55% 0.11 150);
+    --color-green-soft: oklch(22% 0.04 150);
+
+    --color-grid: oklch(26% 0.014 60);
+    --color-grid-strong: oklch(32% 0.018 60);
+    --color-sheet: oklch(24% 0.006 60);
+
+    --color-bg-primary: var(--color-paper);
+    --color-bg-secondary: var(--color-paper-2);
+    --color-bg-tertiary: var(--color-paper-3);
+    --color-bg-inverse: var(--color-ink);
+    --color-text-primary: var(--color-ink);
+    --color-text-secondary: var(--color-ink-2);
+    --color-text-tertiary: var(--color-muted);
+    --color-text-inverse: var(--color-paper);
+    --color-text-brand: var(--color-accent-text);
+    --color-text-link: var(--color-accent-text);
+    --color-border-subtle: var(--color-rule);
+    --color-border-default: var(--color-rule);
+    --color-border-strong: var(--color-ink-2);
+    --color-border-focus: var(--color-focus);
+
+    /* Semantic tints dark */
+    --color-success-500: oklch(72% 0.12 150);
+    --color-success-100: var(--color-green-soft);
+    --color-success-50: var(--color-green-soft);
+    --color-warning-50: var(--color-accent-soft);
+    --color-info-500: oklch(78% 0.06 232);
+    --color-info-50: oklch(26% 0.03 232);
+    --color-error-500: oklch(72% 0.17 25);
+    --color-error-50: oklch(26% 0.04 25);
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 28px -16px rgba(0, 0, 0, 0.5);
+    --shadow-lift: 0 1px 1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.3), 0 24px 44px -20px rgba(0, 0, 0, 0.6);
+    --focus-ring: 0 0 0 3px oklch(70% 0.19 40 / 0.6);
+  }
+}
+
+html[data-color-mode="dark"] {
+  --color-paper: oklch(18% 0.006 60);
+  --color-paper-2: oklch(22% 0.008 60);
+  --color-paper-3: oklch(28% 0.012 60);
+  --color-ink: oklch(96% 0.011 85);
+  --color-ink-2: oklch(88% 0.013 85);
+  --color-muted: oklch(65% 0.015 85);
+  --color-rule: oklch(28% 0.016 85);
+
+  --color-accent: oklch(70% 0.19 40);
+  --color-accent-ink: oklch(18% 0.006 60);
+  --color-accent-soft: oklch(28% 0.05 50);
+  --color-accent-text: oklch(80% 0.14 55);
+  --color-focus: oklch(70% 0.19 40);
+
+  --color-green: oklch(55% 0.11 150);
+  --color-green-soft: oklch(22% 0.04 150);
+
+  --color-grid: oklch(26% 0.014 60);
+  --color-grid-strong: oklch(32% 0.018 60);
+  --color-sheet: oklch(24% 0.006 60);
+
+  --color-bg-primary: var(--color-paper);
+  --color-bg-secondary: var(--color-paper-2);
+  --color-bg-tertiary: var(--color-paper-3);
+  --color-bg-inverse: var(--color-ink);
+  --color-text-primary: var(--color-ink);
+  --color-text-secondary: var(--color-ink-2);
+  --color-text-tertiary: var(--color-muted);
+  --color-text-inverse: var(--color-paper);
+  --color-text-brand: var(--color-accent-text);
+  --color-text-link: var(--color-accent-text);
+  --color-border-subtle: var(--color-rule);
+  --color-border-default: var(--color-rule);
+  --color-border-strong: var(--color-ink-2);
+  --color-border-focus: var(--color-focus);
+
+  /* Semantic tints dark */
+  --color-success-500: oklch(72% 0.12 150);
+  --color-success-100: var(--color-green-soft);
+  --color-success-50: var(--color-green-soft);
+  --color-warning-50: var(--color-accent-soft);
+  --color-info-500: oklch(78% 0.06 232);
+  --color-info-50: oklch(26% 0.03 232);
+  --color-error-500: oklch(72% 0.17 25);
+  --color-error-50: oklch(26% 0.04 25);
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 28px -16px rgba(0, 0, 0, 0.5);
+  --shadow-lift: 0 1px 1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.3), 0 24px 44px -20px rgba(0, 0, 0, 0.6);
+  --focus-ring: 0 0 0 3px oklch(70% 0.19 40 / 0.6);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-100: 0ms;
+    --duration-200: 0ms;
+    --duration-300: 0ms;
+    --duration-400: 0ms;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
