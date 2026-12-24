@@ -14,10 +14,11 @@ export { formatCurrency };
  * @param {number} params.horas - Horas estimadas
  * @param {number} params.valorHora - Valor da hora de mão de obra
  * @param {number} params.fator - Fator de dificuldade (da padronização)
- * @param {string} params.dificuldade - 'facil' | 'medio' | 'alto'
+ * @param {string} params.dificuldade - 'facil' | 'medio' | 'alto' (derivada do fator, exibição)
  * @param {number} params.margemExtra - Margem extra em % (ex: 10 = 10%)
  * @param {number} params.quantidade - Quantidade de peças
  * @param {number} params.precoMinimo - Preço mínimo por peça (opcional)
+ * @param {Array} params.regraLucro - Régua [{ nível, fatorMax, margemLucro }]; se ausente, usa régua padrão
  * @returns {Object} Preview com todos os valores calculados
  */
 export function calculatePreview({
@@ -25,10 +26,11 @@ export function calculatePreview({
   horas = 0,
   valorHora = 15,
   fator = 1.0,
-  dificuldade = 'medio',
+  dificuldade,
   margemExtra = 10,
   quantidade = 1,
-  precoMinimo = 0
+  precoMinimo = 0,
+  regraLucro = null
 }) {
   // Custo Insumos (CI) = soma dos subtotais
   const custoInsumos = materials.reduce((sum, m) => sum + (Number(m.subtotal) || 0), 0);
@@ -39,8 +41,12 @@ export function calculatePreview({
   // Subtotal = (CI + MO) × fator
   const subtotal = (custoInsumos + maoDeObra) * Number(fator);
 
-  // Margem Lucro % pela régua
-  const margemLucro = getMargemLucro(dificuldade);
+  // Fator efetivo e dificuldade derivada (sem hardcode por dificuldade no cálculo)
+  const fatorEfetivo = Number(fator) || 1.0;
+  const dificuldadeCalculada = dificuldade || getDificuldadePorFator(fatorEfetivo);
+
+  // Margem Lucro % pela régua configurável (primeira regra com fatorMax >= fator)
+  const margemLucro = getMargemLucroPorFator(fatorEfetivo, regraLucro);
 
   // Preço Base = Subtotal × (1 + margemLucro)
   const precoBase = subtotal * (1 + margemLucro);
@@ -60,7 +66,8 @@ export function calculatePreview({
   return {
     materiais: custoInsumos,
     horas: Number(horas),
-    fator: Number(fator),
+    fator: fatorEfetivo,
+    dificuldade: dificuldadeCalculada,
     maoDeObra,
     subtotal,
     margemLucro,
@@ -73,7 +80,43 @@ export function calculatePreview({
 }
 
 /**
- * Retorna a margem de lucro pela régua de dificuldade
+ * Deriva o nível de dificuldade a partir do fator.
+ * Régua padrão:
+ * - Fácil (fator ≤ 1.0)
+ * - Médio (1.0 < fator ≤ 1.5)
+ * - Alto (fator > 1.5)
+ */
+export function getDificuldadePorFator(fator) {
+  const f = Number(fator) || 1.0;
+  if (f <= 1.0) return 'facil';
+  if (f <= 1.5) return 'medio';
+  return 'alto';
+}
+
+/**
+ * Retorna a margem de lucro pela régua configurável a partir do fator.
+ * Aplica a primeira regra cujo fatorMax >= fator.
+ * @param {number} fator - Fator de dificuldade
+ * @param {Array|null} regraLucro - [{ nível, fatorMax, margemLucro }]; null usa régua padrão
+ * @returns {number} Margem como fração (ex: 0.30 = 30%). 0 quando não há regra aplicável.
+ */
+export function getMargemLucroPorFator(fator, regraLucro = null) {
+  const f = Number(fator) || 1.0;
+  const regras =
+    regraLucro && Array.isArray(regraLucro)
+      ? regraLucro
+      : [
+          { nivel: 'Fácil', fatorMax: 1.0, margemLucro: 0.30 },
+          { nivel: 'Médio', fatorMax: 1.5, margemLucro: 0.40 },
+          { nivel: 'Alto', fatorMax: 99, margemLucro: 0.50 }
+        ];
+
+  const regra = regras.find((r) => f <= Number(r.fatorMax));
+  return regra ? Number(regra.margemLucro) || 0 : 0;
+}
+
+/**
+ * Retorna a margem de lucro pela régua de dificuldade (legada, mantida por compatibilidade).
  * Régua padrão:
  * - Fácil (fator ≤ 1.0): 30%
  * - Médio (fator ≤ 1.5): 40%

@@ -3,6 +3,8 @@
  * Run once when all stores are empty
  */
 
+import { getDificuldadePorFator } from './pricing';
+
 export async function seedDatabase(actions) {
   console.log('[Seed] Populating initial data...');
 
@@ -39,23 +41,22 @@ export async function seedDatabase(actions) {
   const tamanhosNomes = ['PP', 'P', 'M', 'G', 'GG'];
   const padroes = [];
 
+  // Fator base por tipo (fonte da dificuldade); não se multiplica pelo tamanho.
+  const fatorPorTipo = { 'Ração': 1.0, 'Festa': 1.4, 'Santo': 1.8 };
+  // Horas base por tipo (ajustadas pelo tamanho).
+  const horasPorTipo = { 'Ração': 2.5, 'Festa': 5, 'Santo': 8 };
+  // Ajuste de horas por tamanho (maior peça, mais horas).
+  const tamanhoMult = { PP: 0.8, P: 0.9, M: 1.0, G: 1.1, GG: 1.2 };
+
   for (const tipo of tipos) {
     for (const tamanho of tamanhosNomes) {
-      let horas, fator, dificuldade;
-      if (tipo === 'Ração') {
-        horas = 2.5; fator = 1.0; dificuldade = 'facil';
-      } else if (tipo === 'Festa') {
-        horas = 5; fator = 1.4; dificuldade = 'medio';
-      } else { // Santo
-        horas = 8; fator = 1.8; dificuldade = 'alto';
-      }
-      // Ajuste por tamanho
-      const tamanhoMult = { PP: 0.8, P: 0.9, M: 1.0, G: 1.1, GG: 1.2 }[tamanho] || 1.0;
+      const fator = fatorPorTipo[tipo];
+      const horas = Math.round(horasPorTipo[tipo] * (tamanhoMult[tamanho] || 1.0) * 10) / 10;
       padroes.push({
         tipo, tamanho,
-        horas: Math.round(horas * tamanhoMult * 10) / 10,
-        fator: Math.round(fator * tamanhoMult * 100) / 100,
-        dificuldade,
+        horas,
+        fator,
+        dificuldade: getDificuldadePorFator(fator),
         ativo: true
       });
     }
