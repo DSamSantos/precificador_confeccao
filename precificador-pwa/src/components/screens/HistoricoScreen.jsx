@@ -1,5 +1,7 @@
 import { useState, useMemo } from 'preact/hooks';
 import { useStore } from '@hooks/useStore';
+import { usePricing } from '@hooks/usePricing';
+import { useToast } from '@hooks/useToast';
 import {
   NotebookCard,
   CardHeader,
@@ -10,6 +12,8 @@ import {
   SelectField
 } from '@components/common';
 import { currencyRenderer, dateRenderer } from '@components/common';
+import { filterPrecificacoes, sortPrecificacoes, generateCSV, formatDate } from '@lib/historico';
+import { toLocalDateISO } from '@lib/dates';
 
 const FILTERS = [
   { value: 'todos', label: 'Todos' },
@@ -20,48 +24,94 @@ const FILTERS = [
 
 export default function HistoricoScreen(props) {
   const { entities, selectors, actions } = useStore();
+  const { savePricing, resetWizard, formDataSignal, stepSignal } = usePricing();
+  const { success, error } = useToast();
   const [filter, setFilter] = useState('todos');
   const [filterDetails, setFilterDetails] = useState({ tipo: '', faixa: '' });
+  const [editingId, setEditingId] = useState(null);
+  const [duplicatingId, setDuplicatingId] = useState(null);
+
+  const allPrecificacoes = selectors.precificacoesRecentes.value;
 
   const filteredPricings = useMemo(() => {
-    let data = selectors.precificacoesRecentes.value;
-    const now = new Date();
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+    return filterPrecificacoes(allPrecificacoes, { filtro: filter, detalhe: filterDetails });
+  }, [filter, filterDetails, allPrecificacoes]);
 
-    switch (filter) {
-      case 'mes':
-        data = data.filter(p => (p.data || 0) >= startOfMonth);
-        break;
-      case 'tipo':
-        if (filterDetails.tipo) data = data.filter(p => p.tipo === filterDetails.tipo);
-        break;
-      case 'faixa':
-        if (filterDetails.faixa) {
-          const [min, max] = filterDetails.faixa.split('-').map(Number);
-          data = data.filter(p => p.precoSugerido >= min && (max ? p.precoSugerido <= max : true));
-        }
-        break;
-    }
-    return data;
-  }, [filter, filterDetails, selectors.precificacoesRecentes.value]);
+  const hasActiveFilter = filter !== 'todos' || filterDetails.tipo || filterDetails.faixa;
+  const isEmptyReal = allPrecificacoes.length === 0;
+  const isEmptyFiltered = !isEmptyReal && filteredPricings.length === 0;
 
   const exportCSV = () => {
-    const headers = ['Data', 'Tipo', 'Tamanho', 'Qtd', 'Preço Base', 'Preço Sugerido', 'Total'];
-    const rows = filteredPricings.map(p => [
-      dateRenderer(p.data),
-      p.tipo,
-      p.tamanho,
-      p.quantidade,
-      currencyRenderer(p.precoBase),
-      currencyRenderer(p.precoSugerido),
-      currencyRenderer(p.total)
-    ]);
-    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const csv = generateCSV(filteredPricings);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = `historico-precos-${new Date().toISOString().split('T')[0]}.csv`;
+    link.download = `historico-precos-${toLocalDateISO()}.csv`;
     link.click();
+    success('CSV exportado');
+  };
+
+  const handleEdit = (p) => {
+    // Reabre o wizard com o registro e materiais pré-preenchidos
+    setEditingId(p.id);
+    resetWizard();
+    // Preencher o formulário do wizard
+    formDataSignal.value = {
+      tipo: p.tipo,
+      tamanho: p.tamanho,
+      quantidade: p.quantidade || 1,
+      horas: p.horas || 5,
+      valorHora: p.valorHora || 15,
+      margemExtra: p.margemExtra || 10,
+      materials: (p.materiais || []).map(m => ({
+        id: `mat-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        insumo: m.insumo,
+        insumoId: m.insumoId,
+        quantidade: m.quantidade || 1,
+        unidade: m.unidade || 'un',
+        valorUnitario: m.valorUnitario || 0,
+        subtotal: m.subtotal || 0
+      })),
+      dificuldade: p.dificuldade || 'medio'
+    };
+    stepSignal.value = 3; // vai direto para a prévia com os dados carregados
+    // Navegar para a tela de precificação
+    location.hash = '#/precificar';
+  };
+
+  const handleDuplicate = (p) => {
+    setDuplicatingId(p.id);
+    resetWizard();
+    formDataSignal.value = {
+      tipo: p.tipo,
+      tamanho: p.tamanho,
+      quantidade: p.quantidade || 1,
+      horas: p.horas || 5,
+      valorHora: p.valorHora || 15,
+      margemExtra: p.margemExtra || 10,
+      materials: (p.materiais || []).map(m => ({
+        id: `mat-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        insumo: m.insumo,
+        insumoId: m.insumoId,
+        quantidade: m.quantidade || 1,
+        unidade: m.unidade || 'un',
+        valorUnitario: m.valorUnitario || 0,
+        subtotal: m.subtotal || 0
+      })),
+      dificuldade: p.dificuldade || 'medio'
+    };
+    stepSignal.value = 1; // começa do início para nova peça
+    location.hash = '#/precificar';
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Excluir este registro do histórico?')) return;
+    try {
+      await actions.delete('precificacoes', id);
+      success('Registro excluído');
+    } catch (e) {
+      error('Não foi possível excluir o registro');
+    }
   };
 
   return (
@@ -131,38 +181,7 @@ export default function HistoricoScreen(props) {
       </NotebookCard>
 
       {/* Historical Data Table */}
-      {filteredPricings.length > 0 ? (
-        <Card className="mb-6">
-          <DataTable
-            columns={[
-              { key: 'data', label: 'Data', render: dateRenderer },
-              { key: 'tipo', label: 'Tipo' },
-              { key: 'tamanho', label: 'Tam', className: 'text-center' },
-              { key: 'quantidade', label: 'Qtd', className: 'text-center' },
-              { key: 'precoBase', label: 'Base', className: 'text-right', render: currencyRenderer },
-              { key: 'precoSugerido', label: 'Sugerido', className: 'text-right', render: currencyRenderer },
-              { key: 'total', label: 'Total', className: 'text-right', render: currencyRenderer }
-            ]}
-            data={filteredPricings}
-            keyField="id"
-            onRowClick={(p) => { /* open edit sheet */ }}
-            renderRowActions={(p) => (
-              <div className="flex gap-1">
-                <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); /* edit */ }} aria-label="Editar">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
-                </Button>
-                <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); /* duplicate */ }} aria-label="Duplicar">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
-                </Button>
-                <Button variant="destructive" size="sm" onClick={(e) => { e.stopPropagation(); if (confirm('Excluir este registro?')) actions.delete('precificacoes', p.id); }} aria-label="Excluir">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
-                </Button>
-              </div>
-            )}
-            emptyMessage="Nenhum preço salvo ainda"
-          />
-        </Card>
-      ) : (
+      {isEmptyReal ? (
         <NotebookCard className="text-center" style={{ padding: 'var(--space-8)' }}>
           <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="mb-4 mx-auto text-tertiary">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -174,6 +193,43 @@ export default function HistoricoScreen(props) {
           <p className="text-body text-secondary mb-4">Sua primeira peça precificada aparecerá aqui automaticamente.</p>
           <Button className="btn-primary" onClick={() => location.hash = '#/precificar'}>Precificar Minha Primeira Peça</Button>
         </NotebookCard>
+      ) : (
+        <Card className="mb-6">
+          {isEmptyFiltered && (
+            <NotebookCard className="text-center" style={{ padding: 'var(--space-4)' }}>
+              <p className="text-caption text-secondary">Nenhum resultado corresponde aos filtros selecionados.</p>
+              <Button variant="secondary" size="sm" onClick={() => { setFilter('todos'); setFilterDetails({}); }}>Limpar filtros</Button>
+            </NotebookCard>
+          )}
+          <DataTable
+            columns={[
+              { key: 'data', label: 'Data', render: (v) => formatDate(v) },
+              { key: 'tipo', label: 'Tipo' },
+              { key: 'tamanho', label: 'Tam', className: 'text-center' },
+              { key: 'quantidade', label: 'Qtd', className: 'text-center' },
+              { key: 'precoBase', label: 'Base', className: 'text-right', render: currencyRenderer },
+              { key: 'precoSugerido', label: 'Sugerido', className: 'text-right', render: currencyRenderer },
+              { key: 'total', label: 'Total', className: 'text-right', render: currencyRenderer }
+            ]}
+            data={filteredPricings}
+            keyField="id"
+            onRowClick={handleEdit}
+            renderRowActions={(p) => (
+              <div className="flex gap-1">
+                <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); handleEdit(p); }} aria-label="Editar">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
+                </Button>
+                <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); handleDuplicate(p); }} aria-label="Duplicar">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+                </Button>
+                <Button variant="destructive" size="sm" onClick={(e) => { e.stopPropagation(); handleDelete(p.id); }} aria-label="Excluir">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+                </Button>
+              </div>
+            )}
+            emptyMessage="Nenhum preço salvo ainda"
+          />
+        </Card>
       )}
     </div>
   );

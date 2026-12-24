@@ -1,6 +1,31 @@
 import { Component } from 'preact';
 import { useStore } from '@hooks/useStore';
-import { Card, Button, Chip } from '@components/common';
+import { Card, Button, Chip, ReceiptCard, EntryCard, NotebookCard, CardHeader } from '@components/common';
+import { currencyRenderer } from '@components/common';
+import { parseLocalDate, formatDateBR } from '@lib/dates';
+
+function CalculatorIcon({ className }) {
+  return <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 9h6M9 12h6M9 15h6" /></svg>;
+}
+
+function DatabaseIcon({ className }) {
+  return <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5v14c0 1.66 7.33 3 9 3s9-1.34 9-3V5" /></svg>;
+}
+
+function HistoryIcon({ className }) {
+  return <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>;
+}
+
+/**
+ * Retorna a data mais recente de um array de compras, usando helper de data local.
+ * Evita Math.max em strings ISO que produz Invalid Date.
+ */
+function ultimaDataCompra(compras) {
+  if (!compras || compras.length === 0) return null;
+  const timestamps = compras.map(c => parseLocalDate(c.data)).filter(t => !isNaN(t));
+  if (timestamps.length === 0) return null;
+  return new Date(Math.max(...timestamps));
+}
 
 export default function HomeScreen(props) {
   const { entities, selectors, actions } = useStore();
@@ -11,6 +36,8 @@ export default function HomeScreen(props) {
     { label: 'Cadastrar', icon: <DatabaseIcon />, onClick: () => location.hash = '#/cadastrar' },
     { label: 'Histórico', icon: <HistoryIcon />, onClick: () => location.hash = '#/historico' }
   ];
+
+  const ultimaCompra = ultimaDataCompra(entities.compras.value);
 
   return (
     <div className={`screen ${props.active ? 'active' : ''}`} id="screen-inicio" aria-labelledby="inicio-label">
@@ -65,22 +92,22 @@ export default function HomeScreen(props) {
       <NotebookCard className="mb-6" ruled>
         <CardHeader title="Resumo Rápido" />
         <div className="grid grid-cols-2 gap-3 ruled-pad">
-          <div className="flex flex-col items-center p-3 bg-brand-light rounded-pill">
+          <div className="flex flex-col items-center p-3 bg-brand-light rounded-full">
             <p className="text-caption text-secondary mb-1">Insumos</p>
             <p className="text-title-md font-bold text-brand">{selectors.insumosAtivos.value.length}</p>
             <p className="text-overline text-tertiary">cadastrados</p>
           </div>
-          <div className="flex flex-col items-center p-3 bg-success-100 rounded-pill">
+          <div className="flex flex-col items-center p-3 bg-success-100 rounded-full">
             <p className="text-caption text-secondary mb-1">Tipos</p>
             <p className="text-title-md font-bold text-success">{selectors.tiposList.value.length}</p>
             <p className="text-overline text-tertiary">de roupa</p>
           </div>
-          <div className="flex flex-col items-center p-3 bg-warning-50 rounded-pill">
+          <div className="flex flex-col items-center p-3 bg-warning-50 rounded-full">
             <p className="text-caption text-secondary mb-1">Última compra</p>
-            <p className="text-title-md font-bold text-warning kpi-date">{entities.compras.value.length ? new Date(Math.max(...entities.compras.value.map(c => c.data || 0))).toLocaleDateString('pt-BR') : '—'}</p>
+            <p className="text-title-md font-bold text-warning kpi-date">{ultimaCompra ? formatDateBR(ultimaCompra.getTime()) : '—'}</p>
             <p className="text-overline text-tertiary">registrada</p>
           </div>
-          <div className="flex flex-col items-center p-3 bg-info-50 rounded-pill">
+          <div className="flex flex-col items-center p-3 bg-info-50 rounded-full">
             <p className="text-caption text-secondary mb-1">Peças</p>
             <p className="text-title-md font-bold text-brand">{selectors.precificacoesRecentes.value.length}</p>
             <p className="text-overline text-tertiary">precificadas</p>
@@ -93,7 +120,7 @@ export default function HomeScreen(props) {
         Dica: Comece cadastrando suas compras de tecidos e linhas em <strong>Cadastrar → Compras</strong>.
       </p>
 
-      {/* Estado vazio */}
+      {/* Estado vazio — separado: sem peças precificadas (não sem cadastros) */}
       {!lastPricing && (
         <EntryCard className="text-center" style={{ padding: 'var(--space-8)' }}>
           <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="mb-4 mx-auto" style={{ color: 'var(--color-accent-soft)' }}>
@@ -102,27 +129,11 @@ export default function HomeScreen(props) {
             <circle cx="8" cy="14" r="1" />
             <circle cx="16" cy="14" r="1" />
           </svg>
-          <h3 className="text-title-sm text-secondary mb-2">Sua caixa de tecidos está vazia</h3>
-          <p className="text-body text-secondary mb-4">Cadastre suas compras de tecidos, linhas e aviamentos para começar a precificar com precisão.</p>
-          <Button className="btn-primary btn-lg" onClick={() => location.hash = '#/cadastrar'} style={{ minHeight: '56px' }}>Ir para Cadastros</Button>
+          <h3 className="text-title-sm text-secondary mb-2">Nenhuma peça precificada ainda</h3>
+          <p className="text-body text-secondary mb-4">Comece precificando sua primeira peça. Os preços aparecerão aqui automaticamente.</p>
+          <Button className="btn-primary btn-lg" onClick={() => location.hash = '#/precificar'} style={{ minHeight: '56px' }}>Precificar Minha Primeira Peça</Button>
         </EntryCard>
       )}
     </div>
   );
 }
-
-// Icon components
-function CalculatorIcon({ className }) {
-  return <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 9h6M9 12h6M9 15h6" /></svg>;
-}
-
-function DatabaseIcon({ className }) {
-  return <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5v14c0 1.66 7.33 3 9 3s9-1.34 9-3V5" /></svg>;
-}
-
-function HistoryIcon({ className }) {
-  return <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>;
-}
-
-import { ReceiptCard, EntryCard, NotebookCard, CardHeader } from '@components/common';
-import { currencyRenderer } from '@components/common';
