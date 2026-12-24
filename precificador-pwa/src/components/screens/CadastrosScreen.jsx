@@ -14,16 +14,7 @@ import {
   Card
 } from '@components/common';
 import { currencyRenderer, dateRenderer } from '@components/common';
-import { toLocalDateISO, parseLocalDate, formatDateBR } from '@lib/dates';
-import {
-  validateCompra,
-  validateInsumo,
-  validateTipo,
-  validateTamanho,
-  validatePadrao,
-  calculateValorUnitario,
-  getInsumosAtivos
-} from '@lib/domain';
+import { toLocalDateISO } from '@lib/dates';
 
 const SECTIONS = [
   { id: 'compras', label: 'Compras', icon: ShoppingIcon, description: 'Registrar compras de insumos' },

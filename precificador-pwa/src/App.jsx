@@ -5,8 +5,7 @@ import AppShell from '@components/layout/AppShell';
 import Router from './router';
 
 export default function App() {
-  const { dbReady, hydrated, dbError } = useStore();
-  const { actions } = useStore();
+  const { hydrated } = useStore();
 
   // Initialize providers
   useTheme(); // Sets up theme switcher + localStorage persistence

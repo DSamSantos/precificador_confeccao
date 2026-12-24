@@ -11,8 +11,8 @@ import {
   Card,
   SelectField
 } from '@components/common';
-import { currencyRenderer, dateRenderer } from '@components/common';
-import { filterPrecificacoes, sortPrecificacoes, generateCSV, formatDate } from '@lib/historico';
+import { currencyRenderer } from '@components/common';
+import { filterPrecificacoes, generateCSV } from '@lib/historico';
 import { toLocalDateISO } from '@lib/dates';
 
 const FILTERS = [
@@ -23,13 +23,11 @@ const FILTERS = [
 ];
 
 export default function HistoricoScreen(props) {
-  const { entities, selectors, actions } = useStore();
-  const { savePricing, resetWizard, formDataSignal, stepSignal } = usePricing();
+  const { selectors, actions } = useStore();
+  const { resetWizard, formDataSignal, stepSignal } = usePricing();
   const { success, error } = useToast();
   const [filter, setFilter] = useState('todos');
   const [filterDetails, setFilterDetails] = useState({ tipo: '', faixa: '' });
-  const [editingId, setEditingId] = useState(null);
-  const [duplicatingId, setDuplicatingId] = useState(null);
 
   const allPrecificacoes = selectors.precificacoesRecentes.value;
 
@@ -37,7 +35,6 @@ export default function HistoricoScreen(props) {
     return filterPrecificacoes(allPrecificacoes, { filtro: filter, detalhe: filterDetails });
   }, [filter, filterDetails, allPrecificacoes]);
 
-  const hasActiveFilter = filter !== 'todos' || filterDetails.tipo || filterDetails.faixa;
   const isEmptyReal = allPrecificacoes.length === 0;
   const isEmptyFiltered = !isEmptyReal && filteredPricings.length === 0;
 

@@ -1,5 +1,4 @@
 import { Component } from 'preact';
-import { useState, useEffect } from 'preact/hooks';
 import { toasts, removeToast as removeToastStore } from '@lib/toastStore';
 
 /**
@@ -7,15 +6,6 @@ import { toasts, removeToast as removeToastStore } from '@lib/toastStore';
  * Montado uma única vez no AppShell.
  */
 export function ToastContainer() {
-  const [activeToasts, setActiveToasts] = useState(toasts.value);
-
-  useEffect(() => {
-    const unsub = toasts.value; // signal leitura reativa via efeito abaixo
-    // Sinais Preact não têm subscribe direto; usamos polling leve via computed não é necessário.
-    // Em vez disso, re-renderizamos quando o signal muda através do uso direto no JSX abaixo.
-    return () => {};
-  }, []);
-
   // Ler o signal diretamente no render para reatividade
   const current = toasts.value;
 
