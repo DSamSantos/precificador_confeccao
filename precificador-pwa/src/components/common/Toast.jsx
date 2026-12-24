@@ -1,26 +1,28 @@
 import { Component } from 'preact';
 import { useState, useEffect } from 'preact/hooks';
-import { createPortal } from 'preact/compat';
-
-let toastId = 0;
-const toasts = [];
+import { toasts, removeToast as removeToastStore } from '@lib/toastStore';
 
 /**
- * Toast Container — Renders all toasts
+ * Toast Container — consome o signal global de toasts e renderiza cada um.
+ * Montado uma única vez no AppShell.
  */
 export function ToastContainer() {
-  const [activeToasts, setActiveToasts] = useState([]);
+  const [activeToasts, setActiveToasts] = useState(toasts.value);
 
   useEffect(() => {
-    const unsubscribe = () => { /* no-op for now */ };
-    // In a real app, you'd subscribe to a global toast store
-    return unsubscribe;
+    const unsub = toasts.value; // signal leitura reativa via efeito abaixo
+    // Sinais Preact não têm subscribe direto; usamos polling leve via computed não é necessário.
+    // Em vez disso, re-renderizamos quando o signal muda através do uso direto no JSX abaixo.
+    return () => {};
   }, []);
+
+  // Ler o signal diretamente no render para reatividade
+  const current = toasts.value;
 
   return (
     <div className="toast-container" id="toast-container" aria-live="polite" aria-atomic="true">
-      {activeToasts.map(toast => (
-        <Toast key={toast.id} {...toast} />
+      {current.map(toast => (
+        <Toast key={toast.id} {...toast} onRemove={() => removeToast(toast.id)} />
       ))}
     </div>
   );
@@ -29,7 +31,7 @@ export function ToastContainer() {
 /**
  * Individual Toast
  */
-export function Toast({ id, message, type = 'info', duration = 4000, onClose }) {
+export function Toast({ id, message, type = 'info', duration = 4000, onRemove }) {
   const [visible, setVisible] = useState(false);
   const [exiting, setExiting] = useState(false);
 
@@ -37,7 +39,7 @@ export function Toast({ id, message, type = 'info', duration = 4000, onClose }) 
     setVisible(true);
     const timer = setTimeout(() => {
       setExiting(true);
-      setTimeout(() => { setVisible(false); onClose?.(id); }, 300);
+      setTimeout(() => { setVisible(false); onRemove?.(id); }, 300);
     }, duration);
     return () => clearTimeout(timer);
   }, [id]);
@@ -66,23 +68,13 @@ export function Toast({ id, message, type = 'info', duration = 4000, onClose }) 
     >
       <span className="toast-icon" aria-hidden="true">{icons[type] || icons.info}</span>
       <span className="toast-message">{message}</span>
-      <button type="button" className="btn-ghost btn-sm" onClick={() => { setExiting(true); onClose?.(id); }} aria-label="Fechar">
+      <button type="button" className="btn-ghost btn-sm" onClick={() => { setExiting(true); onRemove?.(id); }} aria-label="Fechar">
         ×
       </button>
     </div>
   );
 }
 
-/**
- * Toast Hook — Simple API for showing toasts
- */
-export function useToast() {
-  const showToast = (message, type = 'info', duration = 4000) => {
-    const id = ++toastId;
-    // In a real implementation, this would update a global signal
-    console.log(`[Toast] ${type}: ${message}`);
-    return id;
-  };
-
-  return { showToast, success: (msg) => showToast(msg, 'success'), error: (msg) => showToast(msg, 'error'), warning: (msg) => showToast(msg, 'warning'), info: (msg) => showToast(msg, 'info') };
+function removeToast(id) {
+  removeToastStore(id);
 }

@@ -1,13 +1,13 @@
 import { useState } from 'preact/hooks';
 import { useStore } from '@hooks/useStore';
 import { usePricing } from '@hooks/usePricing';
+import { useToast } from '@hooks/useToast';
 import MaterialSheet from './MaterialSheet';
 import {
   WizardStepper,
   ChoiceCard,
   TipoCard,
   TamanhoCard,
-  DificuldadeCard,
   NumberStepper,
   Field,
   SelectField,
@@ -19,6 +19,7 @@ import {
   Chip
 } from '@components/common';
 import { currencyRenderer } from '@components/common';
+import { formatPercent } from '@lib/formatters';
 
 const TIPO_LABELS = {
   Ração: 'Simples, brancas',
@@ -28,11 +29,13 @@ const TIPO_LABELS = {
 
 export default function PricingWizard(props) {
   const { entities, selectors, actions } = useStore();
-  const { formData, preview, step, goToStep, addMaterial, removeMaterial, updateMaterial, updatePricing, savePricing, resetWizard } = usePricing();
+  const { formData, preview, step, goToStep, addMaterial, removeMaterial, updateMaterial, updatePricing, savePricing, resetWizard, saving } = usePricing();
+  const { success, error, info } = useToast();
 
   const materials = formData.value.materials || [];
   const [materialSheetOpen, setMaterialSheetOpen] = useState(false);
   const [editingMaterial, setEditingMaterial] = useState(null);
+  const [undoRemove, setUndoRemove] = useState(null); // { id, material, timer }
 
   const openAddMaterial = () => {
     setEditingMaterial(null);
@@ -56,6 +59,27 @@ export default function PricingWizard(props) {
       addMaterial(payload);
     }
     closeMaterialSheet();
+  };
+
+  const handleRemoveMaterial = (id) => {
+    const material = materials.find(m => m.id === id);
+    if (!material) return;
+    if (undoRemove) {
+      clearTimeout(undoRemove.timer);
+      setUndoRemove(null);
+    }
+    removeMaterial(id);
+    const timer = setTimeout(() => setUndoRemove(null), 4000);
+    setUndoRemove({ id, material, timer });
+    error(`Material “${material.insumo}” removido`, 4000);
+  };
+
+  const handleUndoRemove = () => {
+    if (!undoRemove) return;
+    clearTimeout(undoRemove.timer);
+    addMaterial(undoRemove.material);
+    setUndoRemove(null);
+    success('Remoção desfeita');
   };
 
   // Step 1: O que vou fazer
@@ -157,7 +181,7 @@ export default function PricingWizard(props) {
                 variant="destructive"
                 size="sm"
                 className="btn-icon"
-                onClick={(e) => { e.stopPropagation(); removeMaterial(row.id); }}
+                onClick={(e) => { e.stopPropagation(); handleRemoveMaterial(row.id); }}
                 aria-label={`Remover material ${row.insumo}`}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
@@ -170,6 +194,13 @@ export default function PricingWizard(props) {
           emptyMessage="Nenhum material adicionado ainda"
         />
       </Card>
+
+      {undoRemove && (
+        <div style={{ padding: 'var(--space-3)', background: '#fff3cd', borderRadius: 'var(--radius-md)', border: '1px solid #ffeeba', marginBottom: 'var(--space-3)', display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
+          <span className="text-caption text-secondary">Material removido</span>
+          <Button variant="secondary" size="sm" onClick={handleUndoRemove}>Desfazer</Button>
+        </div>
+      )}
 
       <Button
         variant="secondary"
@@ -238,15 +269,6 @@ export default function PricingWizard(props) {
           disabled={step.value !== 3}
         />
 
-        <fieldset className="mb-5">
-          <legend className="field-label">Dificuldade da peça</legend>
-          <div className="grid grid-cols-3 gap-3" role="radiogroup" aria-label="Dificuldade" aria-required="true">
-            <DificuldadeCard nivel="facil" selected={formData.value.dificuldade === 'facil'} onSelect={(v) => updatePricing({ dificuldade: v })} disabled={step.value !== 3} />
-            <DificuldadeCard nivel="medio" selected={formData.value.dificuldade === 'medio'} onSelect={(v) => updatePricing({ dificuldade: v })} disabled={step.value !== 3} />
-            <DificuldadeCard nivel="alto" selected={formData.value.dificuldade === 'alto'} onSelect={(v) => updatePricing({ dificuldade: v })} disabled={step.value !== 3} />
-          </div>
-        </fieldset>
-
         <NumberStepper
           label="Margem extra (%)"
           value={formData.value.margemExtra}
@@ -257,9 +279,27 @@ export default function PricingWizard(props) {
           disabled={step.value !== 3}
         />
 
-        <p className="text-caption text-secondary mt-3">
-          <strong>Dificuldade</strong> vem da padronização (Tipo × Tamanho), mas você pode ajustar aqui.
-        </p>
+        <div className="mb-4" style={{ padding: 'var(--space-3)', background: 'var(--color-accent-soft)', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-accent-soft)' }}>
+          <div className="grid grid-cols-3 gap-4 mb-3">
+            <div style={{ textAlign: 'center', minWidth: 0 }}>
+              <p className="text-caption text-secondary mb-1">Dificuldade</p>
+              <p className="text-base font-semibold text-ink">
+                {preview.value.dificuldade === 'facil' ? 'Fácil' : preview.value.dificuldade === 'medio' ? 'Médio' : 'Alto'}
+              </p>
+            </div>
+            <div style={{ textAlign: 'center', minWidth: 0 }}>
+              <p className="text-caption text-secondary mb-1">Fator</p>
+              <p className="text-base font-semibold text-ink">{preview.value.fator.toFixed(2)}</p>
+            </div>
+            <div style={{ textAlign: 'center', minWidth: 0 }}>
+              <p className="text-caption text-secondary mb-1">Margem de lucro</p>
+              <p className="text-base font-semibold text-brand">{formatPercent(preview.value.margemLucro)}</p>
+            </div>
+          </div>
+          <p className="text-caption text-secondary" style={{ fontSize: '0.85rem' }}>
+            Dificuldade, fator e margem vêm da padronização (Tipo × Tamanho) e da régua configurada. Ajuste apenas horas, valor/hora e margem extra.
+          </p>
+        </div>
       </Card>
 
       {/* Prévia do Preço — ReceiptCard sempre visível */}
@@ -311,8 +351,38 @@ export default function PricingWizard(props) {
           </div>
         </div>
 
+        <div className="grid grid-cols-2 gap-2 mb-4">
+          <div style={{ padding: 'var(--space-2)', background: 'var(--color-accent-soft)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-accent-soft)', textAlign: 'center', minWidth: 0 }}>
+            <p className="text-caption text-secondary mb-1">Quantidade</p>
+            <p className="text-base font-semibold text-ink">{preview.value.quantidade}</p>
+          </div>
+          <div style={{ padding: 'var(--space-2)', background: 'var(--color-accent-soft)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-accent-soft)', textAlign: 'center', minWidth: 0 }}>
+            <p className="text-caption text-secondary mb-1">Total</p>
+            <p className="text-base font-bold text-brand text-center">{currencyRenderer(preview.value.total)}</p>
+          </div>
+        </div>
+
+        {preview.value.precoMinimo && preview.value.precoMinimo > 0 && (
+          <div style={{ padding: 'var(--space-2)', background: 'var(--color-accent-soft)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-accent-soft)', textAlign: 'center', minWidth: 0 }}>
+            <p className="text-caption text-secondary mb-1">Piso aplicado</p>
+            <p className="text-base font-semibold text-ink">{currencyRenderer(preview.value.precoMinimo)}</p>
+          </div>
+        )}
+
         <div style={{ textAlign: 'center' }}>
-          <Button variant="ghost" size="sm" onClick={() => navigator.clipboard.writeText(String(preview.value.precoSugerido))}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              const valor = String(preview.value.precoSugerido);
+              navigator.clipboard.writeText(valor)
+                .then(() => success('Preço sugerido copiado'))
+                .catch(() => {
+                  // Fallback: tenta selecionar o texto para copiar manualmente
+                  info('Copie o valor acima: ' + valor);
+                });
+            }}
+          >
             Copiar Preço Sugerido
           </Button>
         </div>
@@ -320,7 +390,7 @@ export default function PricingWizard(props) {
 
       <Card className="mb-6" style={{ padding: 'var(--space-4)', textAlign: 'center' }}>
         <div className="flex flex-col gap-3">
-          <Button variant="primary" className="btn-full" onClick={savePricing} disabled={step.value !== 3} style={{ minHeight: '56px' }}>Salvar no Histórico</Button>
+          <Button variant="primary" className="btn-full" onClick={savePricing} disabled={step.value !== 3 || saving} style={{ minHeight: '56px' }}>{saving ? 'Salvando…' : 'Salvar no Histórico'}</Button>
           <Button variant="secondary" className="btn-full mt-3" onClick={resetWizard} disabled={step.value !== 3}>Nova Peça</Button>
         </div>
       </Card>

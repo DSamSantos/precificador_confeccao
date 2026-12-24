@@ -37,6 +37,7 @@ export default function MaterialSheet({
   const [unidade, setUnidade] = useState('');
   const [touched, setTouched] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -86,18 +87,23 @@ export default function MaterialSheet({
     setValorUnitario(sugerido > 0 ? formatDecimalInput(sugerido) : '');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitted(true);
     if (!isValid) return;
-    onSave?.({
-      insumoId: insumoSelecionado.id,
-      insumo: insumoSelecionado.nome,
-      quantidade: quantidadeNum,
-      unidade: insumoSelecionado.unidade || unidade || 'un',
-      valorUnitario: valorNum,
-      subtotal
-    });
+    setSaving(true);
+    try {
+      onSave?.({
+        insumoId: insumoSelecionado.id,
+        insumo: insumoSelecionado.nome,
+        quantidade: quantidadeNum,
+        unidade: insumoSelecionado.unidade || unidade || 'un',
+        valorUnitario: valorNum,
+        subtotal
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -165,8 +171,8 @@ export default function MaterialSheet({
             <Button variant="secondary" className="btn-full" type="button" onClick={onClose}>
               Cancelar
             </Button>
-            <Button variant="primary" className="btn-full" type="submit" disabled={!isValid}>
-              {material ? 'Salvar alterações' : 'Adicionar'}
+            <Button variant="primary" className="btn-full" type="submit" disabled={saving}>
+              {saving ? 'Salvando…' : material ? 'Salvar alterações' : 'Adicionar'}
             </Button>
           </div>
         </form>

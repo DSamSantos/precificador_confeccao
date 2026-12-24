@@ -1,6 +1,7 @@
 import { useSignal, useComputed } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { useStore } from './useStore';
+import { useToast } from './useToast';
 import { calculatePreview } from '@lib/pricing';
 import { getPadrao } from '@lib/domain';
 
@@ -22,32 +23,46 @@ function createInitialFormData() {
 
 export function usePricing() {
   const { entities, actions } = useStore();
+  const { success, error } = useToast();
   const formData = useSignal(createInitialFormData());
   const step = useSignal(1);
+  const saving = useSignal(false);
 
-  // Live preview computed from formData
+  // Live preview computed from formData + config
   const preview = useComputed(() => {
     const fd = formData.value;
-    const padrao = getPadrao(fd.tipo, fd.tamanho);
-    const horas = padrao?.horas || fd.horas;
-    const fator = padrao?.fator || 1.0;
-    const dificuldade = fd.dificuldade || padrao?.dificuldade || 'medio';
+    const padroes = entities.padroes.value || [];
+    const padrao = getPadrao(padroes, fd.tipo, fd.tamanho);
+    const horas = padrao?.horas ?? fd.horas;
+    const fator = padrao?.fator ?? 1.0;
+    const dificuldade = padrao?.dificuldade ?? fd.dificuldade ?? 'medio';
+
+    const config = entities.config.value || [];
+    const configObject = {};
+    for (const c of config) configObject[c.key] = c.value;
 
     return calculatePreview({
       materials: fd.materials,
-      horas: fd.horas,
+      horas,
       valorHora: fd.valorHora,
       fator,
       dificuldade,
       margemExtra: fd.margemExtra,
-      quantidade: fd.quantidade
+      quantidade: fd.quantidade,
+      precoMinimo: Number(configObject.precoMinimoPeca) || 0,
+      regraLucro: configObject.regraLucro
+        ? (() => {
+            try { return JSON.parse(configObject.regraLucro); } catch { return null; }
+          })()
+        : null
     });
   });
 
-  // Unwrapped formData for easy template access
+  // Unwrapped values for direct template use
   const formDataValues = useComputed(() => formData.value);
   const stepValue = useComputed(() => step.value);
   const previewValue = useComputed(() => preview.value);
+  const savingValue = useComputed(() => saving.value);
 
   // Actions
   const updatePricing = (partial) => {
@@ -91,24 +106,66 @@ export function usePricing() {
 
   const savePricing = async () => {
     const fd = formData.value;
-    const record = {
-      tipo: fd.tipo,
-      tamanho: fd.tamanho,
-      quantidade: fd.quantidade,
-      horas: fd.horas,
-      valorHora: fd.valorHora,
-      fator: preview.value.fator,
-      dificuldade: fd.dificuldade,
-      margemExtra: fd.margemExtra,
-      materiais: fd.materials.map(m => ({ insumo: m.insumo, insumoId: m.insumoId, quantidade: m.quantidade, unidade: m.unidade, valorUnitario: m.valorUnitario, subtotal: m.subtotal })),
-      precoBase: preview.value.precoBase,
-      precoSugerido: preview.value.precoSugerido,
-      total: preview.value.total,
-      data: Date.now()
-    };
 
-    await actions.create('precificacoes', record);
-    resetWizard();
+    // Validação completa antes de salvar
+    if (!fd.tipo) {
+      error('Informe o Tipo de Roupa');
+      return;
+    }
+    if (!fd.tamanho) {
+      error('Informe o Tamanho');
+      return;
+    }
+    if (!fd.materials || fd.materials.length === 0) {
+      error('Adicione pelo menos um material à peça');
+      return;
+    }
+    for (const m of fd.materials) {
+      if (!m.insumoId) {
+        error('Todos os materiais precisam de um insumo selecionado');
+        return;
+      }
+    }
+
+    if (saving.value) return; // guarda contra duplo envio
+    saving.value = true;
+
+    try {
+      const previewData = preview.value;
+      const record = {
+        tipo: fd.tipo,
+        tamanho: fd.tamanho,
+        quantidade: fd.quantidade,
+        horas: previewData.horas,
+        valorHora: fd.valorHora,
+        fator: previewData.fator,
+        dificuldade: previewData.dificuldade,
+        margemExtra: fd.margemExtra,
+        margemLucro: previewData.margemLucro,
+        precoMinimo: previewData.precoMinimo !== undefined ? previewData.precoMinimo : 0,
+        materiais: fd.materials.map(m => ({
+          insumo: m.insumo,
+          insumoId: m.insumoId,
+          quantidade: m.quantidade,
+          unidade: m.unidade,
+          valorUnitario: m.valorUnitario,
+          subtotal: m.subtotal
+        })),
+        precoBase: previewData.precoBase,
+        precoSugerido: previewData.precoSugerido,
+        total: previewData.total,
+        data: Date.now()
+      };
+
+      await actions.create('precificacoes', record);
+      success('Peça salva no histórico com sucesso');
+      resetWizard();
+    } catch (e) {
+      console.error('[Pricing] Erro ao salvar:', e);
+      error('Não foi salvar a peça. Tente novamente.');
+    } finally {
+      saving.value = false;
+    }
   };
 
   const resetWizard = () => {
@@ -121,10 +178,12 @@ export function usePricing() {
     formDataSignal: formData,
     stepSignal: step,
     previewSignal: preview,
+    savingSignal: saving,
     // Unwrapped values for direct template use
     formData: formDataValues,
     step: stepValue,
     preview: previewValue,
+    saving: savingValue,
     updatePricing,
     goToStep,
     addMaterial,
