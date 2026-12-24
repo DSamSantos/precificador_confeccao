@@ -10,8 +10,9 @@ const DB_NAME = 'precificador-db';
 const DB_VERSION = 1;
 const STORES = ['compras', 'insumos', 'tipos', 'tamanhos', 'padroes', 'precificacoes', 'config'];
 
-// Signal for DB readiness
+// Signals for DB readiness and hydration
 export const dbReady = signal(false);
+export const hydrated = signal(false);
 export const dbError = signal(null);
 
 // Entity signals (reactive arrays)
@@ -24,32 +25,6 @@ export const entities = {
   precificacoes: signal([]),
   config: signal({})
 };
-
-// Debounced persistence
-const persistTimers = new Map();
-const PERSIST_DELAY = 300;
-
-function schedulePersist(storeName) {
-  clearTimeout(persistTimers.get(storeName));
-  persistTimers.set(storeName, setTimeout(() => persistStore(storeName), PERSIST_DELAY));
-}
-
-async function persistStore(storeName) {
-  if (!dbReady.value) return;
-  try {
-    const db = await getDB();
-    const tx = db.transaction(storeName, 'readwrite');
-    const store = tx.objectStore(storeName);
-    // Clear and rewrite all (simple approach for small datasets)
-    await store.clear();
-    for (const item of entities[storeName].value) {
-      await store.put(item);
-    }
-    await tx.done;
-  } catch (e) {
-    console.error(`[Store] Persist failed for ${storeName}:`, e);
-  }
-}
 
 // Initialize IndexedDB
 let dbPromise = null;
@@ -84,15 +59,17 @@ export async function getDB() {
 
 // Hydrate all stores from IndexedDB
 export async function hydrateStore() {
-  const db = await getDB();
+  await getDB(); // garante dbReady
   for (const storeName of STORES) {
     try {
+      const db = await getDB();
       const items = await db.getAll(storeName);
       entities[storeName].value = items;
     } catch (e) {
       console.error(`[Store] Hydrate failed for ${storeName}:`, e);
     }
   }
+  hydrated.value = true;
 }
 
 // CRUD Actions
@@ -141,8 +118,17 @@ export const actions = {
     }
   },
 
-  // Seed data (run once)
+  // Seed data (run once, only after full hydration)
   async seedIfEmpty() {
+    if (!hydrated.value) {
+      await new Promise(resolve => {
+        const check = () => {
+          if (hydrated.value) resolve();
+          else setTimeout(check, 50);
+        };
+        check();
+      });
+    }
     const counts = await Promise.all(STORES.map(s => getDB().then(db => db.count(s))));
     if (counts.every(c => c === 0)) {
       await import('@lib/seed').then(m => m.seedDatabase(actions));
@@ -187,11 +173,12 @@ export const selectors = {
 if (typeof window !== 'undefined') {
   hydrateStore().catch(e => {
     dbError.value = e;
+    hydrated.value = true; // libera UI mesmo com erro, para mostrar estado de erro
     console.error('[Store] Initialization failed:', e);
   });
 }
 
 // Export everything
 export function useStore() {
-  return { entities, actions, selectors, dbReady, dbError };
+  return { entities, actions, selectors, dbReady, hydrated, dbError };
 }
