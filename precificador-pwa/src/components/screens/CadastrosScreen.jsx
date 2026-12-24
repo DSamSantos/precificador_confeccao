@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { useStore } from '@hooks/useStore';
 import { useCadastros } from '@hooks/useCadastros';
+import { useToast } from '@hooks/useToast';
 import {
   NotebookCard,
   CardHeader,
@@ -13,6 +14,16 @@ import {
   Card
 } from '@components/common';
 import { currencyRenderer, dateRenderer } from '@components/common';
+import { toLocalDateISO, parseLocalDate, formatDateBR } from '@lib/dates';
+import {
+  validateCompra,
+  validateInsumo,
+  validateTipo,
+  validateTamanho,
+  validatePadrao,
+  calculateValorUnitario,
+  getInsumosAtivos
+} from '@lib/domain';
 
 const SECTIONS = [
   { id: 'compras', label: 'Compras', icon: ShoppingIcon, description: 'Registrar compras de insumos' },
@@ -31,7 +42,7 @@ const SINGULAR_LABELS = {
 };
 
 function getDefaultFormData(sectionId) {
-  const today = new Date().toISOString().split('T')[0];
+  const today = toLocalDateISO();
   switch (sectionId) {
     case 'compras':
       return { data: today };
@@ -64,7 +75,9 @@ export default function CadastrosScreen(props) {
     updateCadastroField,
     setFormData
   } = useCadastros();
+  const { error, success } = useToast();
   const [editingId, setEditingId] = useState(null);
+  const [formErrors, setFormErrors] = useState({});
 
   const currentSection = SECTIONS.find(s => s.id === activeSheet.value) || SECTIONS[0];
 
@@ -72,7 +85,7 @@ export default function CadastrosScreen(props) {
   const sectionConfigs = {
     compras: {
       fields: [
-        { key: 'data', label: 'Data', type: 'date', value: formData.data || new Date().toISOString().split('T')[0] },
+        { key: 'data', label: 'Data', type: 'date', value: formData.data || toLocalDateISO() },
         { key: 'insumo', label: 'Insumo', type: 'select', options: selectors.insumosAtivos.value.map(i => ({ value: i.id, label: i.nome })), placeholder: 'Selecione o insumo' },
         { key: 'quantidade', label: 'Quantidade', type: 'number', step: 0.01, min: 0.01 },
         { key: 'valorTotal', label: 'Valor Total (R$)', type: 'number', step: 0.01, min: 0 },
@@ -200,6 +213,17 @@ export default function CadastrosScreen(props) {
     openSheet(sectionId);
   };
 
+  const handleDeleteRow = async (sectionId, id, rowLabel) => {
+    const confirmacao = window.confirm(`Excluir "${rowLabel}"?`);
+    if (!confirmacao) return;
+    try {
+      await handleDelete(sectionId, id);
+      success(`${rowLabel} excluído`);
+    } catch (e) {
+      error(e.message);
+    }
+  };
+
   const handleCloseSheet = () => {
     setEditingId(null);
     closeSheet();
@@ -207,8 +231,15 @@ export default function CadastrosScreen(props) {
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
-    await handleSubmit(currentSection.id, editingId);
-    setEditingId(null);
+    setFormErrors({});
+    try {
+      await handleSubmit(currentSection.id, editingId);
+      setEditingId(null);
+      success(`${SINGULAR_LABELS[currentSection.id]} salvo com sucesso`);
+    } catch (e) {
+      setFormErrors({ geral: e.message });
+      error(e.message);
+    }
   };
 
   return (
@@ -314,6 +345,9 @@ export default function CadastrosScreen(props) {
                 <Button variant="secondary" className="btn-full" type="button" onClick={handleCancel}>Cancelar</Button>
                 <Button variant="primary" className="btn-full" type="submit">{isNew ? config.submitLabel : 'Atualizar'}</Button>
               </div>
+              {formErrors.geral && (
+                <p className="text-caption text-error mt-3">{formErrors.geral}</p>
+              )}
             </form>
           </div>
         ) : (
@@ -329,7 +363,7 @@ export default function CadastrosScreen(props) {
                   variant="destructive"
                   size="sm"
                   className="btn-icon"
-                  onClick={(e) => { e.stopPropagation(); handleDelete(currentSection.id, row.id); }}
+                  onClick={(e) => { e.stopPropagation(); handleDeleteRow(currentSection.id, row.id, row.nome || row.tipo || row.id); }}
                   aria-label="Excluir"
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">

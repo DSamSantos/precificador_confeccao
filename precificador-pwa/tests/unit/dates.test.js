@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   parseLocalDate,
   formatDateBR,
-  toDateTime
+  toDateTime,
+  toLocalDateISO
 } from '@lib/dates';
 
 describe('dates.js — Helpers de data local (America/Sao_Paulo)', () => {
@@ -57,6 +58,19 @@ describe('dates.js — Helpers de data local (America/Sao_Paulo)', () => {
     it('retorna string vazia para valor inválido', () => {
       expect(toDateTime(null)).toBe('');
       expect(toDateTime(new Date('invalid'))).toBe('');
+    });
+  });
+
+  describe('toLocalDateISO', () => {
+    it('retorna YYYY-MM-DD no formato correto', () => {
+      const d = new Date(Date.UTC(2024, 2, 15, 3, 0, 0));
+      const resultado = toLocalDateISO(d);
+      expect(resultado).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    });
+
+    it('não lança erro para valor inválido', () => {
+      expect(toLocalDateISO(null)).toBe('');
+      expect(toLocalDateISO(new Date('invalid'))).toBe('');
     });
   });
 });

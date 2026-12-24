@@ -70,3 +70,20 @@ export function toDateTime(date) {
   const val = (type) => String(parts.find((p) => p.type === type).value).padStart(2, '0');
   return `${val('year')}-${val('month')}-${val('day')}T${val('hour')}:${val('minute')}:${val('second')}`;
 }
+
+/**
+ * Retorna a data local 'YYYY-MM-DD' no fuso America/Sao_Paulo.
+ * Útil para inputs type="date" sem deslocamento de fuso UTC.
+ * Retorna string vazia para valores inválidos.
+ */
+export function toLocalDateISO(date = new Date()) {
+  if (!(date instanceof Date) || isNaN(date.getTime())) return '';
+  const parts = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: TZ,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(date);
+  const val = (type) => String(parts.find((p) => p.type === type).value).padStart(2, '0');
+  return `${val('year')}-${val('month')}-${val('day')}`;
+}
