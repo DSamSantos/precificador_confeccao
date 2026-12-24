@@ -1,33 +1,32 @@
 import { Component } from 'preact';
 
+/**
+ * ChoiceCard — Card estilizado que se comporta como radio.
+ * Acessibilidade: tabIndex, Enter/Space, aria-checked (sem aria-pressed redundante).
+ * O pai deve gerenciar o roving tabindex (apenas o selecionado recebe tabIndex=0).
+ */
+
+const variantClasses = {
+  default: '',
+  tipo: 'choice-card--tipo',
+  tamanho: 'choice-card--tamanho',
+  dificuldade: 'choice-card--dificuldade'
+};
+
 export default function ChoiceCard({
   value,
   selected,
   onSelect,
   children,
-  variant = 'default', // 'default' | 'tipo' | 'tamanho' | 'dificuldade'
+  variant = 'default',
   disabled,
   'aria-label': ariaLabel,
-  className = ''
+  className = '',
+  // Roving tabindex props (injetado pelo pai quando usado em grupo)
+  tabIndex = 0,
+  'aria-checked': ariaChecked = selected || false,
+  onKeyDown
 }) {
-  const variantClasses = {
-    default: '',
-    tipo: 'choice-card--tipo',
-    tamanho: 'choice-card--tamanho',
-    dificuldade: 'choice-card--dificuldade'
-  };
-
-  const handleClick = () => {
-    if (!disabled) onSelect?.(value);
-  };
-
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      handleClick();
-    }
-  };
-
   const classNames = [
     'choice-card',
     variantClasses[variant] || '',
@@ -36,6 +35,18 @@ export default function ChoiceCard({
     className
   ].filter(Boolean).join(' ');
 
+  const handleClick = () => {
+    if (!disabled) onSelect?.(value);
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (!selected) onSelect?.(value);
+    }
+    onKeyDown?.(e);
+  };
+
   return (
     <button
       type="button"
@@ -43,11 +54,10 @@ export default function ChoiceCard({
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       disabled={disabled}
-      aria-pressed={selected}
+      aria-checked={ariaChecked}
       aria-label={ariaLabel}
       role="radio"
-      aria-checked={selected}
-      tabIndex={disabled ? -1 : 0}
+      tabIndex={disabled ? -1 : tabIndex}
     >
       {children}
     </button>
@@ -55,7 +65,7 @@ export default function ChoiceCard({
 }
 
 // Convenience components for each variant
-export function TipoCard({ tipo, selected, onSelect, disabled }) {
+export function TipoCard({ tipo, selected, onSelect, disabled, ...rest }) {
   return (
     <ChoiceCard
       value={tipo.nome}
@@ -64,6 +74,7 @@ export function TipoCard({ tipo, selected, onSelect, disabled }) {
       variant="tipo"
       disabled={disabled}
       aria-label={`Tipo de roupa: ${tipo.nome}`}
+      {...rest}
     >
       <div className="flex items-center gap-3 min-w-0">
         <span className="text-title-sm font-display text-brand">{tipo.nome}</span>
@@ -73,7 +84,7 @@ export function TipoCard({ tipo, selected, onSelect, disabled }) {
   );
 }
 
-export function TamanhoCard({ tamanho, selected, onSelect, disabled }) {
+export function TamanhoCard({ tamanho, selected, onSelect, disabled, ...rest }) {
   return (
     <ChoiceCard
       value={tamanho.nome}
@@ -82,6 +93,7 @@ export function TamanhoCard({ tamanho, selected, onSelect, disabled }) {
       variant="tamanho"
       disabled={disabled}
       aria-label={`Tamanho: ${tamanho.nome}`}
+      {...rest}
     >
       <div className="flex flex-col items-center gap-1">
         <span className="text-label font-semibold">{tamanho.nome}</span>
@@ -91,7 +103,7 @@ export function TamanhoCard({ tamanho, selected, onSelect, disabled }) {
   );
 }
 
-export function DificuldadeCard({ nivel, selected, onSelect, disabled }) {
+export function DificuldadeCard({ nivel, selected, onSelect, disabled, ...rest }) {
   const labels = {
     facil: { label: 'Fácil', lucro: '30%', desc: '≤ 1.0' },
     medio: { label: 'Médio', lucro: '40%', desc: '≤ 1.5' },
@@ -107,6 +119,7 @@ export function DificuldadeCard({ nivel, selected, onSelect, disabled }) {
       variant="dificuldade"
       disabled={disabled}
       aria-label={`Dificuldade: ${info.label}, lucro sugerido ${info.lucro}`}
+      {...rest}
     >
       <div className="flex flex-col items-center gap-1 text-center">
         <span className="text-label font-semibold">{info.label}</span>

@@ -4,7 +4,7 @@ import { effect } from '@preact/signals';
  * Theme modes: 'auto' | 'light' | 'dark'
  * Persists to localStorage, applies via data-color-mode on <html>
  */
-const THEME_KEY = 'color-mode';
+const THEME_KEY = 'precificador-furrow-color-mode';
 const VALID_MODES = ['auto', 'light', 'dark'];
 
 function applyColorMode(mode) {

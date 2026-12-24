@@ -42,12 +42,6 @@ export default defineConfig({
           { name: 'Histórico', short_name: 'Histórico', description: 'Ver preços calculados anteriormente', url: `${base}#/historico`, icons: [{ src: 'icons/shortcut-history.png', sizes: '96x96' }] }
         ],
         prefer_related_applications: false,
-        share_target: {
-          action: `${base}share`,
-          method: 'POST',
-          enctype: 'multipart/form-data',
-          params: { title: 'text', text: 'text', url: 'url', files: [{ name: 'file', accept: ['text/csv', 'application/json'] }] }
-        }
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,woff,jpg,jpeg,webp}'],
@@ -93,7 +87,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          vendor: ['preact', '@preact/signals', 'preact-router', 'goober', 'idb']
+          vendor: ['preact', '@preact/signals', 'idb']
         }
       }
     }

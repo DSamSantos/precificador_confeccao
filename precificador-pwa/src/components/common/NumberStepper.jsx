@@ -1,4 +1,5 @@
 import { Component } from 'preact';
+import { useState } from 'preact/hooks';
 
 export default function NumberStepper({
   label,
@@ -11,16 +12,41 @@ export default function NumberStepper({
   disabled,
   className = ''
 }) {
+  const [inputValue, setInputValue] = useState(String(value));
+
   const handleIncrement = () => {
     if (disabled) return;
-    const newVal = Math.min(value + step, max);
+    const newVal = Math.min(Number(value) + step, max);
     onChange?.(newVal);
+    setInputValue(String(newVal));
   };
 
   const handleDecrement = () => {
     if (disabled) return;
-    const newVal = Math.max(value - step, min);
+    const newVal = Math.max(Number(value) - step, min);
     onChange?.(newVal);
+    setInputValue(String(newVal));
+  };
+
+  const handleInputChange = (e) => {
+    setInputValue(e.target.value);
+    const num = Number(e.target.value.replace(',', '.'));
+    if (!isNaN(num)) {
+      onChange?.(num);
+    }
+  };
+
+  const handleInputBlur = () => {
+    const num = Number(inputValue.replace(',', '.'));
+    if (isNaN(num) || num < min) {
+      setInputValue(String(min));
+      onChange?.(min);
+    } else if (num > max) {
+      setInputValue(String(max));
+      onChange?.(max);
+    } else {
+      setInputValue(String(num));
+    }
   };
 
   const handleKeyDown = (e) => {
@@ -36,26 +62,29 @@ export default function NumberStepper({
           type="button"
           onClick={handleDecrement}
           onKeyDown={handleKeyDown}
-          disabled={disabled || value <= min}
+          disabled={disabled || Number(value) <= min}
           aria-label="Diminuir"
         >
           −
         </button>
         <input
           type="text"
-          value={value}
-          readOnly
+          value={inputValue}
           aria-label={ariaLabel}
           aria-valuemin={min}
           aria-valuemax={max}
           aria-valuenow={value}
+          inputmode="decimal"
+          onChange={handleInputChange}
+          onBlur={handleInputBlur}
           onKeyDown={handleKeyDown}
+          disabled={disabled}
         />
         <button
           type="button"
           onClick={handleIncrement}
           onKeyDown={handleKeyDown}
-          disabled={disabled || value >= max}
+          disabled={disabled || Number(value) >= max}
           aria-label="Aumentar"
         >
           +

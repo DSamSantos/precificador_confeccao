@@ -27,6 +27,38 @@ export default function DataTable({
     );
   }
 
+  const renderRow = (row, rowIndex) => {
+    const rowKey = row[keyField] || rowIndex;
+    const isClickable = !!onRowClick;
+    return (
+      <tr
+        key={rowKey}
+        onClick={isClickable ? () => onRowClick(row) : undefined}
+        onKeyDown={isClickable ? (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onRowClick(row);
+          }
+        } : undefined}
+        className={isClickable ? 'cursor-pointer' : ''}
+        tabIndex={isClickable ? 0 : -1}
+        role="row"
+        aria-label={isClickable ? `Linha ${rowKey}` : undefined}
+      >
+        {columns.map(col => (
+          <td key={col.key} className={col.className} style={col.style} data-label={col.label}>
+            {col.render ? col.render(row[col.key], row) : row[col.key]}
+          </td>
+        ))}
+        {renderRowActions && (
+          <td className="text-center">
+            {renderRowActions(row)}
+          </td>
+        )}
+      </tr>
+    );
+  };
+
   return (
     <div className={`overflow-x-auto ${className}`}>
       <table className="data-table" role="grid">
@@ -41,24 +73,7 @@ export default function DataTable({
           </tr>
         </thead>
         <tbody>
-          {data.map((row, rowIndex) => (
-            <tr
-              key={row[keyField] || rowIndex}
-              onClick={onRowClick ? () => onRowClick(row) : undefined}
-              className={onRowClick ? 'cursor-pointer' : ''}
-            >
-              {columns.map(col => (
-                <td key={col.key} className={col.className} style={col.style} data-label={col.label}>
-                  {col.render ? col.render(row[col.key], row) : row[col.key]}
-                </td>
-              ))}
-              {renderRowActions && (
-                <td className="text-center">
-                  {renderRowActions(row)}
-                </td>
-              )}
-            </tr>
-          ))}
+          {data.map(renderRow)}
         </tbody>
       </table>
     </div>
